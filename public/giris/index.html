@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Giriş Yap — Dada Gourmet</title>
 
-<meta name="dg-taslak-sahip" content="a952ccbed995dfc7e73a578c">
+<meta name="dg-taslak-sahip" content="912011991ff061b3a6a5c0b7">
 <script>(function(){try{var d=window.sessionStorage,m=document.querySelector('meta[name="dg-taslak-sahip"]'),s=m?m.getAttribute('content'):'';if(d.getItem('dg-taslak-sahip')===s){return;}for(var i=d.length-1;i>=0;i--){var k=d.key(i);if(k&&k.indexOf('dg-taslak:')===0){d.removeItem(k);}}d.setItem('dg-taslak-sahip',s);}catch(e){}})();</script>
 
 <meta name="description" content="Dada Gourmet (Dada Gurme): nerede yenir sorusunun cevabı. Yayındaki mekânlar, şehir şehir lezzet rotaları ve haftalık festival takvimi.">
@@ -21,7 +21,7 @@
     <meta name="twitter:description" content="Dada Gourmet (Dada Gurme): nerede yenir sorusunun cevabı. Yayındaki mekânlar, şehir şehir lezzet rotaları ve haftalık festival takvimi.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"/#organization","name":"Dada Gourmet","url":"/","alternateName":["DadaGourmet","Dada Gurme"],"logo":"/assets/gourmet-public/img/dada-gourmet-logo.png","sameAs":["https://www.instagram.com/dadagourmetcom/","https://www.facebook.com/dadagourmet","https://x.com/dadagourmet"]}]}</script>
 
-<meta name="dada-kimlik" content="{&quot;auth&quot;:false,&quot;csrf&quot;:&quot;dXnLhvouvlXbYw88hIeYdLCyEWJXqQfEW5vI4IuO&quot;}">
+<meta name="dada-kimlik" content="{&quot;auth&quot;:false,&quot;csrf&quot;:&quot;eE9K1AuLn4DDsApHYJhgvimp4kmbSmrbbMoWisuf&quot;}">
 <meta name="dada-dil-adresleri" content="{&quot;tr&quot;:&quot;/giris&quot;,&quot;en&quot;:&quot;/giris?lang=en&quot;,&quot;de&quot;:&quot;/giris?lang=de&quot;,&quot;ru&quot;:&quot;/giris?lang=ru&quot;,&quot;es&quot;:&quot;/giris?lang=es&quot;}">
 <meta name="dg-varlik-koku" content="../assets/gourmet-prototip/">
 <link rel="icon" href="../assets/gourmet-prototip/img/favicon.ico">
@@ -98,238 +98,12 @@
 <script defer="" src="../assets/gourmet-prototip/g/varliklar/reference/shared/dm-gorus.js?v=caa65fd85971"></script>
 
 <style>@font-face{font-family:GilroyBd;src:url("../assets/gourmet-public/fonts/gilroy/Gilroy-ExtraBold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:Gilroy;src:url("../assets/gourmet-public/fonts/gilroy/Gilroy-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}</style>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
+<script src="../kabuk/analitik.js?v=2ad8d7b9e02b" id="dmAnalitikEtiketi" defer="" data-olcum-kimligi="G-E54K468EC2" data-marka="gourmet" data-onay="yok" data-giris-durumu="guest" data-kademe="none" data-sifirla-url="/cerez-tercihi/sifirla" data-rota-olcum-url="/dada-route/olcum"></script>
 <script id="dgTaslakBetik" src="../assets/gourmet-public/js/shared/form-taslak.js?v=d76593cb8d2f"></script></head>
 <body data-brand="gourmet" data-fit-hero-kind="auth" class="has-dark-hero dg-auth" data-file-prev-bound="1" data-sort-doc-bound="1">
 <div class="topbar ust-bant">
   <div class="wrap kap">
-    <div class="tb-left"><a href="../mekanlar/"><i class="fa-solid fa-location-dot" style="color:var(--marka)"></i> 251 mekân</a>
+    <div class="tb-left"><a href="../mekanlar/"><i class="fa-solid fa-location-dot" style="color:var(--marka)"></i> 308 mekân</a>
       
             <span class="tb-div"></span><div class="tb-soc"><a href="https://www.instagram.com/dadagourmetcom/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://www.facebook.com/dadagourmet" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a><a href="https://x.com/dadagourmet" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a></div>    </div>
     <div class="tb-right">
@@ -417,7 +191,7 @@
         <div><b>40</b><span>gastronomi etkinliği</span></div>
         <div><b>19</b><span>mekân konsepti</span></div>
         
-                        <div><b>251</b><span>mekân</span></div>
+                        <div><b>308</b><span>mekân</span></div>
             </div>
 </aside>
             <div class="giris-kart">
@@ -430,7 +204,14 @@
                     <div class="giris-bas"><h1>Tekrar hoş geldin</h1>
                         <p>Kaldığın yerden devam et — listelerin ve rezervasyonların seni bekliyor.</p></div>
                                         
-                                                            
+                    <div class="adim-liste"><div class="sosyal-kolon">
+  <button class="sosyal-dugme" type="submit" form="auGecis" formaction="/giris/sosyal/google/yonlendir" data-sosyal="google"><svg class="sosyal-ikon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.2-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 6.6-9.6 6.6-17z"></path><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.2z"></path><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.6 2.2-8.7 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"></path></svg> Google<span class="yalniz-okuyucu"> ile giriş yap</span></button>
+  <button class="sosyal-dugme" type="submit" form="auGecis" formaction="/giris/sosyal/facebook/yonlendir" data-sosyal="facebook"><svg class="sosyal-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z"></path></svg> Facebook<span class="yalniz-okuyucu"> ile giriş yap</span></button>
+</div>
+  <button class="sosyal-dugme" type="submit" form="auGecis" formaction="/giris/sosyal/apple/yonlendir" data-sosyal="apple"><svg class="sosyal-ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#000000" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"></path></svg> Apple ile devam et</button>
+</div>
+                                        <div class="giris-ayrac">veya e-posta ile</div>
+                                        
                     <form id="formGiris" method="POST" action="./" novalidate="">
                         <input type="hidden"  autocomplete="off">                        
                         
@@ -483,7 +264,7 @@
                     <p class="giris-alt">Hesabın yok mu? <a href="../kayit/">Hemen Kayıt Ol</a></p>
                 </div>
                 
-                            </div>
+                <form id="auGecis" method="get" hidden=""></form>            </div>
         </div>
     </div>
 </section>
@@ -511,8 +292,8 @@
                 <h5 aria-level="2">Dada Gourmet'i İndir</h5>
                 <p class="foot-app-lead">Mekânları keşfet, lezzet rotanı planla; listelerini, etkinliklerini ve rezervasyonlarını tek yerden yönet.</p>
                 <div class="foot-app-btns">
-                                                                <a class="app-btn" role="link" aria-disabled="true" title="Uygulama yayında değil"><i class="fa-brands fa-apple" aria-hidden="true"></i><span class="ab-tx"><span class="ab-pre">Yakında</span><span class="ab-store">App Store</span></span></a>
-                                                                <a class="app-btn" role="link" aria-disabled="true" title="Uygulama yayında değil"><i class="fa-brands fa-google-play" aria-hidden="true"></i><span class="ab-tx"><span class="ab-pre">Yakında</span><span class="ab-store">Google Play</span></span></a>
+                                                                <a class="app-btn" href="https://apps.apple.com/app/dada-gourmet/id6837330753" target="_blank" rel="noopener"><i class="fa-brands fa-apple" aria-hidden="true"></i><span class="ab-tx"><span class="ab-pre">İndir</span><span class="ab-store">App Store</span></span></a>
+                                                                <a class="app-btn" href="https://play.google.com/store/apps/details?id=com.dadagourmet.app" target="_blank" rel="noopener"><i class="fa-brands fa-google-play" aria-hidden="true"></i><span class="ab-tx"><span class="ab-pre">İndir</span><span class="ab-store">Google Play</span></span></a>
                                     </div>
             </div>
         </div>
@@ -652,7 +433,7 @@
     <div class="cookie-inner">
         <div class="cookie-text">
             <span class="cookie-ico"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i></span>
-            <p>Bu sitede yalnız gerekli çerezler kullanılıyor: oturum ve güvenlik, senin tercihlerin (ör. konum seçimin) ve içeriğin kaç kez görüntülendiğini sayan birinci taraf ölçüm. Reklam ya da siteler arası takip çerezi kullanmıyoruz; kapatabileceğin isteğe bağlı bir çerez yok. <a href="../yasal/cerez/">Çerez Politikası</a> · <a href="../yasal/kvkk/">KVKK Aydınlatma Metni</a></p>
+            <p>Gerekli çerezler her zaman çalışır: oturum ve güvenlik, senin tercihlerin (ör. konum seçimin) ve içeriğin kaç kez görüntülendiğini sayan birinci taraf ölçüm. Siteyi nasıl kullandığını anlamak için Google Analytics çerezlerini yalnız sen kabul edersen çalıştırırız; “Reddet” dersen yüklenmez. Reklam ya da siteler arası takip çerezi kullanmıyoruz. <a href="../yasal/cerez/">Çerez Politikası</a> · <a href="../yasal/kvkk/">KVKK Aydınlatma Metni</a></p>
         </div>
         <div class="cookie-actions">
             <button type="button" class="btn-cookie-reject" id="cookieReject">Reddet</button>
@@ -677,7 +458,7 @@
 <div class="fb-overlay" id="moOverlay"></div>
 <div class="fb-modal" id="moModal" role="dialog" aria-modal="true" aria-labelledby="moTitle" inert="">
         <div class="fb-panel"><div class="fb-head"><div><h3 id="moTitle">Mekân Öner</h3><p>Sevdiğin bir lezzet durağını rehbere öner — editör onayıyla yayınlanır.</p></div><button class="fb-close" id="moClose" type="button" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
-<div class="fb-body"><form id="moForm" method="POST" action="../mekan-oner/" enctype="multipart/form-data" data-taslak="mekan-oner" data-taslak-sahip="a952ccbed995dfc7e73a578c" data-taslak-betik="/assets/gourmet-public/js/shared/form-taslak.js?v=d76593cb8d2f">
+<div class="fb-body"><form id="moForm" method="POST" action="../mekan-oner/" enctype="multipart/form-data" data-taslak="mekan-oner" data-taslak-sahip="912011991ff061b3a6a5c0b7" data-taslak-betik="/assets/gourmet-public/js/shared/form-taslak.js?v=d76593cb8d2f">
                 <input type="hidden"  autocomplete="off">                <div class="hp-field" aria-hidden="true"><label for="moWebsite">Website</label><input id="moWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
                 <div class="mo-field">
                     <label for="moName">Mekân adı</label>

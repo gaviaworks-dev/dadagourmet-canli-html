@@ -73,233 +73,7 @@ body.dg-auth .header.at-top .gourmet-word-mark{color:var(--tomato-deep)}
     
         
     <script src="../../assets/gourmet-public/js/shared/hata-iletisi.js?v=009f5941393f"></script>
-    <script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
+    <script src="../../kabuk/analitik.js?v=2ad8d7b9e02b" id="dmAnalitikEtiketi" defer="" data-olcum-kimligi="G-E54K468EC2" data-marka="gourmet" data-onay="yok" data-giris-durumu="guest" data-kademe="none" data-sifirla-url="/cerez-tercihi/sifirla" data-rota-olcum-url="/dada-route/olcum"></script>
 </head>
 <body>
 
@@ -358,9 +132,9 @@ body.dg-auth .header.at-top .gourmet-word-mark{color:var(--tomato-deep)}
           <p class="yg-lede">Nereden nereye gittiğini seç; rotana en az sapmayla ulaşabileceğin Dada Gourmet duraklarını keşfet.</p>
         </div>
 
-        <div class="yg-demo" id="ygDemo">
+        <div class="yg-demo" id="ygDemo" hidden="">
           <div class="yg-demo-h"><i class="fa-solid fa-flask" aria-hidden="true"></i> Demo sürümü</div>
-          <p class="yg-demo-note" id="ygDemoNote">Rota düz çizgi tahmini (rota sağlayıcısı kapalı) ile çiziliyor. Bu sürümde: sapma süreleri gerçek yol ağı yerine tahmin · ücretli yol bilgisi yok · feribot bilgisi yok · trafik bilgisi yok.</p>
+          <p class="yg-demo-note" id="ygDemoNote"></p>
         </div>
 
         <div class="yg-pilots-block">
@@ -384,7 +158,7 @@ body.dg-auth .header.at-top .gourmet-word-mark{color:var(--tomato-deep)}
 
         <button type="button" class="rm-durak-ozet" hidden="" aria-controls="ygRouteStops" aria-expanded="true"><i class="fa-solid fa-route" aria-hidden="true"></i><span class="rm-durak-metin"></span><span class="rm-durak-ek"></span><i class="fa-solid fa-chevron-down rm-durak-ok" aria-hidden="true"></i></button><div class="yg-route" id="ygRouteStops">
           <!-- TEK TİP DURAK LİSTESİ (1, 2, 3… seçim sırasına göre) -->
-          <ul class="yg-stop-list" id="ygStopList"><li class="yg-stop" draggable="true" data-i="0"><span class="yg-marker station" aria-hidden="true">1</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="0" autocomplete="off" placeholder="Nereden? İl veya ilçe" aria-label="Nereden?" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-osxssok"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-osxssok" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır" disabled=""><i class="fa-solid fa-trash-can"></i></button></div></li><li class="yg-stop" draggable="true" data-i="1"><span class="yg-marker station" aria-hidden="true">2</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="1" autocomplete="off" placeholder="Nereye? İl veya ilçe" aria-label="Nereye?" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-kmmpa3k"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-kmmpa3k" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır" disabled=""><i class="fa-solid fa-trash-can"></i></button></div></li></ul>
+          <ul class="yg-stop-list" id="ygStopList"><li class="yg-stop" draggable="true" data-i="0"><span class="yg-marker station" aria-hidden="true">1</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="0" autocomplete="off" placeholder="Nereden? İl veya ilçe" aria-label="Nereden?" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-iyz9z2y"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-iyz9z2y" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır" disabled=""><i class="fa-solid fa-trash-can"></i></button></div></li><li class="yg-stop" draggable="true" data-i="1"><span class="yg-marker station" aria-hidden="true">2</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="1" autocomplete="off" placeholder="Nereye? İl veya ilçe" aria-label="Nereye?" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-vdscb4m"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-vdscb4m" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır" disabled=""><i class="fa-solid fa-trash-can"></i></button></div></li></ul>
 
           <!-- §3 + durak ekle (en fazla 3 ara durak) -->
           <div class="yg-add-row">
@@ -550,14 +324,14 @@ body.dg-auth .header.at-top .gourmet-word-mark{color:var(--tomato-deep)}
 
   <!-- HARİTA -->
   <div class="yg-map-wrap">
-    <div id="routeMap" data-auth="0" data-login-url="/giris?donus=%2Fdada-route%2Fyeni" data-register-url="/kayit" data-suggest-url="/mekanlar" data-csrf="dXnLhvouvlXbYw88hIeYdLCyEWJXqQfEW5vI4IuO" data-boot="{&quot;provider&quot;:{&quot;ad&quot;:&quot;düz çizgi tahmini (rota sağlayıcısı kapalı)&quot;,&quot;kapali&quot;:true,&quot;surucu&quot;:&quot;straight&quot;,&quot;demo&quot;:true,&quot;yetenek&quot;:{&quot;ucretliYol&quot;:false,&quot;feribot&quot;:false,&quot;trafik&quot;:false,&quot;routeMatrix&quot;:false,&quot;calismaSaati&quot;:true}},&quot;maxAraDurak&quot;:3,&quot;varsayilanMolaDk&quot;:45,&quot;sapmaHiziKmS&quot;:55,&quot;tamYolUstuKm&quot;:1,&quot;varsayilanTolerans&quot;:&quot;dk10&quot;,&quot;tolerans&quot;:[{&quot;id&quot;:&quot;tam&quot;,&quot;ad&quot;:&quot;Tam Yol Üstü&quot;,&quot;dk&quot;:0},{&quot;id&quot;:&quot;dk5&quot;,&quot;ad&quot;:&quot;En Fazla 5 Dakika Sapma&quot;,&quot;dk&quot;:5},{&quot;id&quot;:&quot;dk10&quot;,&quot;ad&quot;:&quot;En Fazla 10 Dakika Sapma&quot;,&quot;dk&quot;:10},{&quot;id&quot;:&quot;dk20&quot;,&quot;ad&quot;:&quot;En Fazla 20 Dakika Sapma&quot;,&quot;dk&quot;:20},{&quot;id&quot;:&quot;ozel&quot;,&quot;ad&quot;:&quot;Özel Mesafe Seç&quot;,&quot;dk&quot;:null,&quot;km&quot;:{&quot;min&quot;:2,&quot;max&quot;:30,&quot;default&quot;:12}}],&quot;ozelKm&quot;:{&quot;min&quot;:2,&quot;max&quot;:30,&quot;default&quot;:12},&quot;siralamaAgirliklari&quot;:{&quot;detour&quot;:0.3,&quot;quality&quot;:0.2,&quot;open_now&quot;:0.15,&quot;user_rating&quot;:0.1,&quot;editor&quot;:0.1,&quot;meal_fit&quot;:0.05,&quot;freshness&quot;:0.05,&quot;preference&quot;:0.05},&quot;filtreler&quot;:[{&quot;id&quot;:&quot;all&quot;,&quot;ad&quot;:&quot;Tümü&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;all&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;tam&quot;,&quot;ad&quot;:&quot;Tam Yol Üstü&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;on&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk5&quot;,&quot;ad&quot;:&quot;5 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;5&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk10&quot;,&quot;ad&quot;:&quot;10 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;10&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk20&quot;,&quot;ad&quot;:&quot;20 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;20&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;acik&quot;,&quot;ad&quot;:&quot;Şu An Açık&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;open_now&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;kahvalti&quot;,&quot;ad&quot;:&quot;Kahvaltı&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;kahvalti&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;ogle&quot;,&quot;ad&quot;:&quot;Öğle Yemeği&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;ogle&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;aksam&quot;,&quot;ad&quot;:&quot;Akşam Yemeği&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;aksam&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;kahve&quot;,&quot;ad&quot;:&quot;Kahve&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;kahve&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;tatli&quot;,&quot;ad&quot;:&quot;Tatlı&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;tatli&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;yoresel&quot;,&quot;ad&quot;:&quot;Yöresel Lezzet&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;local&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;hizli&quot;,&quot;ad&quot;:&quot;Hızlı Mola&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;hizli&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;aile&quot;,&quot;ad&quot;:&quot;Aileye Uygun&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;family&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null}],&quot;pilotGuzergahlar&quot;:[{&quot;ad&quot;:&quot;İstanbul – Ankara&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:6,&quot;ad&quot;:&quot;Ankara&quot;,&quot;alt&quot;:&quot;İç Anadolu&quot;,&quot;lat&quot;:39.9207,&quot;lng&quot;:32.854,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Trabzon&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:61,&quot;ad&quot;:&quot;Trabzon&quot;,&quot;alt&quot;:&quot;Karadeniz&quot;,&quot;lat&quot;:41.0034,&quot;lng&quot;:39.7241,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Batman&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:72,&quot;ad&quot;:&quot;Batman&quot;,&quot;alt&quot;:&quot;Güneydoğu Anadolu&quot;,&quot;lat&quot;:37.8795,&quot;lng&quot;:41.1241,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Antalya&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:7,&quot;ad&quot;:&quot;Antalya&quot;,&quot;alt&quot;:&quot;Akdeniz&quot;,&quot;lat&quot;:36.8871,&quot;lng&quot;:30.7032,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Gaziantep&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:27,&quot;ad&quot;:&quot;Gaziantep&quot;,&quot;alt&quot;:&quot;Güneydoğu Anadolu&quot;,&quot;lat&quot;:37.0626,&quot;lng&quot;:37.3795,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Bursa&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:16,&quot;ad&quot;:&quot;Bursa&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:40.1885,&quot;lng&quot;:29.0608,&quot;tur&quot;:&quot;city&quot;}}],&quot;auth&quot;:false,&quot;uclar&quot;:{&quot;yerler&quot;:&quot;\/dada-route\/yerler&quot;,&quot;enYakin&quot;:&quot;\/dada-route\/en-yakin&quot;,&quot;rota&quot;:&quot;\/dada-route\/rota&quot;,&quot;mekanlar&quot;:&quot;\/dada-route\/mekanlar&quot;,&quot;sarj&quot;:&quot;\/dada-route\/sarj&quot;,&quot;yakit&quot;:&quot;\/dada-route\/yakit&quot;,&quot;guzergahlar&quot;:&quot;\/dada-route\/guzergahlarim&quot;,&quot;giris&quot;:&quot;\/giris?donus=%2Fdada-route%2Fyeni&quot;,&quot;kayit&quot;:&quot;\/kayit&quot;,&quot;mekanOner&quot;:&quot;\/mekanlar&quot;,&quot;mekanKaydet&quot;:&quot;\/dada-route\/mekanlar\/__SLUG__\/kaydet&quot;,&quot;mekanHata&quot;:&quot;\/mekan\/__SLUG__\/bilgi-hatasi&quot;,&quot;durakOlayi&quot;:&quot;\/dada-route\/durak-olayi&quot;,&quot;ibadethane&quot;:&quot;\/dada-route\/ibadethane&quot;}}" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" tabindex="0"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(0px, 0px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 19; transform: translate3d(0px, 0px, 0px) scale(1);"><img alt="" src="https://b.tile.openstreetmap.org/6/37/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 356px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/38/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 356px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/37/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 100px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/38/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 100px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/37/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 612px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/38/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 612px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/36/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 356px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/39/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 356px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/36/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 100px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/39/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 100px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/36/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 612px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/39/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 612px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/37/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, -156px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/38/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, -156px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/37/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 868px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/38/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 868px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/36/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, -156px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/39/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, -156px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/35/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 356px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/40/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 356px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/36/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 868px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/39/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 868px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/35/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 100px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/40/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 100px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/35/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 612px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/40/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 612px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/35/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, -156px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/40/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, -156px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/35/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 868px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/40/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 868px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-top leaflet-right"></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><button type="button" class="rm-atif leaflet-control" aria-label="Harita kaynaklarını göster" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> © OpenStreetMap</div></div></div></div>
+    <div id="routeMap" data-auth="0" data-login-url="/giris?donus=%2Fdada-route%2Fyeni" data-register-url="/kayit" data-suggest-url="/mekanlar" data-csrf="eE9K1AuLn4DDsApHYJhgvimp4kmbSmrbbMoWisuf" data-boot="{&quot;provider&quot;:{&quot;ad&quot;:&quot;Google Routes&quot;,&quot;surucu&quot;:&quot;google&quot;,&quot;demo&quot;:false,&quot;yetenek&quot;:{&quot;ucretliYol&quot;:false,&quot;feribot&quot;:false,&quot;trafik&quot;:false,&quot;routeMatrix&quot;:false,&quot;calismaSaati&quot;:true}},&quot;maxAraDurak&quot;:3,&quot;varsayilanMolaDk&quot;:45,&quot;sapmaHiziKmS&quot;:55,&quot;tamYolUstuKm&quot;:1,&quot;varsayilanTolerans&quot;:&quot;dk10&quot;,&quot;tolerans&quot;:[{&quot;id&quot;:&quot;tam&quot;,&quot;ad&quot;:&quot;Tam Yol Üstü&quot;,&quot;dk&quot;:0},{&quot;id&quot;:&quot;dk5&quot;,&quot;ad&quot;:&quot;En Fazla 5 Dakika Sapma&quot;,&quot;dk&quot;:5},{&quot;id&quot;:&quot;dk10&quot;,&quot;ad&quot;:&quot;En Fazla 10 Dakika Sapma&quot;,&quot;dk&quot;:10},{&quot;id&quot;:&quot;dk20&quot;,&quot;ad&quot;:&quot;En Fazla 20 Dakika Sapma&quot;,&quot;dk&quot;:20},{&quot;id&quot;:&quot;ozel&quot;,&quot;ad&quot;:&quot;Özel Mesafe Seç&quot;,&quot;dk&quot;:null,&quot;km&quot;:{&quot;min&quot;:2,&quot;max&quot;:30,&quot;default&quot;:12}}],&quot;ozelKm&quot;:{&quot;min&quot;:2,&quot;max&quot;:30,&quot;default&quot;:12},&quot;siralamaAgirliklari&quot;:{&quot;detour&quot;:0.3,&quot;quality&quot;:0.2,&quot;open_now&quot;:0.15,&quot;user_rating&quot;:0.1,&quot;editor&quot;:0.1,&quot;meal_fit&quot;:0.05,&quot;freshness&quot;:0.05,&quot;preference&quot;:0.05},&quot;filtreler&quot;:[{&quot;id&quot;:&quot;all&quot;,&quot;ad&quot;:&quot;Tümü&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;all&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;tam&quot;,&quot;ad&quot;:&quot;Tam Yol Üstü&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;on&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk5&quot;,&quot;ad&quot;:&quot;5 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;5&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk10&quot;,&quot;ad&quot;:&quot;10 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;10&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk20&quot;,&quot;ad&quot;:&quot;20 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;20&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;acik&quot;,&quot;ad&quot;:&quot;Şu An Açık&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;open_now&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;kahvalti&quot;,&quot;ad&quot;:&quot;Kahvaltı&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;kahvalti&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;ogle&quot;,&quot;ad&quot;:&quot;Öğle Yemeği&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;ogle&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;aksam&quot;,&quot;ad&quot;:&quot;Akşam Yemeği&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;aksam&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;kahve&quot;,&quot;ad&quot;:&quot;Kahve&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;kahve&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;tatli&quot;,&quot;ad&quot;:&quot;Tatlı&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;tatli&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;yoresel&quot;,&quot;ad&quot;:&quot;Yöresel Lezzet&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;local&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;hizli&quot;,&quot;ad&quot;:&quot;Hızlı Mola&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;hizli&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;aile&quot;,&quot;ad&quot;:&quot;Aileye Uygun&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;family&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null}],&quot;pilotGuzergahlar&quot;:[{&quot;ad&quot;:&quot;İstanbul – Ankara&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:6,&quot;ad&quot;:&quot;Ankara&quot;,&quot;alt&quot;:&quot;İç Anadolu&quot;,&quot;lat&quot;:39.9207,&quot;lng&quot;:32.854,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Trabzon&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:61,&quot;ad&quot;:&quot;Trabzon&quot;,&quot;alt&quot;:&quot;Karadeniz&quot;,&quot;lat&quot;:41.0034,&quot;lng&quot;:39.7241,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Batman&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:72,&quot;ad&quot;:&quot;Batman&quot;,&quot;alt&quot;:&quot;Güneydoğu Anadolu&quot;,&quot;lat&quot;:37.8795,&quot;lng&quot;:41.1241,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Antalya&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:7,&quot;ad&quot;:&quot;Antalya&quot;,&quot;alt&quot;:&quot;Akdeniz&quot;,&quot;lat&quot;:36.8871,&quot;lng&quot;:30.7032,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Gaziantep&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:27,&quot;ad&quot;:&quot;Gaziantep&quot;,&quot;alt&quot;:&quot;Güneydoğu Anadolu&quot;,&quot;lat&quot;:37.0626,&quot;lng&quot;:37.3795,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Bursa&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:16,&quot;ad&quot;:&quot;Bursa&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:40.1885,&quot;lng&quot;:29.0608,&quot;tur&quot;:&quot;city&quot;}}],&quot;auth&quot;:false,&quot;uclar&quot;:{&quot;yerler&quot;:&quot;\/dada-route\/yerler&quot;,&quot;enYakin&quot;:&quot;\/dada-route\/en-yakin&quot;,&quot;rota&quot;:&quot;\/dada-route\/rota&quot;,&quot;mekanlar&quot;:&quot;\/dada-route\/mekanlar&quot;,&quot;sarj&quot;:&quot;\/dada-route\/sarj&quot;,&quot;yakit&quot;:&quot;\/dada-route\/yakit&quot;,&quot;guzergahlar&quot;:&quot;\/dada-route\/guzergahlarim&quot;,&quot;giris&quot;:&quot;\/giris?donus=%2Fdada-route%2Fyeni&quot;,&quot;kayit&quot;:&quot;\/kayit&quot;,&quot;mekanOner&quot;:&quot;\/mekanlar&quot;,&quot;mekanKaydet&quot;:&quot;\/dada-route\/mekanlar\/__SLUG__\/kaydet&quot;,&quot;mekanHata&quot;:&quot;\/mekan\/__SLUG__\/bilgi-hatasi&quot;,&quot;durakOlayi&quot;:&quot;\/dada-route\/durak-olayi&quot;,&quot;ibadethane&quot;:&quot;\/dada-route\/ibadethane&quot;,&quot;mola&quot;:&quot;\/dada-route\/mola&quot;}}" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" tabindex="0"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(0px, 0px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 19; transform: translate3d(0px, 0px, 0px) scale(1);"><img alt="" src="https://b.tile.openstreetmap.org/6/37/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 356px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/38/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 356px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/37/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 100px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/38/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 100px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/37/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 612px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/38/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 612px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/36/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 356px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/39/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 356px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/36/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 100px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/39/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 100px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/36/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 612px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/39/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 612px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/37/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, -156px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/38/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, -156px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/37/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(453px, 868px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/38/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(709px, 868px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/36/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, -156px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/39/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, -156px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/35/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 356px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/40/24.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 356px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/36/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(197px, 868px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/39/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(965px, 868px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/35/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 100px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/40/23.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 100px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/35/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 612px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/40/25.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 612px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/35/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, -156px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/6/40/22.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, -156px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/6/35/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-59px, 868px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/6/40/26.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1221px, 868px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-top leaflet-right"></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><button type="button" class="rm-atif leaflet-control" aria-label="Harita kaynaklarını göster" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> © OpenStreetMap</div></div></div></div>
   </div>
 
   <!-- ALT YATAY KADRAN — HIZLI VİTRİN -->
   <div class="yg-dash" id="ygDash" hidden="">
     <button class="yg-dash-handle" id="ygDashHandle" type="button" aria-expanded="true" aria-controls="ygDashScroll" aria-label="Mekân panelini gizle"><i class="fa-solid fa-chevron-down" id="ygDashHandleIco"></i><span class="yg-dash-handle-lbl">Yol üstü mekânlar</span></button>
     <div class="yg-dash-head">
-      <span class="yg-dash-title"><i class="fa-solid fa-utensils"></i> <span id="ygDashTitleTxt">Yol üstü mekânlar</span> <span class="yg-dash-cnt" id="ygDashCount">0</span></span><div class="yg-serit-kap" data-scroll-fade="" data-sf-wired="1"><div class="yg-dash-sekmeler" id="ygSerit" role="tablist" aria-label="Yol üstü şeridi" hidden=""><button type="button" role="tab" class="yg-serit-sekme" data-serit="mekan" aria-selected="true" aria-controls="ygDashScroll"><i class="fa-solid fa-utensils" aria-hidden="true"></i>Mekânlar <span class="yg-dash-cnt">0</span></button></div><div class="yg-ih-sekmeler" id="ygIhSekme" role="tablist" aria-label="İhtiyaç grupları" hidden=""><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="ibadet" aria-selected="true" aria-controls="ygDashKatman" tabindex="0" title="İbadethane" disabled=""><i class="fa-solid fa-place-of-worship" aria-hidden="true"></i><span class="yg-ih-ad">İbadethane</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="cami" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Cami" disabled=""><i class="fa-solid fa-mosque" aria-hidden="true"></i><span class="yg-ih-ad">Cami</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="mescit" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Mescit" disabled=""><i class="fa-solid fa-mosque" aria-hidden="true"></i><span class="yg-ih-ad">Mescit</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="kilise" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Kilise" disabled=""><i class="fa-solid fa-church" aria-hidden="true"></i><span class="yg-ih-ad">Kilise</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="sinagog" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Sinagog" disabled=""><i class="fa-solid fa-synagogue" aria-hidden="true"></i><span class="yg-ih-ad">Sinagog</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="cemevi" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Cemevi" disabled=""><i class="fa-solid fa-place-of-worship" aria-hidden="true"></i><span class="yg-ih-ad">Cemevi</span> <span class="yg-ih-sayi"></span></button></div></div><a class="yg-ih-ornek yg-ih-atif" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden="">© OpenStreetMap</a>
+      <span class="yg-dash-title"><i class="fa-solid fa-utensils"></i> <span id="ygDashTitleTxt">Yol üstü mekânlar</span> <span class="yg-dash-cnt" id="ygDashCount">0</span></span><div class="yg-serit-kap" data-scroll-fade="" data-sf-wired="1"><div class="yg-dash-sekmeler" id="ygSerit" role="tablist" aria-label="Yol üstü şeridi" hidden=""><button type="button" role="tab" class="yg-serit-sekme" data-serit="mekan" aria-selected="true" aria-controls="ygDashScroll"><i class="fa-solid fa-utensils" aria-hidden="true"></i>Mekânlar <span class="yg-dash-cnt">0</span></button></div><div class="yg-ih-sekmeler" id="ygIhSekme" role="tablist" aria-label="İhtiyaç grupları" hidden=""><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="ibadet" aria-selected="true" aria-controls="ygDashKatman" tabindex="0" title="İbadethane" disabled=""><i class="fa-solid fa-place-of-worship" aria-hidden="true"></i><span class="yg-ih-ad">İbadethane</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="cami" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Cami" disabled=""><i class="fa-solid fa-mosque" aria-hidden="true"></i><span class="yg-ih-ad">Cami</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="mescit" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Mescit" disabled=""><i class="fa-solid fa-mosque" aria-hidden="true"></i><span class="yg-ih-ad">Mescit</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="kilise" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Kilise" disabled=""><i class="fa-solid fa-church" aria-hidden="true"></i><span class="yg-ih-ad">Kilise</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="sinagog" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Sinagog" disabled=""><i class="fa-solid fa-synagogue" aria-hidden="true"></i><span class="yg-ih-ad">Sinagog</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="cemevi" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Cemevi" disabled=""><i class="fa-solid fa-place-of-worship" aria-hidden="true"></i><span class="yg-ih-ad">Cemevi</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="mola" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Mola" disabled=""><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><span class="yg-ih-ad">Mola</span> <span class="yg-ih-sayi"></span></button></div></div><a class="yg-ih-ornek yg-ih-atif" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden="">© OpenStreetMap</a>
       <button class="yg-dash-all" id="ygDashAll" type="button">Tümünü Gör <i class="fa-solid fa-arrow-right"></i></button>
     </div>
     <div class="yg-dash-scroll" id="ygDashScroll"></div><div class="yg-dash-scroll yg-dash-katman" id="ygDashKatman" role="tabpanel" aria-label="Yol İhtiyaçları · İbadethane" data-scroll-fade="" hidden="" data-sf-wired="1"><p class="yg-kl-bos">Yol ihtiyaçları yükleniyor…</p></div>
