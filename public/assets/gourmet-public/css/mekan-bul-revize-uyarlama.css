@@ -1,0 +1,52 @@
+/* Mekân Bul revize 20 Kas (Beyar, D bölümü) — uyarlama katmanı; mekan-bul.css ve gourmet-sapma.css bayt bayt korunur.
+   Yeni renk/radius/gölge icat edilmedi: değerler aynı dosyalardaki .dist-bar, .mo-field, .mb-ara jetonlarından.
+
+   m.20 — yarıçap çubuğu `hidden` ile kapanır (eskiden JS `style.display` yazıyordu; `.dist-bar{display:flex}` hidden'ı ezer).
+          "Konumumu Bul" düğmesi çubuğun içinde, etiketin solunda; dar ekranda düğme tam satır, etiket + kaydırıcı altında. */
+.dist-bar[hidden],.dist-bar .mb-geo-btn[hidden]{display:none}
+.dist-bar{margin-top:16px}
+.dist-bar .mb-geo-btn{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;white-space:nowrap}
+.mb-sub-field[data-sub="mevcut"] .pick-note{margin-top:0}
+
+/* m.21 — Haritadan Seç: arama kutusu (`.mb-ara`, mutfak aramasının kutusu) + Dada Route `.ac-panel` önerisi + Leaflet harita. */
+.mb-harita-ara{max-width:none;z-index:500}
+.mb-harita{position:relative;z-index:1;height:340px;border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--sh-sm);overflow:hidden;background:var(--bg)}
+.mb-harita-not{margin-top:12px}
+.mb-harita .leaflet-control-attribution{font-size:10px}
+
+/* m.24 — mutfak araması Dünya sekmesinin içinde: kutu ızgaranın üstünde, sonuç yok satırı altında. */
+.mb-tabpanel .mb-ara{margin-bottom:var(--bosluk-16,16px)}
+.mb-tabpanel .mb-ara-yok{margin-top:var(--bosluk-12,12px)}
+
+@media (max-width:640px){
+  /* Dar ekranda da düğme kaydırıcıyla AYNI satırda: üstte etiket, altta [Konumumu Bul | kaydırıcı]; düğme gizliyken kaydırıcı tam satır. */
+  .dist-bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;padding:13px 14px}
+  .dist-bar .db-lbl{grid-column:1/-1;grid-row:1}
+  .dist-bar .mb-geo-btn{grid-column:1;grid-row:2;padding:9px 12px;font-size:12.5px}
+  .dist-bar .dist-wrap{grid-column:2;grid-row:2;min-width:0}
+  .dist-bar .mb-geo-btn[hidden]+.db-lbl+.dist-wrap{grid-column:1/-1}
+  .dist-bar .dist-ends{grid-column:1/-1;justify-self:end}
+  /* Üç konum yolu iki sütunda: tek kalan kutu tam satır (yetim kart yok). */
+  .pick-grid[data-q="yontem"] .pick:last-child:nth-child(odd){grid-column:1/-1}
+  .mb-harita{height:280px}
+}
+
+/* G/m43 (Beyar + patron 20 Kas) — bölüm başlıkları bütün adımlarda aynı üst boşlukla. "Bütçen ne?" gizli konum alanlarından
+   (`#mbLat`, `#mbLng`) sonra geldiği için gourmet-sapma.css'in `.pick-grid+.mb-alt-baslik` (26 px) kuralı eşleşmiyor, başlık üstteki
+   kartlara yapışıyordu. Adımın ilk öğesi olmayan her başlık aynı 26 px'i alır (sapma dosyasının değeri). */
+.wstep .mb-alt-baslik:not(:first-child){margin-top:var(--bosluk-26,26px)}
+
+/* Patron revizesi P3 — "Ne zaman gideceksin?" içinde saat/gün ızgarası iki onay satırının üstünde. */
+.mb-acc [data-q="nitelik-zaman_dilimi"]{margin-bottom:12px}
+
+/* Patron revizesi P2 — Bölge Seç: İl ve İlçe masaüstünde yan yana (mekan-bul.css `.mb-cascade` sütun düzenini ezer), ≤640 alt alta.
+   İlçe adımının kesikli üst çizgisi yalnız alt alta düzende anlamlı. */
+@media (min-width:641px){
+  .mb-cascade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:14px}
+  .mb-cascade .mb-cascade-step{padding-top:0;border-top:0}
+}
+.mb-cascade select:disabled{opacity:.6;cursor:not-allowed}
+
+/* G-13 + G-19 (EK 18:25): 0 sayılı kutu gizlenmez, soluk ve sonda (B-611 kuralı); seçiliyse tam okunur. */
+.pick.pick--soluk:not(.sel){opacity:.55}
+.pick.pick--soluk:not(.sel) .pk-ico{filter:grayscale(.6)}

@@ -1,0 +1,23 @@
+/* Ana sayfa Dada Diet bölümü (Beyar 7 Kas): yapı `.sec` + `.sec-head` + `.grid-4.row-track` + `.r-card` kanonu; burada Diet rengi ve kart görselleri. Diet birincil rengi #009A44. */
+.diet-bolum { background: linear-gradient(180deg, #E3F4EA 0%, #F2FAF5 100%); }
+.diet-bolum__etiket { display: inline-flex; align-items: center; gap: 10px; color: #009A44; line-height: 1; }
+.diet-bolum__etiket::before { background: #009A44; }
+.diet-bolum__logo { display: block; flex: none; width: auto; height: 18px; color: #009A44; }
+.diet-bolum__logo path { fill: currentColor; }
+.diet-bolum .see-all { background: #009A44; border-color: #009A44; color: #fff; }
+.diet-bolum .see-all:hover { background: #fff; border-color: #009A44; color: #00602b; }
+.diet-kart { position: relative; display: flex; flex-direction: column; }
+.diet-kart .r-media { background-size: cover; background-position: center; }
+.diet-kart .r-chip { color: #00602b; }
+.diet-kart .r-body h4 { min-height: 0; margin-bottom: 0; }
+.diet-kart__bag { color: inherit; text-decoration: none; }
+.diet-kart__bag::after { content: ""; position: absolute; inset: 0; }
+.diet-kart:hover .diet-kart__bag { color: #009A44; }
+.diet-kart__bag:focus-visible { outline: 3px solid #009A44; outline-offset: 2px; }
+.diet-kart__metin { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-3, #6F655D); }
+.diet-kart__alt { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; border-top: 1px solid #E8E2D8; font-size: 14px; font-weight: 700; color: #009A44; }
+.diet-kart__metin + .diet-kart__alt { margin-top: 14px; }
+.diet-kart--kalori .r-media { background-image: url(diet/kalori.webp); }
+.diet-kart--diyetisyen .r-media { background-image: url(diet/diyetisyen.webp); }
+.diet-kart--program .r-media { background-image: url(diet/program.webp); }
+.diet-kart--tabak .r-media { background-image: url(diet/tabak.webp); }

@@ -1,0 +1,823 @@
+<!DOCTYPE html><html lang="tr" class="kit-ipucu-js"><head><meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
+    <title>Dada Route · Dada Gourmet Yönetim</title>
+    <meta name="description" content="Dada Gourmet yönetim paneli">
+    <link rel="stylesheet" href="../../../assets/gourmet-admin/fontawesome/css/all.min.css?v=0e6f4b498e1d">
+    <link rel="stylesheet" href="../../../kanon/tokenlar.css?v=fb3b665f089b">
+    <link rel="stylesheet" href="../../../kanon/markalar/gourmet.css?v=d8bbc88ef373">
+    <link rel="stylesheet" href="../../../kanon/bilesenler.css?v=e94a751ed66c">
+    <link rel="stylesheet" href="../../../vendor/flatpickr/4.6.13/flatpickr.min.css?v=1b34a42552c9">
+    <link rel="stylesheet" href="../../../kanon/admin.css?v=2850d2d501e6">
+    <link rel="stylesheet" href="../../../panel/gourmet-ek.css?v=10af1992d422">
+    <link rel="stylesheet" href="../../../panel/menu-gruplari.css?v=4aff7e21731e">
+    <meta name="yonetim-bildirim" content="[]">
+<script src="../../../f5/yonetim-bildirim.js?v=1816d39efe30" defer=""></script>
+    <link rel="stylesheet" href="../../../f5/yonetim-tarifler.css?v=5c56cab01db7">
+<link rel="stylesheet" href="../../../f5/yonetim-bilgi-liste.css?v=a12efa7e30f3">
+    <link rel="stylesheet" href="../../../f5/yonetim-sayfa-form.css?v=a7fbaa92df50">
+    <script src="../../../f5/yonetim-bilgi-liste.js?v=ca830524da40" defer=""></script>
+    <script src="../../../f5/yonetim-ortak-liste.js?v=fe245c3abcad" defer=""></script>
+<script id="browser-logger-active">
+(function() {
+    const ENDPOINT = '/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body class="yetkili" data-marka="gourmet" data-panel="yonetim" style="--kit-cubuk-h: 69px;">
+    <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
+    <aside class="panel-ray" aria-label="Marka rayı">
+  <a class="panel-ray-ikon" data-eko="fit" aria-label="DadaFit" aria-disabled="true" data-ipucu="Panele geç · DadaFit" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaFit"><i class="fa-solid fa-dumbbell"></i></a>
+  <a class="panel-ray-ikon" data-eko="gastro" aria-label="DadaGastro" aria-disabled="true" data-ipucu="Panele geç · DadaGastro" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGastro"><i class="fa-solid fa-utensils"></i></a>
+  <a class="panel-ray-ikon" data-eko="diet" aria-label="DadaDiet" aria-disabled="true" data-ipucu="Panele geç · DadaDiet" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaDiet"><i class="fa-solid fa-heart-pulse"></i></a>
+  <a class="panel-ray-ikon aktif" href="../../" data-eko="gourmet" aria-label="DadaGourmet" data-ipucu="Panele geç · DadaGourmet" aria-current="true" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGourmet"><i class="fa-solid fa-map-location-dot"></i></a>
+  <div class="panel-ray-alt">
+    <a class="panel-ray-imza" href="https://gaviaworks.com" target="_blank" rel="noopener" aria-label="Gavia Works — gaviaworks.com" data-ipucu="Yeni sekmede aç · Gavia Works" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Gavia Works">
+      <span class="yalniz-okuyucu">Gavia Works</span>
+    </a>
+  </div>
+</aside>
+    <nav class="panel-menu" id="panelMenu" aria-label="Modüller">
+  <div class="panel-menu-bas">
+    <a class="panel-marka" href="../../" aria-label="Dada Gourmet yönetim paneli">
+      <span class="yalniz-okuyucu">Dada Gourmet · Yönetim paneli</span>
+    </a>
+  </div>
+  <button type="button" class="panel-katla" aria-pressed="false" aria-label="Menüyü daralt" data-ipucu-eylem="Daralt" data-ipucu-nesne="Menü" data-ipucu="Daralt · Menü"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+  <div class="panel-menu-govde">
+
+    <div class="panel-menu-bolum">01 Genel</div>
+    <a class="panel-menu-link" href="../../" data-ipucu="Git · Genel Bakış" data-ipucu-eylem="Git" data-ipucu-nesne="Genel Bakış"><i class="fa-solid fa-gauge-high"></i>Genel Bakış</a>
+    <a class="panel-menu-link" href="../../sayfalar/" data-ipucu="Git · Sayfalar &amp; SEO" data-ipucu-eylem="Git" data-ipucu-nesne="Sayfalar &amp; SEO"><i class="fa-solid fa-file-lines"></i>Sayfalar &amp; SEO</a>
+    <a class="panel-menu-link" href="../../taksonomi/" data-ipucu="Git · Taksonomi" data-ipucu-eylem="Git" data-ipucu-nesne="Taksonomi"><i class="fa-solid fa-tags"></i>Taksonomi</a>
+    <a class="panel-menu-link" href="../../konumlar/" data-ipucu="Git · Konum Sözlüğü" data-ipucu-eylem="Git" data-ipucu-nesne="Konum Sözlüğü"><i class="fa-solid fa-map-pin"></i>Konum Sözlüğü</a>
+    <a class="panel-menu-link" href="../../arama-yonetimi/" data-ipucu="Git · Arama Yönetimi" data-ipucu-eylem="Git" data-ipucu-nesne="Arama Yönetimi"><i class="fa-solid fa-magnifying-glass"></i>Arama Yönetimi</a>
+
+    <div class="panel-menu-bolum">Marka modülleri</div>
+    <div class="menu-grup" data-menu-grup="mekan">
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
+    <a class="panel-menu-link" href="../../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
+    <a class="panel-menu-link" href="../../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
+    <a class="panel-menu-link" href="../../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
+    <a class="panel-menu-link" href="../../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
+    <a class="panel-menu-link" href="../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../lezzetler/" data-ipucu="Git · Gurme Lezzetler" data-ipucu-eylem="Git" data-ipucu-nesne="Gurme Lezzetler"><i class="fa-solid fa-bowl-food"></i>Gurme Lezzetler</a>
+    <a class="panel-menu-link aktif" aria-current="page" href="../" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
+    <a class="panel-menu-link" href="../../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
+    <div class="menu-grup" data-menu-grup="topluluk">
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
+    <a class="panel-menu-link" href="../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
+    <a class="panel-menu-link" href="../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
+    <a class="panel-menu-link" href="../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+      </div>
+    </div>
+
+    <div class="panel-menu-bolum">02 Operasyon</div>
+    <a class="panel-menu-link" href="../../uyeler/" data-ipucu="Git · Üyeler" data-ipucu-eylem="Git" data-ipucu-nesne="Üyeler"><i class="fa-solid fa-users"></i>Üyeler</a>
+    <div class="menu-grup" data-menu-grup="satis-odemeler">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-odemeler" aria-expanded="false"><i class="fa-solid fa-cash-register" aria-hidden="true"></i><span class="menu-grup-ad">Satış &amp; Ödemeler</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-odemeler" data-baslik="Satış &amp; Ödemeler" hidden="">
+    <a class="panel-menu-link" href="../../ticaret/alimlar/" data-ipucu="Git · Paket Alımları" data-ipucu-eylem="Git" data-ipucu-nesne="Paket Alımları"><i class="fa-solid fa-credit-card"></i>Paket Alımları</a>
+    <a class="panel-menu-link" href="../../odemeler/" data-ipucu="Git · Ödemeler" data-ipucu-eylem="Git" data-ipucu-nesne="Ödemeler"><i class="fa-solid fa-money-bill-transfer"></i>Ödemeler</a>
+    <a class="panel-menu-link" href="../../iade-talepleri/" data-ipucu="Git · İade Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="İade Talepleri"><i class="fa-solid fa-rotate-left"></i>İade Talepleri</a>
+    <a class="panel-menu-link" href="../../faturalar/" data-ipucu="Git · Faturalar" data-ipucu-eylem="Git" data-ipucu-nesne="Faturalar"><i class="fa-solid fa-file-invoice"></i>Faturalar</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="destek">
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
+    <a class="panel-menu-link" href="../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
+    <a class="panel-menu-link" href="../../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="icerik-denetimi">
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
+    <a class="panel-menu-link" href="../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
+    <a class="panel-menu-link" href="../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
+    <a class="panel-menu-link" href="../../log/" data-ipucu="Git · Log Kayıtları" data-ipucu-eylem="Git" data-ipucu-nesne="Log Kayıtları"><i class="fa-solid fa-list-check"></i>Log Kayıtları</a>
+
+    <div class="panel-menu-bolum">03 Yapılandırma</div>
+    <a class="panel-menu-link" href="../../menu/" data-ipucu="Git · Menü &amp; Navigasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Menü &amp; Navigasyon"><i class="fa-solid fa-bars"></i>Menü &amp; Navigasyon</a>
+    <a class="panel-menu-link" href="../../site-metinleri/" data-ipucu="Git · Site Metinleri" data-ipucu-eylem="Git" data-ipucu-nesne="Site Metinleri"><i class="fa-solid fa-font"></i>Site Metinleri</a>
+    <a class="panel-menu-link" href="../../yasal/" data-ipucu="Git · Yasal Metinler" data-ipucu-eylem="Git" data-ipucu-nesne="Yasal Metinler"><i class="fa-solid fa-scale-balanced"></i>Yasal Metinler</a>
+    <div class="menu-grup" data-menu-grup="satis-ayarlari">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-ayarlari" aria-expanded="false"><i class="fa-solid fa-store" aria-hidden="true"></i><span class="menu-grup-ad">Satış Ayarları</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-ayarlari" data-baslik="Satış Ayarları" hidden="">
+    <a class="panel-menu-link" href="../../ticaret/" data-ipucu="Git · Paketler &amp; Özellikler" data-ipucu-eylem="Git" data-ipucu-nesne="Paketler &amp; Özellikler"><i class="fa-solid fa-layer-group"></i>Paketler &amp; Özellikler</a>
+    <a class="panel-menu-link" href="../../kuponlar/" data-ipucu="Git · Kuponlar" data-ipucu-eylem="Git" data-ipucu-nesne="Kuponlar"><i class="fa-solid fa-ticket"></i>Kuponlar</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../bildirim-sablonlari/" data-ipucu="Git · Bildirim Şablonları" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirim Şablonları"><i class="fa-solid fa-bell"></i>Bildirim Şablonları</a>
+    <a class="panel-menu-link" href="../../reklam/" data-ipucu="Git · Reklam &amp; Sponsorluk" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam &amp; Sponsorluk"><i class="fa-solid fa-bullhorn"></i>Reklam &amp; Sponsorluk</a>
+    <a class="panel-menu-link" href="../../raporlar/" data-ipucu="Git · Raporlar" data-ipucu-eylem="Git" data-ipucu-nesne="Raporlar"><i class="fa-solid fa-chart-line"></i>Raporlar</a>
+    <a class="panel-menu-link" href="../../ayarlar/" data-ipucu="Git · Ayarlar" data-ipucu-eylem="Git" data-ipucu-nesne="Ayarlar"><i class="fa-solid fa-sliders"></i>Ayarlar</a>
+    <div class="menu-grup" data-menu-grup="sistem">
+      <button type="button" class="menu-grup-bas" id="menu-grup-sistem" aria-expanded="false"><i class="fa-solid fa-server" aria-hidden="true"></i><span class="menu-grup-ad">Sistem</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-sistem" data-baslik="Sistem" hidden="">
+    <a class="panel-menu-link" href="../../entegrasyonlar/" data-ipucu="Git · Entegrasyonlar" data-ipucu-eylem="Git" data-ipucu-nesne="Entegrasyonlar"><i class="fa-solid fa-plug"></i>Entegrasyonlar</a>
+    <a class="panel-menu-link" href="../../gorevler/" data-ipucu="Git · Görevler &amp; Zamanlanmış İşlemler" data-ipucu-eylem="Git" data-ipucu-nesne="Görevler &amp; Zamanlanmış İşlemler"><i class="fa-solid fa-clock"></i>Görevler &amp; Zamanlanmış İşlemler</a>
+    <a class="panel-menu-link" href="../../sistem-durumu/" data-ipucu="Git · Sistem Durumu" data-ipucu-eylem="Git" data-ipucu-nesne="Sistem Durumu"><i class="fa-solid fa-heart-pulse"></i>Sistem Durumu</a>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-menu-alt">
+    <a class="panel-menu-link" href="../../../" data-ipucu="Gör · Site" data-ipucu-eylem="Gör" data-ipucu-nesne="Site"><i class="fa-solid fa-arrow-up-right-from-square"></i>Siteyi gör</a>
+  </div>
+</nav><script data-menu-konum="">(function () {
+  'use strict';
+
+  var KONUM = 'dm-panel-menu-konum';
+  var GRUPLAR = 'dm-panel-menu-gruplar';
+  var govde = document.querySelector('.panel-menu-govde');
+  if (!govde) return;
+  var kok = document.body;
+  var cekmece = window.matchMedia('(max-width:1100px)');   // kanon §75i; `menu-gruplari.js` ile aynı
+
+  function oku(anahtar) {
+    try { return JSON.parse(sessionStorage.getItem(anahtar) || 'null'); } catch (e) { return null; }
+  }
+  function kip() {
+    if (cekmece.matches) return 'cekmece';
+    return kok.classList.contains('panel-katli') ? 'dar' : 'genis';
+  }
+
+  // 1 · dar kip
+  try { if (localStorage.getItem('dm-admin-menu-katli') === '1') kok.classList.add('panel-katli'); } catch (e) { /* özel pencere */ }
+
+  // 2 · gruplar
+  var gruplar = oku(GRUPLAR);
+  if (gruplar && typeof gruplar === 'object') {
+    govde.querySelectorAll('.menu-grup').forEach(function (grup) {
+      var acik = gruplar[grup.getAttribute('data-menu-grup')];
+      if (typeof acik !== 'boolean' || grup.hasAttribute('data-aktif')) return;
+      var bas = grup.querySelector(':scope > .menu-grup-bas');
+      var g = grup.querySelector(':scope > .menu-grup-govde');
+      if (!bas || !g) return;
+      bas.setAttribute('aria-expanded', String(acik));
+      g.hidden = !acik;
+    });
+  }
+
+  // 3 · konum
+  var konum = oku(KONUM);
+  if (konum && konum.kip === kip() && typeof konum.y === 'number') govde.scrollTop = konum.y;
+  var aktif = govde.querySelector('a.panel-menu-link.aktif');
+  if (aktif && !aktif.getClientRects().length) {
+    var grup = aktif.closest('.menu-grup');
+    aktif = grup ? grup.querySelector(':scope > .menu-grup-bas') : null;
+  }
+  if (aktif) {
+    var k = govde.getBoundingClientRect();
+    var r = aktif.getBoundingClientRect();
+    if (r.top < k.top) govde.scrollTop -= k.top - r.top;
+    else if (r.bottom > k.bottom) govde.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
+  }
+
+  // 4 · çıkarken
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem(KONUM, JSON.stringify({ kip: kip(), y: govde.scrollTop })); } catch (e) { /* depo kapalı */ }
+  });
+})();</script>
+    <header class="panel-ust">
+  <button class="panel-ust-dugme panel-ac" type="button" aria-expanded="false" aria-controls="panelMenu" aria-label="Modül menüsünü aç" data-ipucu-eylem="Aç" data-ipucu-nesne="Modül menüsü" data-ipucu="Aç · Modül menüsü">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  </button>
+  <div class="panel-arama">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" class="panel-arama-girdi" placeholder="Ekran, kayıt ya da kişi ara" role="combobox" autocomplete="off" aria-label="Yönetimde ara" aria-expanded="false" aria-controls="ustAramaAcilir">
+    <div class="acilir-yuzey" id="ustAramaAcilir" role="listbox" aria-label="Arama sonuçları" hidden="">
+      <div class="acilir-bas">Sonuçlar</div>
+      <a class="acilir-kalem" href="../../uyeler/" role="option" data-ust-ara="/yonetim/uyeler" data-ad="Üyeler"><i class="fa-solid fa-users"></i>Üyeler<span class="yan">Kişi</span></a>
+      <a class="acilir-kalem" href="../../mekanlar/" role="option" data-ust-ara="/yonetim/mekanlar" data-ad="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar<span class="yan">Kayıt</span></a>
+      <a class="acilir-kalem" href="../../etkinlikler/" role="option" data-ust-ara="/yonetim/etkinlikler" data-ad="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler<span class="yan">Kayıt</span></a>
+    </div>
+  </div>
+  <div class="panel-ust-sag">
+    <a class="panel-ust-dugme" href="../../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
+      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    </a>
+    <a class="panel-ust-dugme" href="../../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
+    <div class="acilir-kap">
+      <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
+        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
+        <div class="acilir-bas">Gizli Kişi</div>
+        <a class="acilir-kalem" role="menuitem" href="../../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
+        <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
+      </div>
+    </div>
+  </div>
+  <form id="panelCikis" method="POST" action="../../../cikis/" hidden=""><input type="hidden"  autocomplete="off"><input type="hidden" name="donus" value="yonetim"></form>
+  <script src="../../../f5/yonetim-ust-arama.js?v=ec26c5558116" defer=""></script>
+</header>
+
+    <main id="ana-icerik" class="panel-govde" tabindex="-1">
+        <div class="panel-sayfa">
+  <form id="listeToplu" method="post" action="toplu/" hidden="" data-bilgi-toplu=""><input type="hidden"  autocomplete="off"><input type="hidden" name="geri" value="/yonetim/dada-route/pilotlar"></form>
+<form id="listeSira" method="post" action="sira/" hidden=""><input type="hidden"  autocomplete="off"> </form>
+
+<div class="panel-bas">
+      <div>
+        <h1>Dada Route</h1>
+        <p>Dada Route ekranında tek tıkla kurulan öne çıkan güzergâhlar. Aktif pilotlar bu sırayla basılır; kaynağı yayından çekilen pilot basılmaz.</p>
+      </div>
+      <div class="eylem-satiri">                        <a class="dugme birincil" href="yeni/"><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni pilot</a>      <div class="eylem-tasma" hidden=""><button type="button" class="ikon-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="tasma-liste" aria-label="Diğer eylemler" data-ipucu-eylem="Aç" data-ipucu-nesne="Diğer eylemler" data-ipucu="Aç · Diğer eylemler"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button><div class="eylem-tasma-yuzey" id="tasma-liste" hidden=""></div></div></div>
+    </div>
+
+
+    <div class="kart panel" id="hkListe" data-bilgi-liste="" data-sekme-karti="">
+            <div class="form-bolum"><div class="form-sekmeler" role="tablist" aria-label="Dada Route bölümleri">
+    <a role="tab" aria-selected="false" class="form-sekme" href="../" tabindex="-1">Güzergâhlar</a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../editoryal/" tabindex="-1">Editoryal rotalar</a>
+    <a role="tab" aria-selected="true" class="form-sekme aktif" href="./" aria-current="page" tabindex="0">Pilot güzergâhlar</a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../filtreler/" tabindex="-1">Hızlı filtreler</a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../sarj-istasyonlari/" tabindex="-1">Şarj istasyonları</a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../yakit-istasyonlari/" tabindex="-1">Yakıt istasyonları</a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../ibadethaneler/" tabindex="-1">İbadethaneler</a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../ayarlar/" tabindex="-1">Ayarlar</a>
+  </div></div>
+      
+<div class="suzgec-cubuk">
+                <span hidden="" data-suzgec="kolon"></span>
+                        <label class="yalniz-okuyucu" for="hkAra">Pilot ara</label>
+        <div class="panel-arama"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="hkAra" class="panel-arama-girdi" name="q" value="" placeholder="Pilot adı ara" aria-label="Pilot ara" enterkeyhint="search" data-suzgec="q"></div>
+                                <div class="coklu-secim"><button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="suz-durum" data-suzgec="suz[durum]"><span data-rol="etiket">Durum</span><span class="sayi" data-sayi="0"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="acilir-yuzey suzgec" id="suz-durum" role="group" aria-label="Durum" hidden="" data-suzgec-disi=""><div class="acilir-bas">Durum<button type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/dada-route/pilotlar">Temizle</button></div><button class="cip suzgec aktif" type="button" role="option" aria-selected="true" data-liste-git="/yonetim/dada-route/pilotlar" data-cip-tumu="">Tümü</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="aktif" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bdurum%5D=aktif">Aktif</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="pasif" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bdurum%5D=pasif">Pasif</button>
+                  </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
+                        <div class="coklu-secim"><button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="suz-ulke" data-suzgec="suz[ulke]"><span data-rol="etiket">Ülke</span><span class="sayi" data-sayi="0"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="acilir-yuzey suzgec" id="suz-ulke" role="group" aria-label="Ülke" hidden="" data-suzgec-disi=""><div class="acilir-bas">Ülke<button type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/dada-route/pilotlar">Temizle</button></div><button class="cip suzgec aktif" type="button" role="option" aria-selected="true" data-liste-git="/yonetim/dada-route/pilotlar" data-cip-tumu="">Tümü</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="TR" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bulke%5D=TR">Türkiye</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="DE" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bulke%5D=DE">Almanya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="GB" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bulke%5D=GB">Birleşik Krallık</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="ES" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bulke%5D=ES">İspanya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="RU" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bulke%5D=RU">Rusya</button>
+                  </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
+                        <div class="coklu-secim"><button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="suz-kaynak" data-suzgec="suz[kaynak]"><span data-rol="etiket">Kaynak</span><span class="sayi" data-sayi="0"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="acilir-yuzey suzgec" id="suz-kaynak" role="group" aria-label="Kaynak" hidden="" data-suzgec-disi=""><div class="acilir-bas">Kaynak<button type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/dada-route/pilotlar">Temizle</button></div><button class="cip suzgec aktif" type="button" role="option" aria-selected="true" data-liste-git="/yonetim/dada-route/pilotlar" data-cip-tumu="">Tümü</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="yer" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bkaynak%5D=yer">Yer çifti</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="editoryal" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bkaynak%5D=editoryal">Editoryal rota</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="uye" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bkaynak%5D=uye">Üye güzergâhı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="konum" data-liste-git="/yonetim/dada-route/pilotlar?suz%5Bkaynak%5D=konum">Serbest konum (yurt dışı)</button>
+                  </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
+                        
+        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-6m8xx" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-6m8xx" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
+                    <div class="coklu-secim kolon-secim">
+            <button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hkKolon" data-eylem="kolonlar">
+              <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Kolonlar</span>
+            </button>
+            <div class="acilir-yuzey saga" id="hkKolon" role="group" aria-label="Görünen kolonlar" hidden="">
+              <div class="acilir-bas"><span>Görünen kolonlar</span><button type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/dada-route/pilotlar">Sıfırla</button></div>
+              <div class="kolon-secim"><label class="acilir-kalem kilitli yalniz-okuyucu" data-etiketlendi="1"><input type="checkbox" checked="" disabled="" data-kolon-anahtar="1" aria-label="Pilot"><span>Pilot</span></label>
+              <label class="acilir-kalem yalniz-okuyucu" data-etiketlendi="1"><input type="checkbox" checked="" data-kolon-anahtar="2" data-liste-git="/yonetim/dada-route/pilotlar?kolon=3" aria-label="Güzergâh"><span>Güzergâh</span></label>
+              <label class="acilir-kalem yalniz-okuyucu" data-etiketlendi="1"><input type="checkbox" checked="" data-kolon-anahtar="3" data-liste-git="/yonetim/dada-route/pilotlar?kolon=2" aria-label="Durum"><span>Durum</span></label>
+              </div>
+            </div>
+          <input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
+                    <span class="suzgec-sayac"><strong>29</strong> pilot</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/dada-route/pilotlar" hidden="">Temizle</button></div>
+      </div>
+
+      <div class="kart-govde bosluksuz">
+<div class="toplu-islem" hidden="" role="region" aria-label="Toplu işlem"><b><span data-rol="secim-sayisi">0</span> pilot seçildi</b><div class="eylem-satiri">
+                              <button class="dugme hayalet" type="submit" form="listeToplu" name="eylem" value="yayina-al">Aktif yap</button>
+                                        <button class="dugme hayalet" type="submit" form="listeToplu" name="eylem" value="taslaga-cek">Pasif yap</button>
+                              
+          
+                            </div></div><div class="tablo-kap gomulu">
+<table class="tablo panel" id="hkTablo" aria-label="Pilot güzergâhlar">
+            <thead>
+              <tr><th class="sec" scope="col" data-kolon="0"><label><input type="checkbox" aria-label="Tüm satırları seç"></label></th> <th scope="col" data-kolon="1" data-kolon-varsayilan="acik">Pilot</th> <th scope="col" data-kolon="2" data-kolon-varsayilan="acik">Güzergâh</th> <th scope="col" data-kolon="3" data-kolon-varsayilan="acik">Durum</th> <th scope="col" data-kolon="4">İşlem</th></tr>
+            </thead>
+            <tbody id="hkGovde" data-bilgi-govde="">
+                                          <tr data-id="1">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="1" aria-label="İstanbul – İzmir satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – İzmir</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → İzmir</td>
+                                                <td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> Pasif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – İzmir — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – İzmir — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – İzmir — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="1">                  
+                                    <a class="ikon-dugme" href="1/duzenle/" aria-label="İstanbul – İzmir — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – İzmir —" data-ipucu="Düzenle · İstanbul – İzmir —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="2">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="2" aria-label="İstanbul – Ankara satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – Ankara</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → Ankara</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – Ankara — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – Ankara — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – Ankara — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="2">                  
+                                    <a class="ikon-dugme" href="2/duzenle/" aria-label="İstanbul – Ankara — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – Ankara —" data-ipucu="Düzenle · İstanbul – Ankara —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="10">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="10" aria-label="Berlin – München satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Berlin – München</b><small>Almanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Berlin → München</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Berlin – München — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Berlin – München — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Berlin – München — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="10">                  
+                                    <a class="ikon-dugme" href="10/duzenle/" aria-label="Berlin – München — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Berlin – München —" data-ipucu="Düzenle · Berlin – München —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="15">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="15" aria-label="London – Edinburgh satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">London – Edinburgh</b><small>Birleşik Krallık · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">London → Edinburgh</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="London – Edinburgh — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="London – Edinburgh — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="London – Edinburgh — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="15">                  
+                                    <a class="ikon-dugme" href="15/duzenle/" aria-label="London – Edinburgh — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="London – Edinburgh —" data-ipucu="Düzenle · London – Edinburgh —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="20">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="20" aria-label="Madrid – Barcelona satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Madrid – Barcelona</b><small>İspanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Madrid → Barcelona</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Madrid – Barcelona — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Madrid – Barcelona — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Madrid – Barcelona — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="20">                  
+                                    <a class="ikon-dugme" href="20/duzenle/" aria-label="Madrid – Barcelona — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Madrid – Barcelona —" data-ipucu="Düzenle · Madrid – Barcelona —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="25">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="25" aria-label="Москва – Санкт-Петербург satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Москва – Санкт-Петербург</b><small>Rusya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Москва → Санкт-Петербург</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Москва – Санкт-Петербург — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Москва – Санкт-Петербург — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Москва – Санкт-Петербург — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="25">                  
+                                    <a class="ikon-dugme" href="25/duzenle/" aria-label="Москва – Санкт-Петербург — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Москва – Санкт-Петербург —" data-ipucu="Düzenle · Москва – Санкт-Петербург —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="6">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="6" aria-label="İstanbul – Trabzon satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – Trabzon</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → Trabzon</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – Trabzon — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – Trabzon — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – Trabzon — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="6">                  
+                                    <a class="ikon-dugme" href="6/duzenle/" aria-label="İstanbul – Trabzon — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – Trabzon —" data-ipucu="Düzenle · İstanbul – Trabzon —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="11">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="11" aria-label="Hamburg – Köln satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Hamburg – Köln</b><small>Almanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Hamburg → Köln</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Hamburg – Köln — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Hamburg – Köln — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Hamburg – Köln — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="11">                  
+                                    <a class="ikon-dugme" href="11/duzenle/" aria-label="Hamburg – Köln — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Hamburg – Köln —" data-ipucu="Düzenle · Hamburg – Köln —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="16">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="16" aria-label="London – Manchester satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">London – Manchester</b><small>Birleşik Krallık · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">London → Manchester</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="London – Manchester — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="London – Manchester — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="London – Manchester — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="16">                  
+                                    <a class="ikon-dugme" href="16/duzenle/" aria-label="London – Manchester — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="London – Manchester —" data-ipucu="Düzenle · London – Manchester —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="21">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="21" aria-label="Madrid – Sevilla satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Madrid – Sevilla</b><small>İspanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Madrid → Sevilla</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Madrid – Sevilla — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Madrid – Sevilla — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Madrid – Sevilla — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="21">                  
+                                    <a class="ikon-dugme" href="21/duzenle/" aria-label="Madrid – Sevilla — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Madrid – Sevilla —" data-ipucu="Düzenle · Madrid – Sevilla —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="26">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="26" aria-label="Москва – Казань satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Москва – Казань</b><small>Rusya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Москва → Казань</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Москва – Казань — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Москва – Казань — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Москва – Казань — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="26">                  
+                                    <a class="ikon-dugme" href="26/duzenle/" aria-label="Москва – Казань — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Москва – Казань —" data-ipucu="Düzenle · Москва – Казань —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="3">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="3" aria-label="Ankara – Antalya satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Ankara – Antalya</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">Ankara → Antalya</td>
+                                                <td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> Pasif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Ankara – Antalya — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Ankara – Antalya — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Ankara – Antalya — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="3">                  
+                                    <a class="ikon-dugme" href="3/duzenle/" aria-label="Ankara – Antalya — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Ankara – Antalya —" data-ipucu="Düzenle · Ankara – Antalya —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="7">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="7" aria-label="İstanbul – Batman satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – Batman</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → Batman</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – Batman — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – Batman — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – Batman — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="7">                  
+                                    <a class="ikon-dugme" href="7/duzenle/" aria-label="İstanbul – Batman — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – Batman —" data-ipucu="Düzenle · İstanbul – Batman —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="12">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="12" aria-label="Frankfurt – München satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Frankfurt – München</b><small>Almanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Frankfurt am Main → München</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Frankfurt – München — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Frankfurt – München — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Frankfurt – München — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="12">                  
+                                    <a class="ikon-dugme" href="12/duzenle/" aria-label="Frankfurt – München — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Frankfurt – München —" data-ipucu="Düzenle · Frankfurt – München —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="17">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="17" aria-label="London – Bath satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">London – Bath</b><small>Birleşik Krallık · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">London → Bath</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="London – Bath — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="London – Bath — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="London – Bath — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="17">                  
+                                    <a class="ikon-dugme" href="17/duzenle/" aria-label="London – Bath — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="London – Bath —" data-ipucu="Düzenle · London – Bath —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="22">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="22" aria-label="Barcelona – Valencia satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Barcelona – Valencia</b><small>İspanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Barcelona → Valencia</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Barcelona – Valencia — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Barcelona – Valencia — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Barcelona – Valencia — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="22">                  
+                                    <a class="ikon-dugme" href="22/duzenle/" aria-label="Barcelona – Valencia — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Barcelona – Valencia —" data-ipucu="Düzenle · Barcelona – Valencia —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="27">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="27" aria-label="Москва – Нижний Новгород satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Москва – Нижний Новгород</b><small>Rusya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Москва → Нижний Новгород</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Москва – Нижний Новгород — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Москва – Нижний Новгород — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Москва – Нижний Новгород — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="27">                  
+                                    <a class="ikon-dugme" href="27/duzenle/" aria-label="Москва – Нижний Новгород — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Москва – Нижний Новгород —" data-ipucu="Düzenle · Москва – Нижний Новгород —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="8">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="8" aria-label="İstanbul – Antalya satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – Antalya</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → Antalya</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – Antalya — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – Antalya — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – Antalya — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="8">                  
+                                    <a class="ikon-dugme" href="8/duzenle/" aria-label="İstanbul – Antalya — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – Antalya —" data-ipucu="Düzenle · İstanbul – Antalya —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="13">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="13" aria-label="Köln – Stuttgart satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Köln – Stuttgart</b><small>Almanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Köln → Stuttgart</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Köln – Stuttgart — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Köln – Stuttgart — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Köln – Stuttgart — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="13">                  
+                                    <a class="ikon-dugme" href="13/duzenle/" aria-label="Köln – Stuttgart — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Köln – Stuttgart —" data-ipucu="Düzenle · Köln – Stuttgart —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="18">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="18" aria-label="Birmingham – Liverpool satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Birmingham – Liverpool</b><small>Birleşik Krallık · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Birmingham → Liverpool</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Birmingham – Liverpool — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Birmingham – Liverpool — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Birmingham – Liverpool — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="18">                  
+                                    <a class="ikon-dugme" href="18/duzenle/" aria-label="Birmingham – Liverpool — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Birmingham – Liverpool —" data-ipucu="Düzenle · Birmingham – Liverpool —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="23">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="23" aria-label="Madrid – San Sebastián satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Madrid – San Sebastián</b><small>İspanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Madrid → San Sebastián</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Madrid – San Sebastián — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Madrid – San Sebastián — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Madrid – San Sebastián — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="23">                  
+                                    <a class="ikon-dugme" href="23/duzenle/" aria-label="Madrid – San Sebastián — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Madrid – San Sebastián —" data-ipucu="Düzenle · Madrid – San Sebastián —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="28">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="28" aria-label="Москва – Ярославль satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Москва – Ярославль</b><small>Rusya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Москва → Ярославль</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Москва – Ярославль — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Москва – Ярославль — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Москва – Ярославль — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="28">                  
+                                    <a class="ikon-dugme" href="28/duzenle/" aria-label="Москва – Ярославль — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Москва – Ярославль —" data-ipucu="Düzenle · Москва – Ярославль —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="5">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="5" aria-label="İzmir – Çeşme satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İzmir – Çeşme</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İzmir → Çeşme</td>
+                                                <td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> Pasif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İzmir – Çeşme — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İzmir – Çeşme — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İzmir – Çeşme — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="5">                  
+                                    <a class="ikon-dugme" href="5/duzenle/" aria-label="İzmir – Çeşme — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İzmir – Çeşme —" data-ipucu="Düzenle · İzmir – Çeşme —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="9">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="9" aria-label="İstanbul – Gaziantep satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – Gaziantep</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → Gaziantep</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – Gaziantep — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – Gaziantep — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – Gaziantep — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="9">                  
+                                    <a class="ikon-dugme" href="9/duzenle/" aria-label="İstanbul – Gaziantep — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – Gaziantep —" data-ipucu="Düzenle · İstanbul – Gaziantep —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="14">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="14" aria-label="Berlin – Dresden satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Berlin – Dresden</b><small>Almanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Berlin → Dresden</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Berlin – Dresden — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Berlin – Dresden — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Berlin – Dresden — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="14">                  
+                                    <a class="ikon-dugme" href="14/duzenle/" aria-label="Berlin – Dresden — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Berlin – Dresden —" data-ipucu="Düzenle · Berlin – Dresden —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="19">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="19" aria-label="Edinburgh – Glasgow satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Edinburgh – Glasgow</b><small>Birleşik Krallık · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Edinburgh → Glasgow</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Edinburgh – Glasgow — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Edinburgh – Glasgow — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Edinburgh – Glasgow — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="19">                  
+                                    <a class="ikon-dugme" href="19/duzenle/" aria-label="Edinburgh – Glasgow — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Edinburgh – Glasgow —" data-ipucu="Düzenle · Edinburgh – Glasgow —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="24">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="24" aria-label="Sevilla – Granada satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Sevilla – Granada</b><small>İspanya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Sevilla → Granada</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Sevilla – Granada — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Sevilla – Granada — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Sevilla – Granada — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="24">                  
+                                    <a class="ikon-dugme" href="24/duzenle/" aria-label="Sevilla – Granada — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Sevilla – Granada —" data-ipucu="Düzenle · Sevilla – Granada —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="29">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="29" aria-label="Санкт-Петербург – Великий Новгород satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">Санкт-Петербург – Великий Новгород</b><small>Rusya · Serbest konum (yurt dışı)</small></div></div></td>
+                                                <td data-kolon="2">Санкт-Петербург → Великий Новгород</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Санкт-Петербург – Великий Новгород — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Санкт-Петербург – Великий Новгород — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Санкт-Петербург – Великий Новгород — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="29">                  
+                                    <a class="ikon-dugme" href="29/duzenle/" aria-label="Санкт-Петербург – Великий Новгород — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Санкт-Петербург – Великий Новгород —" data-ipucu="Düzenle · Санкт-Петербург – Великий Новгород —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="4">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="4" aria-label="İstanbul – Bursa satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+<div class="bilgi-ad"><b class="">İstanbul – Bursa</b><small>Türkiye · Yer çifti</small></div></div></td>
+                                                <td data-kolon="2">İstanbul → Bursa</td>
+                                                <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
+                                <td data-kolon="4"><div class="satir-eylem">
+                  <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="İstanbul – Bursa — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="İstanbul – Bursa — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="İstanbul – Bursa — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="4">                  
+                                    <a class="ikon-dugme" href="4/duzenle/" aria-label="İstanbul – Bursa — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="İstanbul – Bursa —" data-ipucu="Düzenle · İstanbul – Bursa —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                          </tbody>
+          <tbody hidden="" aria-busy="true" data-durum="yukleniyor"><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet orta"></span></td></tr></tbody></table>
+        </div><div class="alan-ozet" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span><b>İşlem yapılamadı</b> — </span></div><div class="bos-durum kart-ici servis-hatasi" data-durum="servis" hidden=""><span class="bos-ikon"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i></span><h3>Liste yüklenemedi</h3><p>Bağlantı kurulamadı. Yeniden dene.</p><a class="dugme birincil" href="./"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Yeniden dene</a></div><div class="bos-durum kart-ici" data-durum="bos" hidden=""><span class="bos-ikon"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i></span><h3>Bu süzgeçle sonuç yok</h3><p>Süzgeci genişlet ya da aramayı değiştir.</p><a class="dugme hayalet" href="./">Süzgeci temizle</a></div><div class="bos-durum kart-ici" data-durum="bos-ilk" hidden=""><span class="bos-ikon"><i class="fa-solid fa-star" aria-hidden="true"></i></span><h3>Pilot güzergâh yok</h3><p>Pilot yokken Dada Route ekranında pilot şeridi boş kalır.</p> <a class="dugme birincil" href="yeni/">Yeni pilot</a></div>
+      </div>
+
+<div class="kart-alt form-eylem cubuk-sabit">
+          <span class="not">29 pilot. Tutamaktan sürükle ya da ↑/↓ ile taşı; sıra kaydedilene kadar sitede değişmez.</span>
+          <div class="eylem-satiri">
+            <a class="dugme hayalet" href="./"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Değişiklikleri geri al</a>
+            <button class="dugme birincil" type="submit" form="listeSira"><i class="fa-solid fa-check" aria-hidden="true"></i> Sırayı kaydet</button>
+          </div>
+        </div>
+    </div>
+</div>
+    </main>
+    <script src="../../../panel/panel.js?v=8525c2aa0738"></script>
+    <script src="../../../vendor/tinymce/7.3.0/tinymce.min.js?v=19433a7fb75b"></script>
+    <script src="../../../vendor/flatpickr/4.6.13/flatpickr.min.js?v=1eeab1cb7794"></script>
+    <script src="../../../vendor/flatpickr/4.6.13/l10n/tr.js?v=d14f62d02aa4"></script>
+    <script src="../../../kanon/admin-editor-tr.js?v=df29684849a3"></script>
+    <script src="../../../kanon/admin-ikon-kutuphane.js?v=891e48f93dc0"></script>
+    <script src="../../../kanon/admin-veri.js?v=b2a9b3ced3e4"></script>
+    <script>window.DM_DILLER = [{"kod":"tr","ad":"T\u00fcrk\u00e7e","varsayilan":true,"yedek":true},{"kod":"en","ad":"\u0130ngilizce","varsayilan":false,"yedek":false},{"kod":"de","ad":"Almanca","varsayilan":false,"yedek":false},{"kod":"ru","ad":"Rus\u00e7a","varsayilan":false,"yedek":false},{"kod":"es","ad":"\u0130spanyolca","varsayilan":false,"yedek":false}];</script>
+    <script src="../../../kanon/admin-kit.js?v=3b2efb5fc838"></script>
+    <script src="../../../kanon/admin-editor.js?v=4412b802f8ee"></script>
+    <script src="../../../kanon/admin-tarih.js?v=d26ba373b033"></script>
+    <script src="../../../panel/gourmet-ek.js?v=07ccfde1d3bc"></script>
+    <script src="../../../panel/menu-gruplari.js?v=38da23fad450"></script>
+    
+
+</body></html>

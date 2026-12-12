@@ -1,0 +1,21 @@
+/* /marka-is-birlikleri uyarlaması (Görev 31, Görev 34 Ek 3). Kanon dosyalar (`marka-sayfasi.css` = Gastro `reklam-ver.css` ve `satis-vitrini.css`,
+   ikisi de DadaGastro@9c7ce22275) bayt bayt aynı kalır; Gourmet'e özgü fark yalnız burada.
+   1. Teklif bölümünün sol görseli: Gastro kanonu "giriş ekranının zemin görseli" der (Beyar 3 Eki); Gastro'nun dosyası
+      (`/varliklar/reference/reklam-ver/vitrin/teklif/zemin-*.webp`) Gourmet'te yok, Gourmet giriş panosunun görseli
+      (`gourmet-ekran.css` `.giris-pano[data-pano="gourmet"]`) kullanılır. Kanon dosyadaki yolu değiştirmek sahte vendor olur. */
+/*    22 Kas (Beyar, bulanık görsel): giriş panosu yüksek çözünürlüklü teras görseline geçti (prototip.css `.giris-pano[data-pano="gourmet"]`,
+      1600×2000); 480×480 konsept-terasli kart kırpımı burada da bulanıktı, aynı dosyaya bağlandı. */
+body.pg-reklam-ver .vt-teklif-gorsel{background-image:url("../medya/giris-pano-terasli.webp")}
+
+/* 2. Hero bandı (Görev 34 Ek 3, Diet/Gastro `.rv-hero`): Gastro'nun `satis-vitrini.css` `.rv-hero` görseli
+      (`/varliklar/_dis/images.unsplash.com/…`) Gourmet'te yok (404); bant görseli Gourmet'in kendi mutfak fotoğrafı. Kanonun `.px-media`
+      kuralı satır içi stili ezmek için `!important` taşıyor; aynı ağırlıkla ve daha özgül seçiciyle Gourmet görseline çevrilir.
+      Kanon dosyadaki yolu değiştirmek sahte vendor olur. */
+body.pg-reklam-ver .rv-hero{background-image:none}
+body.pg-reklam-ver .rv-hero .px-media{background-image:url("../img/contact-kitchen.avif")!important}
+
+/* 3. Hero metin tonları Gourmet paletine (Gastro `reklam-ver.css` `.rv-hero` turuncu tonları; Diet de kendi paletine çevirir:
+      `satis-vitrini-diet.css`). Değerler Gourmet'in kendi koyu bantlarından: eyebrow `.lst-hero .eyebrow` (--tomato-tint), kırıntı
+      üstü `.con-top .rd-crumb a:hover` (#AC7FB4). Kanon dosyadaki rengi değiştirmek sahte vendor olur. */
+body.pg-reklam-ver .rv-hero .eyebrow{color:var(--tomato-tint)}
+body.pg-reklam-ver .rv-hero .rd-crumb a:hover{color:#AC7FB4}

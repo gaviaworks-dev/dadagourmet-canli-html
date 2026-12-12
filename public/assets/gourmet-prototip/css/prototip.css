@@ -1,0 +1,264 @@
+/* Prototip katmanı: yalnız görünür etiketler. Renkler kanon token'larından. */
+.ornek-etiket{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--marka-yikama,#ede4ef);color:var(--marka-koyu,#62236e);font-size:12px;font-weight:700;line-height:1.5}
+/* ==== Etiket radyusu · Beyar 11 Kas ==== Kanondan sapma: Gastro/Diet'te etiket ve çip ailesi hap (--yuvarlak-hap 999px); Gourmet'te
+   Beyar kararıyla düğme köşesi ("tagler bu kadar yuvarlak olmayacak; buton radiusu öyle olsun", Keşif Tercihlerim seçim hapları).
+   Kural, etiket yüksekliğine göre; köşe hiçbir etikette yüksekliğin %40'ını geçmez, yani hap kalmaz:
+     30px ve üstü (seçim hapı, süzgeç/seçim etiketi, kademe ve galeri hapı, hap düğme) → --yuvarlak-md 12px = kanon `.dugme` köşesi
+     20-29px (prototip örneği, bilgi/durum etiketi, kart üstü rozet, sekme çipi)    → --yuvarlak-sm 8px  = kanon `.durum-hapi` ve küçük düğme
+     20px altı (mini kart rozeti)                                                → --yuvarlak-rozet 6px = kanon `.rozet`
+   Biçimi gereği yuvarlak kalanlar: avatar, dairesel ikon düğmesi, radyo, anahtar, kaydırıcı, ölçer/ilerleme, adım halkası, pin, nokta, sayı balonu.
+   Bu dosyada, çünkü gourmet-sapma.css kurumsal ve kimlik zincirinde (giris, kayit, hakkimizda, iletisim, yasal…) yüklenmiyor; prototip.css bütün
+   public zincirde ve Dada Route'ta son sıradadır. Tokenlar.css'i yüklemeyen zincir için yedek değer token'ın kendi değeridir. İşletme paneli: isletme-panel.css */
+.cip.hap,.galeri-hap,.paket-rozet,.kapak-duzenle,.mkl-etiket,.evd-chip,.evd-status,.disc-fig .disc-match,.yg-retry,.yg-sheet-ctx-cta{border-radius:var(--yuvarlak-md,12px)}
+.ornek-etiket,:root #dadaMentor .mp-pro,:root #dadaMentor .mp-yakinda,.gt-badge,.yg-il-harita-rozet,.yg-ih-sekme,.yg-detail-badge,.yg-sv-vbadge,.yg-sarj-added{border-radius:var(--yuvarlak-sm,8px)}
+.editor-box .eb-tag,.yg-il-rozet,.yd-badge,.yg-fl-badge,.yg-vtip-spon,.yg-alt-d{border-radius:var(--yuvarlak-rozet,6px)}
+/* ==== /Etiket radyusu ==== */
+.ekran-haritasi{padding:calc(var(--kabuk-h,113px) + 32px) 0 48px}.ekran-haritasi ul{list-style:none;padding:0;columns:2}.ekran-haritasi li{padding:4px 0;break-inside:avoid}.ekran-haritasi small{color:#6f6f6f;font-weight:400}
+@media(max-width:640px){.ekran-haritasi ul{columns:1}}
+.nav-item a .fa-route{font-size:inherit;margin-right:2px}
+/* Gastro üye zinciri `portal` dosyasını yüklemiyor; logo boyu orada. Gourmet kelime logosu için aynı değerler */
+.header .brand .gastro-word-mark{display:block;height:29px;width:auto;flex:0 0 auto}
+/* 360 genişlikte Gourmet başlığında üç ikon var (Ara, Konum, Menü); 165px kelime logosu sağ iç boşluğu 9px'e yiyordu.
+   375 altında logo Gastro logosunun ayak izine (143px) iner, sağ ve sol boşluk 32px kalır */
+@media(max-width:374px){.header .brand .gastro-word-mark{height:25px}}
+.drawer-brand .gastro-word-mark{display:block;height:22.9px;width:auto}
+.foot-lockup .gastro-word-mark{display:block;height:33.8px;width:auto;color:#fff}
+html[data-baslik-zemin="acik"] .header .gourmet-word-mark{color:var(--marka,#742982)}
+/* reklam-son-duzelt (11 Kas, Beyar: kadehli hero görseli yok): pano görseli canlıdaki kadehli about-dining yerine konsept-terasli.
+   Giriş görseli (Beyar 22 Kas): aynı fotoğrafın yüksek çözünürlüklüsü — konsept-terasli 480×480 kart kırpımı, panoda (628×667, 2x ekranda
+   1256×1334) bulanıktı. Kaynak Unsplash CL7YekNfTTA (konsept-kaynaklari.json "terasli", Unsplash lisansı), 1600×2000 (4:5) orta kırpım,
+   WebP q78. Karartma donörünki: Diet .32/.58/.88, Gastro .30/.55/.86 ile aynı oran, Gourmet tonunda */
+.giris-pano[data-pano="gourmet"]{background-image:linear-gradient(180deg,rgba(29,19,33,.3) 0%,rgba(29,19,33,.58) 55%,rgba(20,13,23,.88) 100%),url('../../gourmet-public/medya/giris-pano-terasli.webp');background-size:cover;background-position:center}
+/* Altbilgi perdesi (H4, Beyar 11 Kas; 10 Kas'taki normal akış kararı geri alındı). Canlı Gastro ile birebir, ölçüldü 11 Kas (1440, 1280, 1024, 768, 390 × 900):
+   ≥641'de altbilgi `position:fixed;left:0;right:0;bottom:0;z-index:1`, ana içerik `position:relative;z-index:2` ve opak zemin (`--bg`), `#pageMain`
+   alt boşluğu altbilgi boyu (prototip.js `perdeAyarla`); içerik kayınca altbilgi altından açılır, sayfa sonunda tamamı görünür. Altbilgi pencereden
+   uzunsa köke `altbilgi-akista`: altbilgi akışta, boşluk 0. ≤640 akışta. Kurallar `portal-*.css` ve `gastro/altbilgi-perde.css`ten aynen;
+   üye zinciri ikisini de yüklemiyor, kuralı buradan alır */
+@media(min-width:641px){.footer.orange{position:fixed;left:0;right:0;bottom:0;z-index:1}.page-main{position:relative;z-index:2;background:var(--bg)}}
+html.altbilgi-akista .footer.orange{position:static}
+html.altbilgi-akista #pageMain{margin-bottom:0!important}
+/* ==== Dalga 2 mobil · kabuk (11 Kas) ==== Arka plan kilidi ve yazım kipi; sınıfları prototip.js "kabuk katmanları" bloğu koyar.
+   Kilit: `html,body{overflow-x:clip}` yüzünden gövde kilidi görüntü alanına geçmiyordu; kök kilitlenir (pencere denetleyicisi de kökü kilitler) */
+html.dg-kilit{overflow:hidden}
+/* Programatik odak halkası (mobil-altbilgi, 11 Kas; davranış prototip.js aynı adlı blok). Betikle odak alan hedefler (`tabindex=-1`: Mekân Bul
+   adım başlığı ve sonuç özeti, sekme panelleri, Görüş Bildir başarı kutusu) fareyle/dokunmayla gelince halkasız, klavyeyle kanon odak halkası.
+   iOS Safari dokunulan düğmeye odak vermez; WebKit sonraki betik odağını `:focus-visible` sayıyordu (Mekân Bul adım 2'de mor çerçeve).
+   Bu yüzden işaretçi kipinde (`dg-isaretci`) yazı alanı dışındaki her odakta çerçeve kalkar: pencere açılınca kapat düğmesine giden odak dahil */
+:where([tabindex="-1"]):focus:not(:focus-visible){outline:none}
+:where([tabindex="-1"]):focus-visible{outline:var(--odak-kalinlik,3px) solid var(--odak-renk,var(--tomato));outline-offset:var(--odak-ofset,2px)}
+html.dg-isaretci :focus:not(input,textarea,select,[contenteditable]){outline:none!important}
+/* Yazım kipi (telefon ve dokunmatik tablet; form alanı odakta ya da klavye görüntü alanını daraltmış): alt çubuk ve yüzen düğmeler
+   (küçük Mentör, Route, başa dön) odaktaki alanı ve açık tarih seçiciyi örtmesin. Kaydırma (`transform`) değil görünmezlik:
+   `bottom-clearance.js` alt çubuğu yerinde ölçmeye devam eder, kapalı süzgeç sayfası kalkmaz. Kapsam sorgusu prototip.js ile aynı */
+@media(max-width:640px),(pointer:coarse) and (max-width:1024px){
+  html.dg-yazim :is(.bottom-nav,#dadaMentor.mini,.to-top,.yg-fab,.feedback-tab){visibility:hidden;opacity:0;pointer-events:none}
+}
+/* Görüş Bildir 641–1024 (Beyar 12 Kas, A12 kararı değişti: "gizlenmesin"). Dikey sekme (52×144, sağ 0) bu aralıkta içeriğin sağ ~20–28px'ini
+   örtüyordu. Yeni markup yok: aynı `a.feedback-tab#fbTab` sağ alt yüzen yığına katılan 44px yuvarlak ikon olur (lead onayı: yalnız tablette) (yazı görsel olarak gizli,
+   `aria-label` duruyor), yığının dikey ekseninde (Route ve başa dön 54px, sağ 22 → merkez sağ 49). Yeri `--fb-alt`: prototip.js görünür yığın
+   öğelerinin en üstünün 12px üstüne koyar (başa dön kaydırınca gelir, Route `bottom-clearance.js` ile kalkar). Sayfa sonunda Route gibi
+   çekilir (`dg-sonda`), yazarken öbür yüzen düğmeler gibi gizlenir. 8px kenar çizgisi (`.fb-rail`) bu aralıkta yok. ≤640 kanon (gizli) ve
+   masaüstü (≥1025 dikey sekme) değişmez */
+@media(min-width:641px) and (max-width:1024px){
+  .fb-rail{display:none}
+  html .feedback-tab{top:auto;bottom:var(--fb-alt,26px);right:27px;width:44px;height:44px;min-height:0;padding:0;gap:0;border-radius:50%;writing-mode:horizontal-tb;transform:none;justify-content:center;font-size:0;letter-spacing:0;transition:background .2s var(--ease),bottom .25s var(--ease),opacity .25s var(--ease),visibility .25s}
+  html .feedback-tab i{font-size:17px}
+  html .feedback-tab:hover{transform:none;padding-right:0}
+  html.dg-sonda .feedback-tab{opacity:0;visibility:hidden;pointer-events:none}
+}
+/* Sayfa sonu (641–1024): Route düğmesi altbilgi imzasını örtmesin; başa dön düğmesi gibi sona 120px kala çekilir (masaüstünde kesişim yok) */
+@media(min-width:641px) and (max-width:1024px){html.dg-sonda .yg-fab{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s var(--ease),visibility .25s}}
+/* Harita denetimiyle kesişen yüzen düğme çekilir (prototip.js `haritaBak`) */
+:is(.to-top,.yg-fab,#dadaMentor,.feedback-tab).dg-harita-ortusu{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* reklam-duzeltici (11 Kas): reklam çağrısıyla kesişen yüzen düğme de aynı biçimde çekilir (prototip.js `reklamBak`); yumuşak geçiş */
+:is(.to-top,.yg-fab,#dadaMentor,.feedback-tab).dg-reklam-ortusu{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .2s var(--ease),visibility .2s}
+/* ==== /Dalga 2 mobil · kabuk ==== */
+/* Süzgeç sayfası (641–1024, Mekânlar ve Etkinlikler) ana içeriğin içinde; Gourmet sayfası başlığın üstünden açılıyor (canlı Gastro'da başlığın
+   altından başlar). Ana içeriğin z-index 2 yığını sayfayı başlığın (60) ve üst bandın (70) altında bırakıp üst şeridini örtüyordu: açıkken yığın
+   sayfanın kendi katmanına (94) çıkar, örtü ve sayfa perdesiz hâldeki gibi başlığın üstünde durur */
+@media(min-width:641px){html:has(#lstSide.open) .page-main{z-index:94}}
+/* Kırıntı başlığın altında başlar (K-KIRINTI, 11 Kas). `.below-header` taban boşluğu Gastro `--header-offset` ve Gourmet `gourmet.css`te 112px
+   (≤640 62px), başlığın alt kenarı `--kabuk-h` 113px (63px): kendi üst boşluk kuralı olmayan detay sayfalarında (etkinlik, mekân) kırıntı
+   başlığın 1px altına giriyordu. Ofset jetonu kabuk yüksekliğine eşitlenir (1px); sayfaya özel kurallar (ke/lst/lg/con-top 128px) değişmez */
+:root{--header-offset:var(--kabuk-h,113px)}
+/* Başlık içindeki rozet başlığın eksi harf aralığını almasın ("3okunmamış" bitişik okunuyordu) */
+h1 .rozet,h2 .rozet,h1 .rozet.sayac{letter-spacing:normal}
+/* Taşan sekme rayı (H2): kanon `.sekmeler.ortali` kayar ama ipucu yoktu ("Etkinlik (" yarım kalıyordu). Canlı scroll-affordance.js
+   kaydırılacak yer varken `.has-scroll-r`/`.has-scroll-l` koyar; solma rayın kendi zemininden maskeyle yapılır (yeni renk yok, kaymaz) */
+/* Dalga 2 mobil · genel (11 Kas): kalıp BÜTÜN `[data-scroll-fade]` şeritlerine (Hesabım sekme rayları, Mekân detay eylem çubuğu, Route şeritleri).
+   Ortak `scroll-affordance.css` solması `position:absolute` sözde öğe; kayan kapsayıcının içinde içerikle birlikte kayıyor, şerit ortaya
+   kaydırılınca bant kalemlerin üstünde kalıyordu (Mikla eylem çubuğu 390, scrollLeft 217: "Listeye Ekle" üstünde x 121–147). Genel kural maske,
+   genişlik canlı 26px. Kendi yüzeyi olan yüzen eylem çubuklarında (cam zemin, gölge, köşe) maske zemini ve gölgeyi de keseceği için solma
+   sözde öğe olarak kalır ama yapışkandır: şeridin görünür kenarına yapışır, içerikle kaymaz */
+[data-scroll-fade]:is(.has-scroll-r,.has-scroll-l)::after,[data-scroll-fade]:is(.has-scroll-r,.has-scroll-l)::before{content:none}
+[data-scroll-fade].has-scroll-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+[data-scroll-fade].has-scroll-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+[data-scroll-fade].has-scroll-l.has-scroll-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+:is(.vd-actbar,.evd-actbar,.rd-actbar)[data-scroll-fade]:is(.has-scroll-r,.has-scroll-l){-webkit-mask-image:none;mask-image:none}
+:is(.vd-actbar,.evd-actbar,.rd-actbar)[data-scroll-fade].has-scroll-r::after,:is(.vd-actbar,.evd-actbar,.rd-actbar)[data-scroll-fade].has-scroll-l::before{content:"";position:sticky;top:auto;bottom:auto;flex:0 0 26px;align-self:stretch;width:26px;pointer-events:none;z-index:1}
+:is(.vd-actbar,.evd-actbar,.rd-actbar)[data-scroll-fade].has-scroll-r::after{right:0;left:auto;margin-left:-26px;background:linear-gradient(to right,transparent,var(--sf-fade-color,rgba(255,255,255,.92)))}
+:is(.vd-actbar,.evd-actbar,.rd-actbar)[data-scroll-fade].has-scroll-l::before{left:0;right:auto;margin-right:-26px;background:linear-gradient(to left,transparent,var(--sf-fade-color,rgba(255,255,255,.92)))}
+/* Sekme rayları kendi solma genişliğinde (56px, H2) */
+.sekmeler[data-scroll-fade].has-scroll-r::after,.sekmeler[data-scroll-fade].has-scroll-l::before{content:none}
+.sekmeler[data-scroll-fade].has-scroll-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
+.sekmeler[data-scroll-fade].has-scroll-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent)}
+.sekmeler[data-scroll-fade].has-scroll-l.has-scroll-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+/* Altbilgideki düğme bağları Gourmet'ten; Gastro zincirinde kuralı yok, bağ görünümü verilir */
+.foot-linkbtn{display:block;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.foot-col .foot-linkbtn{width:100%;margin-bottom:var(--foot-link-gap,12px)}
+.foot-corp .foot-linkbtn,.foot-legal .foot-linkbtn{display:inline;width:auto}
+/* Üye zinciri `portal` yüklemiyor: mağaza düğmesi kuralları oradan aynen */
+.foot-app-btns{display:flex;flex-wrap:wrap;gap:11px}
+.foot-app-btns .app-btn{width:170px}
+.app-btn{display:inline-flex;align-items:center;gap:11px;padding:10px 16px;border-radius:var(--radius-md);background:#ffffff24;border:1px solid rgba(255,255,255,.26);color:#fff;transition:.2s var(--ease)}
+.app-btn i{font-size:23px;color:#fff;flex:none}
+.app-btn .ab-tx{display:flex;flex-direction:column;line-height:1.12;text-align:left}
+.app-btn .ab-pre{font-size:10.5px;font-weight:500;letter-spacing:.04em;color:#ffe7df}
+.app-btn .ab-store{font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.app-btn:hover{background:#fff;border-color:#fff;transform:translateY(-3px)}
+.app-btn:hover i,.app-btn:hover .ab-store,.app-btn:hover .ab-pre{color:var(--tomato)}
+.app-btn[aria-disabled=true]{cursor:default;opacity:.6}
+.app-btn[aria-disabled=true]:hover{background:#ffffff24;border-color:#ffffff42;transform:none}
+.app-btn[aria-disabled=true]:hover i,.app-btn[aria-disabled=true]:hover .ab-store,.app-btn[aria-disabled=true]:hover .ab-pre{color:#fff}
+
+/* Ana sayfa hero başlığı ve menü ikonu: ağırlık ve saydamlık canlı Gourmet ile aynı. */
+.gm-hero-h1 .bd { font-family: GilroyBd, Gilroy, sans-serif; font-weight: 700; }
+.gm-hero-h1 .sf { font-family: Gilroy, sans-serif; font-weight: 500; }
+header a i.fa-route, nav a i.fa-route { opacity: 1 !important; }
+
+/* Footer: zemin marka rengi, yazı ve ikonlar beyaz; saydamlık değerleri canlı Diet ile aynı. */
+.footer.orange { color: rgba(255,255,255,.88); }
+.footer.orange .foot-tag, .footer.orange .foot-app-lead { color: rgba(255,255,255,.82); }
+.footer.orange .foot-col a, .footer.orange .foot-corp a, .footer.orange .foot-linkbtn { color: rgba(255,255,255,.92); }
+.footer.orange .foot-legal a, .footer.orange .foot-bottom, .footer.orange .foot-bottom a, .footer.orange .foot-sign { color: rgba(255,255,255,.84); }
+.footer.orange .app-btn .ab-pre { color: rgba(255,255,255,.78); }
+.footer.orange a:hover, .footer.orange .foot-linkbtn:hover { color: #fff; }
+.footer.orange .foot-col .foot-linkbtn { font-size: 14px; font-weight: 500; }
+.footer.orange .foot-corp a, .footer.orange .foot-corp .foot-linkbtn { font-size: 13px; font-weight: 600; }
+.footer.orange .foot-app-lead { font-size: 13.5px; }
+/* ==== Altbilgi akordeonu (Beyar 11 Kas; bilinçli kanon sapması, davranış prototip.js "Altbilgi akordeonu") ====
+   Yalnız ≤640 ve betik `.dip-akordeon` koyduysa: grup başlığı 44px satır, ok kanon FA `fa-chevron-down` (12px, kanon §21 `.akordeon-ok`).
+   Aç-kapa kanon çekmece alt menüsünün mekanizması (`.d-sub`: `max-height` 0 → 760px, .3s `--ease`); kapalı bağlar `visibility:hidden` ile
+   sekme sırasından çıkar. Gruplar arası ızgara boşluğu (≤640 30px, portal) üç başlık arasında kalkar, başlıklar tek blok okunur.
+   Bağ kabının 5px payı açıkken bağların klavye halkasını (3px + 2px ofset) kırpmasın diye; dış payla sıfırlanır */
+.dip-akordeon .foot-col h5{margin:0}
+.dip-akordeon .foot-col+.foot-col{margin-top:-30px}
+.dip-akordeon .foot-acc{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;margin:0;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.dip-akordeon .foot-acc i{flex:none;font-size:12px;transition:transform .3s var(--ease)}
+.dip-akordeon .foot-acc[aria-expanded="true"] i{transform:rotate(180deg)}
+.footer .foot-acc:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.dip-akordeon .foot-col-baglar{max-height:0;overflow:hidden;visibility:hidden;margin:-5px;padding:5px;transition:max-height .3s var(--ease),visibility 0s linear .3s}
+.dip-akordeon .foot-col.acik .foot-col-baglar{max-height:760px;visibility:visible;transition:max-height .3s var(--ease),visibility 0s}
+/* Bağın kendi geçişi `transition:.2s` (all): miras görünürlüğü de .2s geciktirip kapanan grubun bağlarını sekme sırasında tutuyordu */
+.dip-akordeon .foot-col-baglar>*{transition-property:color,padding-left}
+@media (prefers-reduced-motion:reduce){.dip-akordeon :is(.foot-col-baglar,.foot-acc i){transition:none}}
+/* Telefon altbilgisi ortalı (E1, 12 Kas): marka, açıklama, akordeon başlıkları ve açılan bağlar, "Dada Gourmet'i İndir" bloğu ve mağaza
+   düğmeleri ekranın ortasında; kurumsal, yasal ve telif satırı zaten ortalıydı. Akordeon başlığında ad ortada, ok adın yanında; 641+ değişmez */
+@media(max-width:640px){
+  .footer :is(.foot-brand,.foot-col,.foot-app){text-align:center}
+  .footer .foot-lockup{display:flex;justify-content:center}
+  .footer :is(.foot-tag,.foot-app-lead){margin-inline:auto}
+  .footer .foot-col .foot-linkbtn{text-align:center}
+  .dip-akordeon .foot-acc{justify-content:center;text-align:center}
+  .footer .foot-app-btns{justify-content:center}
+}
+/* ==== /Altbilgi akordeonu ==== */
+
+/* Üye zinciri `gourmet.css` yüklemiyor: Route düğmesi ve başa dön kuralları oradan aynen. Yoksa ikisi altbilginin altında düz metin kalıyor */
+.yg-fab{position:fixed;right:22px;bottom:calc(26px + var(--bc-lift,0px));z-index:56;display:inline-flex;align-items:center;height:54px;padding:0;overflow:hidden;background:var(--tomato);color:#fff;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.01em;white-space:nowrap;border-radius:var(--radius-lg);box-shadow:0 8px 22px #7429826b,0 2px 8px #211e161f;transition:transform .22s var(--ease),box-shadow .22s var(--ease),background .2s var(--ease)}.yg-fab i{flex:0 0 54px;width:54px;display:inline-flex;align-items:center;justify-content:center;font-size:18px}.yg-fab .yg-fab-tx{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;padding-right:0;transition:max-width .3s var(--ease),opacity .22s var(--ease),padding-right .3s var(--ease)}.yg-fab:hover .yg-fab-tx,.yg-fab:focus-visible .yg-fab-tx{max-width:220px;opacity:1;padding-right:22px}.yg-fab:hover{background:var(--tomato-dark);transform:translateY(-3px);box-shadow:0 14px 30px #74298280,0 4px 12px #211e1629}.yg-fab:active{transform:translateY(-1px)}.yg-fab:focus-visible{outline:3px solid var(--tomato-tint);outline-offset:2px}
+@media(max-width:640px){.yg-fab{right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px) + var(--bc-lift,0px));height:48px}.yg-fab i{flex-basis:48px;width:48px}.yg-fab:hover .yg-fab-tx,.yg-fab:focus-visible .yg-fab-tx{max-width:0;opacity:0;padding-right:0}}
+.to-top{position:fixed;right:22px;bottom:calc(92px + var(--bc-lift,0px));z-index:55;width:54px;height:54px;border-radius:var(--radius-lg);background:#fff;color:var(--tomato-deep);border:1px solid var(--line);cursor:pointer;font-size:16px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 20px #211e1629;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s var(--ease),transform .25s var(--ease),visibility .25s,background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}.to-top.show{opacity:1;visibility:visible;transform:none}.to-top:hover{background:var(--tomato-deep);color:#fff;border-color:var(--tomato-deep);transform:translateY(-2px)}.to-top:focus-visible{outline:3px solid var(--tomato-tint);outline-offset:2px}
+@media(max-width:640px){.to-top{right:16px;bottom:calc(85px + env(safe-area-inset-bottom,0px) + var(--bc-lift,0px));width:48px;height:48px}}
+/* ≤640: alt çubuğun ortası zaten Rota. Gastro'da bu köşede yalnız başa dön düğmesi var; Route düğmesi alt çubuk varken gizlenir */
+@media(max-width:640px){body:has(.bottom-nav) .yg-fab{display:none}}
+@media(prefers-reduced-motion:reduce){.to-top{transition:opacity .15s linear}.to-top:hover{transform:none}}
+
+/* Yasal menü: 32 kalem dar ekranda metni bir ekran aşağı itiyordu; kanon şerit kalıbıyla tek satır kayar */
+@media(max-width:1024px){
+  .lg-side,.lg-main{min-width:0}
+  .lg-side .lg-menu{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-block:5px}
+  .lg-side .lg-menu::-webkit-scrollbar{display:none}
+  .lg-side .lg-menu a{flex:none;white-space:nowrap}
+}
+/* Üye zinciri bildirim kuralını da yüklemiyor: gizli bildirim altbilginin altında görünüyordu. `gourmet.css`ten aynen */
+.ke-toast{position:fixed;left:50%;bottom:calc(28px + var(--bc-lift, 0px));transform:translate(-50%) translateY(20px);background:var(--slate,#211e16);color:#fff;font-size:13.5px;font-weight:600;padding:13px 20px;border-radius:var(--radius-md);box-shadow:var(--sh-lg);display:flex;align-items:center;gap:10px;opacity:0;visibility:hidden;transition:.3s var(--ease);z-index:120}.ke-toast.show{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.ke-toast.show.soft{opacity:.85}.ke-toast i{color:var(--green,#3BB77E)}
+/* Uyarı kipi (Dalga 2 mobil · genel): `prototipBildir(metin, 'uyari')`; ikon kanon sarısı, koyu zeminde okunur */
+.ke-toast.uyari i{color:var(--yellow,#FAC045)}
+
+/* Dokunma hedefi ≥44px (Beyar, Diet düzeyi): tek blok, telefon ve dokunmatik işaretçi. Görsel boy mümkünse korunur,
+   yalnız vuruş alanı büyür. Paragraf içi metin bağları ve büyük bir etiketin içindeki onay kutuları muaf */
+@media (max-width:640px),(pointer:coarse){
+  /* İkon düğmeler: kutu 44px */
+  :is(.mke-ikon,.pg,.sheet-close,.cat-nav button,.fct-ulke-ac,.kimlik-avatar-duzenle,.md-stage-acts button,.psh-pop :is(a,button),.row-nav button,.vs-btn,.dugme.ikon){min-width:44px;min-height:44px}
+  /* Kart üstündeki kaydet düğmesi: görsel 34px daire aynı yerde kalır, saydam pay vuruş alanını 44px yapar */
+  .disc-save{width:44px;height:44px;padding:5px;margin:-5px;background-clip:content-box}
+  /* Metinli düğme, sekme ve çipler: yükseklik 44px, metin ortada */
+  :is(.btn-sm,.btn-filter,.sort-btn,a.chip,button.chip,.gm-facet,.dt,.mke-birincil,.fct-ulke-sec){min-height:44px;align-content:center}
+  /* Metin bağları ve "daha fazla" düğmeleri: dolgu ile vuruş alanı 44px, eksi kenar boşluğu yerleşimi korur */
+  :is(.see-all,.fct-more,.pro-daha,.wf-skip,.fil-clear,.mkl-etiket-temizle,.rd-crumb a,.kirinti a,.pf-crumb a){padding-block:calc((44px - 1lh) / 2);margin-block:calc((1lh - 44px) / 2)}
+  /* Ekmek kırıntısındaki ev ikonu (10×9) */
+  :is(.rd-crumb,.kirinti,.pf-crumb) :is(a:first-of-type,a.crumb-home,a.kirinti-ev){padding:17.5px;margin:-17.5px}
+  input[type=range]{min-height:44px}
+  .maplibregl-ctrl-attrib a{padding-block:16px;margin-block:-16px}
+  /* Harita denetimleri */
+  .maplibregl-ctrl-group button{width:44px;height:44px}
+  .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
+  /* Harita pini 14px kalır; vuruş alanı görünmez halkayla 44px */
+  .dg-pin::after{content:"";position:absolute;inset:-15px;border-radius:50%}
+  /* Dada Route (tam ekran harita ve alt sayfa): düğme, sekme, çip ve pilot rota 44px; tutamak ve logo dolguyla */
+  :is(.yg-close,.yg-viewtoggle button,.yg-tab,.yg-pilot,.yg-newroute,.yg-reverse,.yg-add,.yg-kcip,.yg-fl-chip,.yg-tol-chip,.yg-serit-sekme,.yg-kl-durak,.yg-il-cip,.yg-telefon-dugme,.yg-katman .cip){min-height:44px;align-content:center}
+  .yg-stop-x{min-width:44px;min-height:44px}
+  .yg-brand .dg-brand{padding-block:9px;margin-block:-9px}
+  .leaflet-control-attribution a{padding-block:16px;margin-block:-16px}
+  .yg-iller-bas{padding-block:calc((44px - 1lh) / 2);margin-block:calc((1lh - 44px) / 2)}
+  /* Harita etiketi, pin ve şerit başlığı düğmesi: görsel aynı, vuruş alanı görünmez payla 44px (canlıdaki `.yg-stop-clear::before` kalıbı) */
+  .yg-dash-all{position:relative}
+  :is(.yg-dash-all,.yg-il-harita-rozet,.yg-pin)::after{content:"";position:absolute;inset:-11px -4px}
+  .yg-pin::after{inset:-8px;border-radius:50%}
+  /* ---- Dalga 2 mobil · dokunma (11 Kas): 390/360/768 taramasında 44 altında kalan kabuk ve public sayfa hedefleri ---- */
+  /* Kabuk: başlık ve çekmece logosu (29/25/23px yüksek bağ) yalnız vuruş alanı büyür; çekmece kapat 42 → 44; tablet başlığı 43 → 44 */
+  .header .brand{padding-block:calc((44px - 29px) / 2);margin-block:calc((29px - 44px) / 2)}
+  .drawer-brand{padding-block:calc((44px - 22.9px) / 2);margin-block:calc((22.9px - 44px) / 2)}
+  :is(.drawer-close,.header .icon-btn,.fb-close){min-width:44px;min-height:44px}
+  .header .btn-login{min-height:44px}
+  /* Çekmece ayağı (üye): Bildirimler · Çıkış (19px), dil anahtarı üye zincirinde 24px (Diet kanonu `.drawer-lang-toggle{min-height:44px}`).
+     Bağlar satır içi kalır; en kısa bağ (Çıkış 27px) sağa doğru 44px'e tamamlanır, yazı yerinde */
+  .drawer-lang-toggle{min-height:44px}
+  /* Üst siyah şerit (641+ dokunmatik): şerit 40px yüksek; marka ikonları 27, mekân sayısı ve dil 19px. Görünür boy aynı, saydam halka
+     şeridin dikey ortasında 44px; en dar marka kalemi 43 → 44 */
+  .topbar :is(.tb-left a,.bs-item,.tb-lang-btn){position:relative}
+  .topbar .bs-item{min-width:44px}
+  .topbar :is(.tb-left a,.bs-item,.tb-lang-btn)::after{content:"";position:absolute;left:min(0px,calc((100% - 44px) / 2));right:min(0px,calc((100% - 44px) / 2));top:50%;height:44px;transform:translateY(-50%)}
+  .drawer .da-links a{min-width:44px;padding-block:calc((44px - 1lh) / 2);margin-block:calc((1lh - 44px) / 2)}
+  /* Pencereler ve Mentör: "Şimdi değil" (36), Mentör çağrısı (39), paneli küçült (30×30 daire görsel aynı, saydam pay; dolgu kutusu 28 + 2×8) */
+  :is(.lk-skip,#dadaMentor .mp-opt){min-height:44px}
+  #dadaMentor .mp-toggle{position:relative}
+  #dadaMentor .mp-toggle::after{content:"";position:absolute;inset:-8px}
+  /* Altbilgi (Gastro/Diet kanonunda bağ 36px, kurumsal 34, yasal 19): yazı ve sıra aynı, satır aralığı vuruş alanına çevrilir.
+     Düğme bağları (Mekân Öner, Etkinlik Öner, Öneri ve Şikâyet) komşu bağlarla aynı dolguya geçer. Telefonda altbilgi uzar (390'da ölçü raporda) */
+  .footer .foot-col :is(a,.foot-linkbtn){padding-block:calc((44px - 1lh) / 2);margin-bottom:0}
+  .footer .foot-corp :is(a,.foot-linkbtn){padding-block:calc((44px - 1lh) / 2);min-width:44px;text-align:center}
+  .footer .foot-legal{row-gap:0}
+  .footer .foot-legal :is(a,.foot-linkbtn){padding-block:calc((44px - 1lh) / 2)}
+  .footer .foot-sign{padding-block:calc((44px - 1lh) / 2);margin-block:calc((1lh - 44px) / 2)}
+  /* Liste ve süzgeç: arama kutusu 40 (Gastro kanonunda 47), ülke seçimi 43, alt grup başlığı 42, süzgeç "Temizle" (sayfa kuralı dolguyu eziyordu) */
+  .search-input input,.fb-select,.fct-head{min-height:44px}
+  .sheet-head .fil-clear{padding-block:calc((44px - 1lh) / 2);margin-block:calc((1lh - 44px) / 2)}
+  /* Detay sayfaları: mekân eylem çubuğu (41), Paylaş (42), Mekân Bul sonuç kartı Detay (36) ve Düzenle bağı (19), etkinlik takvimi ay okları (36) */
+  :is(.vd-actbar__act,.psh-btn,.mb-card-actions .btn){min-height:44px}
+  .ev-cal-nav a{min-width:44px;min-height:44px}
+  .res-edit{padding-block:calc((44px - 1lh) / 2);margin-block:calc((1lh - 44px) / 2)}
+  /* MapLibre bilgi düğmesi (24×24, kendisi `position:absolute`): görsel aynı, saydam pay */
+  .maplibregl-ctrl-attrib-button::after{content:"";position:absolute;inset:-10px}
+  /* Yasal sayfalar: menü şeridi (36), içindekiler (34), önceki/sonraki (42). Metin gövdesindeki bağlar (`.prose__body`) cümle içi sayılır, muaf */
+  :is(.lg-side .lg-menu a,#lgToc li a,.lg-nav a){min-height:44px}
+  /* Ekran haritası (/ekranlar) bağları */
+  .ekran-haritasi li{padding:0}
+  .ekran-haritasi :is(li,p) > a{display:inline-block;padding-block:calc((44px - 1lh) / 2)}
+  /* ---- /Dalga 2 mobil · dokunma ---- */
+}
+/* Başlık logosu 375 altında 25px (yukarıdaki kural); vuruş payı ona göre */
+@media (max-width:374px){.header .brand{padding-block:calc((44px - 25px) / 2);margin-block:calc((25px - 44px) / 2)}}
+/* B-1001 (canlı sim 21 Kas): 390'da üst bantta zil yok; çekmece ayağındaki "Bildirimler" bağı okunmamış sayıyı zilin rozetiyle
+   (`.hb-badge`, kanon) taşır — zildeki mutlak konum yerine bağın yanında, satır içi. Sayı yalnız >0 iken basılır (zille aynı kural). */
+.drawer .da-links .hb-badge{position:static;display:inline-grid;vertical-align:1px;margin-left:4px}

@@ -1,0 +1,1202 @@
+/* Gastro kabuğu altında Gourmet gövdesi için sapmalar. Her satırın gerekçesi _src/ekran-kaynaklari.md'de. */
+/* K2 ölçümü: kanon kapak boyu Gastro tarif detayında 1440, 1024 ve 390'da 480 px */
+.rd-stage{height:480px}
+/* MD-11 · 2 (Beyar 11 Kas, galeri altı boşluk). Kök neden: künye 1. satırdan 3. satıra uzanıyor (`grid-row:1/4`) ve rezervasyon
+   düğmesi + talep notu + İşletmeyi Ara yüzünden sol sütundan uzun (1440'ta 743 / 627 px); 480 px'e çivili sahne fazlalığı emmiyor,
+   3. satır uzuyor, açıklamanın altında 138 px boşluk kalıyordu. Kanon: Gastro tarif detayı `.rd-stage{height:100%;min-height:480px}` +
+   `align-items:stretch`, Gourmet `mekan-detay.css` M11 "fazlalığı YALNIZ SAHNE emer" (`1fr 88px`, `min-height`). Sahne en az 480,
+   künye uzunsa sahne uzar; thumb şeridi 88'de kalır */
+@media(min-width:1025px){.rd-gallery{grid-template-rows:minmax(480px,1fr) 88px auto}.rd-stage{height:auto;min-height:480px}}
+/* MD-11 · 1 (Beyar 11 Kas, "2 satırlı buton olmaz"). Künye 260 px, düğme alanı 226 px. "Rezervasyon Talebi Gönder" kanon `.btn`
+   ölçüsünde (14.5 px, yan boşluk 26 px) ikonla 204 px ister, 174 px'e sığmıyor, 3 satıra kırılıyordu (73 px). Aynı şablonun dar
+   düğme kalıbı: `.kc-lead .btn` ve `.ic-cta .btn` (yan boşluk 10 px, nowrap), yazı `.rl-acts .btn` 13.5 px. Metin kısaltılmadı.
+   İki künye düğmesi aynı ölçüde; birincile saydam 1 px çerçeve, hayalet düğmeyle eş yükseklik */
+.kc-card .kc-reserve{white-space:nowrap}
+.kc-card .kc-reserve.btn-primary{border:1px solid transparent}
+@media(min-width:1025px){.kc-card .kc-reserve{gap:8px;padding:14px 12px;font-size:13.5px}}
+/* MD-11 · 3 (Beyar 11 Kas, "tabın altında niye gri kısım var"). Kök neden: Gastro kitinin (tokens-*.css) profil sekme şeridi
+   `.pf-tabbar{margin-bottom:var(--sp-6)}` (32 px) canlı Gourmet'in aynı adlı rayına da düşüyor; marj saydam, arkadaki gri gövde
+   (#F9F9F9) beyaz `.md-top` ile beyaz `.md-sec` arasında 32 px şerit oluyordu. Canlıda bu kit yüklenmiyor, şerit yok.
+   Ray ile ilk bölüm arası canlıdaki gibi yalnız `.md-sec` üst boşluğu (34 px, telefonda 22). Hesabım rayları etkilenmez */
+body.pg-mekan-detay .pf-tabbar{margin-bottom:0}
+/* Gastro `.m-types` kuralı kart içindir; sahnedeki sayaç köşede kalır */
+.rd-stage .m-types{position:absolute;inset:auto 16px 16px auto;width:auto;height:auto;background:none;z-index:2}
+/* K2: rezervasyon notu ve Dada Route bandı; renkler kanon yuvası, satır içi #b14fc5 yerine */
+.kc-rez-not{margin:8px 16px 12px;font-size:13px;color:var(--muted,#6f6f6f);text-align:center}
+.kc-reserve+.kc-rez-not+.kc-reserve{margin-top:0}
+.md-rota-bant{padding:18px 0}
+.md-rota-kutu{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--marka-yikama,#ede4ef);border:1px solid var(--marka-cizgi,#e3d4e6);border-left:3px solid var(--marka,#742982);border-radius:14px;padding:18px 22px}
+.md-rota-ikon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--marka,#742982);font-size:18px}
+.md-rota-metin{flex:1;min-width:200px}.md-rota-metin b{display:block;font-size:16px}.md-rota-metin span{font-size:13.5px;color:var(--muted,#6f6f6f)}
+/* Ne Yenir, Ne Alınır */
+.ny-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ny-alt{color:var(--muted,#6f6f6f);margin:6px 0 16px}
+.ny-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ny-kart{display:flex;flex-direction:column;border:1px solid var(--marka-cizgi,#e3d4e6);border-radius:14px;overflow:hidden;background:#fff}
+.ny-fig{height:110px;display:grid;place-items:center;background:var(--marka-yikama,#ede4ef);color:var(--marka,#742982);font-size:28px}
+.ny-govde{padding:12px 14px}.ny-govde h4{margin:0 0 4px;font-size:15px}.ny-govde p{margin:0 0 10px;font-size:13px;color:var(--muted,#6f6f6f)}
+.ny-eylem{width:100%}
+.ny-bolum{margin:32px 0}.ny-bas h3{margin:0;font-size:20px;display:flex;align-items:center;gap:9px}.ny-bas h3 i{color:var(--marka,#742982);font-size:16px}
+.ny-kaynak{display:block;font-size:12px;color:var(--muted,#6f6f6f)}
+/* MD-12 (Beyar 11 Kas, sekme bölmeleri): Ne Yenir, Ne Alınır kendi bölmesinde tek bölüm; öbür bölmelerin başlığı gibi üst boşluk `.md-sec` dolgusundan gelir */
+.md-pane > .ny-bolum{margin:0}
+.ny-eylem[aria-pressed="true"]{border-color:var(--marka,#742982);color:var(--marka,#742982)}
+/* Mekânlar: canlı düzen. Gastro zinciri satır yüksekliğini büyütüyordu; ölçüler canlıyla aynı */
+.pg-mekanlar .search-input input,.pg-mekanlar .sort-btn,.pg-mekanlar .btn-filter{line-height:normal}
+.mkl-harita-not{margin:8px 0 0;font-size:12px;color:var(--muted,#6f6f6f)}
+/* M4 (Beyar 11 Kas) · sayfa değişince liste başı (`mekanlar.js` `.lst-bar` scrollIntoView) sabit başlığın altında kalmasın: üst bant + başlık + 16px */
+.pg-mekanlar .lst-bar{scroll-margin-top:calc(var(--ust-bant-h,40px) + var(--header-h,72px) + var(--bosluk-16,16px))}
+@media(max-width:640px){.pg-mekanlar .lst-bar{scroll-margin-top:calc(var(--header-h-dar,62px) + var(--bosluk-16,16px))}}
+/* M2 (Beyar 11 Kas) · hero eylemleri iki sütun: her sütunda üstte düğme, altta açıklaması; İşletme Ekle kendi açıklamasının sol kenarında.
+   Sütun ölçüsü canlı `.ke-cta-split` ile aynı (en çok 620px, aralık 30px, iki eş sütun). Telefonda alt alta: düğme + açıklaması, sonra öbürü */
+.ke-cta.mkl-cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--bosluk-30);align-items:start;max-width:620px}
+.mkl-cta .ke-cta-split{max-width:none}
+@media(max-width:640px){.ke-cta.mkl-cta{grid-template-columns:minmax(0,1fr);row-gap:var(--bosluk-24)}}
+/* Mekân kartı alt satırı: Gastro tarif kartı (`.r-card` sütun, `.r-foot{margin-top:auto}`, aralık --sp-2 8px) gibi.
+   Gövde esnek sütun; konum satırı ve eylemler kartın altına sabit, aynı sıradaki kartlarda aynı çizgide; eylemler başlıkla aynı sol hizada */
+.mkl-card{display:flex;flex-direction:column}.mkl-card>.disc-cat{align-self:flex-start}
+.mkl-card .disc-meta{margin-top:auto}
+.mkl-card :has(+ .disc-meta){margin-bottom:13px}
+.mkl-kart-eylem{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:0;margin-top:12px}
+.mke-birincil{flex:1;text-align:center;padding:8px 10px;border-radius:10px;background:var(--marka,#742982);color:#fff;font-weight:700;font-size:13px}
+.mke-ikon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--marka-cizgi,#e3d4e6);background:#fff;color:var(--marka,#742982);cursor:pointer}
+.fct-not{font-size:12px;color:var(--muted,#6f6f6f);margin:0 0 8px}
+.dg-pin{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.dg-pin.kare{border-radius:4px}.dg-pin.vurgulu{width:22px;height:22px;z-index:3}
+/* Gurme Panelim, Puan Durumu yapısı */
+.puan-yapi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:16px}
+/* ==== Hesabım liste satırı (profil turu H1, H3; Beyar 10 Kas) ====
+   H1: satırlar kartta `.kart-govde` içinde (Diet `kart > kart-govde > fp-list > kalem-satiri`); iç boşluk kanonun --bosluk-24'ü.
+   H3: satır ucu tek sıra; durum rozeti ve `.satir-dugme` aynı yükseklikte (fare 36px, dokunmatik 44px), rozet dikeyde ortalı.
+   Telefonda uç metnin altına iner ve metinle hizalanır (ikon 38 + aralık 14); başlık dar sütunda beş satıra kırılmaz */
+.kart-govde>.fp-list>.kalem-satiri:first-child{padding-top:0}
+.kart-govde>.fp-list>.kalem-satiri:last-child{padding-bottom:0}
+.kalem-satiri .ks-uc{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--bosluk-8)}
+.kalem-satiri .ks-uc>.rozet,.kalem-satiri .ks-uc>.satir-dugme{min-height:36px;box-sizing:border-box}
+.kalem-satiri .ks-uc>.rozet{display:inline-flex;align-items:center;padding-block:0}
+.kalem-satiri .ks-uc>.satir-dugme{padding-block:0;justify-content:center}
+@media (pointer:coarse){.kalem-satiri .ks-uc>.rozet,.kalem-satiri .ks-uc>.satir-dugme{min-height:44px}}
+/* Dalga 2 mobil · hesap: ikonlu tek düğme (liste detayı sıralama) içerikten 43,8px kalıyordu; dokunmatikte eni de en az 44 */
+@media (pointer:coarse){.kalem-satiri .ks-uc>.satir-dugme{min-width:44px}}
+@media (max-width:640px){
+  .kalem-satiri{flex-wrap:wrap;row-gap:var(--bosluk-10)}
+  .kalem-satiri .ks-metin{flex:1 1 calc(100% - 38px - var(--bosluk-14))}
+  .kalem-satiri .ks-uc:not(:empty){flex:1 1 100%;justify-content:flex-start;padding-left:calc(38px + var(--bosluk-14))}
+  .kalem-satiri .ks-uc:empty{display:none}
+}
+/* Dalga 2 mobil · hesap: Hesap Ayarları › Bağlı Uygulamalar düğmesi ve sıklık seçimi Gastro gömülü CSS'inde 42px; dokunmatikte 44 */
+@media (pointer:coarse){.ba-cut,.ba-fld select{min-height:44px}}
+/* ==== Gurme Favorilerim: ekle, çıkar, süz (favori ajanı, 11 Kas) ====
+   Bileşenler kanondan: `.kart-suzgec .cip.suzgec`, `.satir-dugme`, `.geri-al`, `.arama`, `.fb-modal`. Yeni renk ve radyus yok (hap radyusu yok).
+   Satırın tamamı detaya açılır (`.tiklanir` örtüsü); uçtaki Çıkar düğmesi örtünün üstünde durur. Pencerede Ne Yenir tabakları seçilen mekânın altında girintili */
+.favori-liste .kalem-satiri.tiklanir .ks-uc{position:relative;z-index:1}
+.favori-suzgec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--bosluk-16)}
+.favori-geri-al span{min-width:0}
+@media (pointer:coarse){.favori-geri-al button{min-height:44px;min-width:44px}}
+.favori-pencere .arama{max-width:none}
+.favori-pencere .favori-durum{padding-inline:0}
+.favori-sonuc>.kalem-satiri:last-child{padding-bottom:0}
+.favori-sec{display:block;flex:1;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:var(--yuvarlak-sm)}
+.favori-sec:hover b{color:var(--aksan-koyu)}
+.favori-sec:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.favori-sec small i{font-size:var(--yazi-11);margin-left:var(--bosluk-4)}
+.favori-tabaklar{margin:0 0 var(--bosluk-8) calc(38px + var(--bosluk-14));padding-left:var(--bosluk-14);border-left:var(--cizgi-1) solid var(--cizgi)}
+.favori-tabaklar>.kalem-satiri:last-child{border-bottom:0}
+.favori-tabak-bas{margin:var(--bosluk-8) 0 0;font-size:var(--yazi-12-5);font-weight:var(--agirlik-kalin);color:var(--metin-ikincil)}
+@media (pointer:coarse){.favori-sec,.favori-ara .arama-girdi{min-height:44px}}
+@media (max-width:640px){.favori-tabaklar{margin-left:0}}
+/* Listelerim (H5): satırın tamamı detaya açılır (başlık bağı satırı kaplar); sıra numarası ikon kutusunda; paylaşım bağlantısı satırı */
+.kalem-satiri.tiklanir{position:relative}
+.kalem-satiri.tiklanir .ks-metin a::after{content:"";position:absolute;inset:0}
+/* Dalga 2 mobil · hesap: satır örtüsü uçtaki düğmelerin (sırala, Çıkar, Kaldır) altında kalır; Liste detayı ve Etkinliklerim satırları da `.tiklanir` */
+.kalem-satiri.tiklanir .ks-uc>:is(a,button){position:relative;z-index:1}
+.kalem-satiri.tiklanir:hover .ks-metin a{color:var(--aksan-koyu)}
+.kalem-satiri.tiklanir .ks-metin a:focus-visible{outline:none}
+.kalem-satiri.tiklanir:has(.ks-metin a:focus-visible){outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.kalem-satiri .ks-ok{color:var(--metin-ikincil);font-size:var(--yazi-12)}
+.kalem-satiri .ks-metin small+small{display:block;margin-top:2px}
+.kalem-satiri .ks-sira{font-size:var(--yazi-14);font-weight:var(--agirlik-kalin)}
+.kalem-satiri .satir-dugme:disabled{opacity:.4;cursor:default;pointer-events:none}
+.liste-bag-satir{display:flex;gap:var(--bosluk-8);align-items:stretch}
+.liste-bag-satir .alan-girdi{flex:1;min-width:0}
+.liste-bag[hidden]{display:none}
+.kart[data-liste-paylasim]{margin-top:var(--bosluk-16)}
+@media (max-width:640px){.liste-bag-satir{flex-direction:column}}
+/* Keşif Tercihlerim (H6): seçim özeti, arama, gruplu çipler (kanon `.cip.suzgec[aria-pressed]`), fiyat aralığı (H6b, aşağıda),
+   değişiklik olunca beliren tek kaydet çubuğu. Ölçü ve renk kanon token'ı; yeni renk yok */
+.tercih-kart .tercih-ozet{display:flex;align-items:center;flex-wrap:wrap;gap:var(--bosluk-12) var(--bosluk-16);padding:var(--bosluk-18) var(--bosluk-24);border-bottom:var(--cizgi-1) solid var(--cizgi)}
+.tercih-ozet-metin{display:flex;flex-direction:column;gap:2px;min-width:150px}
+.tercih-ozet-metin b{font-size:var(--yazi-15);color:var(--murekkep)}
+.tercih-ozet-metin span{font-size:var(--yazi-12-5);color:var(--metin-ikincil);font-weight:var(--agirlik-orta)}
+.tercih-ozet-cipler{flex:1 1 260px;display:flex;flex-wrap:wrap;gap:var(--bosluk-6);min-width:0}
+.tercih-ozet-cipler:empty{display:none}
+.cip.hap.tercih-secili{display:inline-flex;align-items:center;gap:var(--bosluk-6);background:var(--aksan-yikama);border-color:var(--aksan-cizgi);color:var(--aksan-koyu);font-size:var(--yazi-12-5);font-weight:var(--agirlik-kalin);padding:var(--bosluk-6) var(--bosluk-12)}
+.cip.hap.tercih-secili i{font-size:var(--yazi-11)}
+/* Kanonun 44px dokunma örtüsü (§43 `.cip::before`, WCAG 2.5.8): hap kalemde kapalıydı, kaldırma düğmesi olduğu için açılır */
+.cip.hap.tercih-secili{position:relative}
+.cip.hap.tercih-secili::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:44px}
+/* Dalga 2 mobil · hesap (2): hap 30px, örtü 44px; satır aralığı 6px iken alt alta iki hapın örtüleri 8px üst üste biniyordu (390'da dokunma
+   yüksekliği 37'ye düşüyordu). Dokunmatikte satır aralığı 14: 30 + 14 = 44, örtüler çakışmaz; hapın görünür boyu ve 12px köşesi aynı */
+@media (pointer:coarse){.tercih-ozet-cipler{row-gap:var(--bosluk-14)}}
+.tercih-temizle{margin-left:auto}
+.tercih-temizle[hidden]{display:none}
+.tercih-ara{position:relative;max-width:420px;margin-bottom:var(--bosluk-20)}
+.tercih-ara>i{position:absolute;left:var(--bosluk-14);top:50%;transform:translateY(-50%);color:var(--metin-ikincil);font-size:var(--yazi-13);pointer-events:none}
+.tercih-ara .alan-girdi{padding-left:calc(var(--bosluk-14) * 2 + 14px);min-height:44px}
+.tercih-sonuc-yok{color:var(--metin-ikincil);font-size:var(--yazi-13)}
+.tercih-sonuc-yok[hidden],.tercih-grup[hidden],.tercih-cip[hidden],.tercih-fazla[hidden]{display:none}
+.tercih-grup+.tercih-grup{margin-top:var(--bosluk-22);padding-top:var(--bosluk-22);border-top:var(--cizgi-1) solid var(--cizgi)}
+.tercih-grup-bas{display:flex;align-items:center;gap:var(--bosluk-8);margin:0 0 var(--bosluk-12);font-size:var(--yazi-12-5);font-weight:var(--agirlik-kalin);letter-spacing:.06em;text-transform:uppercase;color:var(--metin-ikincil)}
+.tercih-grup-bas>i{color:var(--aksan)}
+.tercih-grup-sayi{text-transform:none;letter-spacing:0;color:var(--aksan-koyu)}
+.tercih-grup-sayi:empty{display:none}
+.tercih-cipler{display:flex;flex-wrap:wrap;gap:var(--bosluk-8)}
+.cip.tercih-cip>i:first-child{color:var(--aksan);font-size:var(--yazi-13)}
+.cip.tercih-cip[aria-pressed="true"]>i:first-child{color:inherit}
+.cip.tercih-cip .tercih-isaret{display:none;font-size:var(--yazi-11)}
+.cip.tercih-cip[aria-pressed="true"] .tercih-isaret{display:inline-block}
+.tercih-fazla{display:inline-flex;align-items:center;gap:var(--bosluk-6);min-height:44px;margin-top:var(--bosluk-6);padding:0;border:0;background:none;font:inherit;font-size:var(--yazi-13);font-weight:var(--agirlik-kalin);color:var(--aksan-koyu);cursor:pointer}
+.tercih-fazla:hover span{text-decoration:underline;text-underline-offset:2px}
+.tercih-fazla:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset);border-radius:var(--yuvarlak-sm)}
+/* Tek kaydet çubuğu: değişiklik varken alttan çıkar; sabit engel sayılır (`data-bc-bar`, mentor-fab.js düğmeyi üstüne alır) */
+.tercih-kaydet{position:fixed;left:50%;bottom:var(--bosluk-16);z-index:40;width:min(880px,calc(100% - 360px));transform:translate(-50%,calc(100% + 32px));visibility:hidden;transition:transform var(--sure) var(--yumusama),visibility 0s linear .3s}
+.tercih-kaydet.kirli{transform:translate(-50%,0);visibility:visible;transition:transform var(--sure) var(--yumusama)}
+.tercih-kaydet-ic{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--bosluk-12);padding:var(--bosluk-12) var(--bosluk-12) var(--bosluk-12) var(--bosluk-20);background:var(--kagit);border:var(--cizgi-1) solid var(--aksan-cizgi);border-radius:var(--yuvarlak-lg);box-shadow:var(--golge-lg);max-width:none}
+.tercih-kaydet-durum{flex:1 1 0;display:flex;align-items:center;gap:var(--bosluk-8);margin:0;font-size:var(--yazi-13);color:var(--murekkep);min-width:0}
+.tercih-kaydet-durum span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:641px){.tercih-kaydet-ic{flex-wrap:nowrap}}
+.tercih-kaydet-durum i{color:var(--aksan)}
+.tercih-kaydet-eylem{display:flex;gap:var(--bosluk-8);margin-left:auto}
+form[data-kesif-tercihleri]:has(.tercih-kaydet.kirli) .modul-govde{padding-bottom:120px}
+@media (max-width:1024px){.tercih-kaydet{width:calc(100% - 32px)}}
+/* Dalga 2 mobil · hesap: çubuk açıkken sayfa sonunda altbilginin son satırları çubuğun altında kalıyordu (390/360/768 ölçüldü).
+   Altbilginin dibine çubuğun kapladığı yükseklik kadar pay (`--tercih-kaydet-pay`, kesif-tercihleri.js ölçer); ≥1025 görünümü aynı */
+@media (max-width:640px){html:has(.tercih-kaydet.kirli) .footer.orange{padding-bottom:var(--tercih-kaydet-pay,208px)}}
+@media (min-width:641px) and (max-width:1024px){html:has(.tercih-kaydet.kirli) .footer.orange{padding-bottom:var(--tercih-kaydet-pay,86px)}}
+@media (max-width:640px){
+  .tercih-kart .tercih-ozet{padding:var(--bosluk-16)}
+  .tercih-kaydet{bottom:calc(var(--alt-cubuk-h,64px) + var(--alt-cubuk-dip,14px) + 8px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px)}
+  .tercih-kaydet-ic{padding:var(--bosluk-12)}
+  .tercih-kaydet-eylem{width:100%}
+  .tercih-kaydet-eylem .dugme{justify-content:center}
+  .tercih-kaydet-eylem [data-kaydet]{flex:1}
+  .tercih-kaydet-durum span{white-space:normal}
+}
+/* Keşif Tercihlerim › Sevdiğim Mutfaklar (kesif, 11 Kas; H6 Seçenek A): bölge akordeonu. İskelet kanon §21 `.akordeon` (tek açık grup),
+   başlık anatomisi Gastro dolapta-ne-var `.mz-cat-h` (ikon · ad · "N mutfak" · seçili sayısı · ok), çip mevcut `.tercih-cip`,
+   bayrak Gastro /tarifler `.chip-flag` (17×12, 2px köşe). Yalnız kanon token'ı; yeni renk yok */
+.mt-bayrak{display:inline-block;flex:none;width:var(--bosluk-17);height:var(--bosluk-12);border-radius:var(--yuvarlak-rozet);object-fit:cover;box-shadow:0 0 0 var(--cizgi-1) var(--cizgi)}
+.cip.tercih-cip .mt-bayrak{margin-right:var(--bosluk-2)}
+.mt-ara-satir{display:flex;align-items:center;flex-wrap:wrap;gap:var(--bosluk-8) var(--bosluk-16);margin-bottom:var(--bosluk-20)}
+.mt-ara-satir .tercih-ara{flex:1 1 320px;margin-bottom:0}
+.mt-ara-ipucu{margin:0;font-size:var(--yazi-12-5);color:var(--metin-ikincil);font-weight:var(--agirlik-orta)}
+.mt-ara-ipucu b{color:var(--murekkep)}
+.mt-sonuc[hidden],.mt-akordeon[hidden]{display:none}
+.mt-sonuc .tercih-grup-sayi{color:var(--metin-ikincil)}
+/* Kanon §23 `.modul-govde .akordeon` okuma kolonu (860px, ortalı) SSS içindir; burada kart gövdesinin tam genişliği */
+.tercih-kart .akordeon.mt-akordeon{gap:var(--bosluk-10);max-width:none;margin:0}
+.mt-grup-h{margin:0;font:inherit}
+.mt-grup-bas{min-height:64px;padding:var(--bosluk-14) var(--bosluk-20)}
+.mt-grup-metin{display:flex;flex-direction:column;gap:var(--bosluk-2);min-width:0;flex:1 1 auto}
+.mt-grup-ad{font-size:var(--yazi-15-5);font-weight:var(--agirlik-kalin);line-height:var(--satir-baslik)}
+.mt-grup-alt{font-size:var(--yazi-12-5);font-weight:var(--agirlik-orta);color:var(--metin-ikincil);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-grup-alt b{color:var(--aksan-koyu);font-weight:var(--agirlik-kalin)}
+.mt-grup-sayi{flex:none}
+.mt-grup-sayi:empty{display:none}
+.mt-grup-bas .akordeon-ok{margin-left:var(--bosluk-4)}
+/* Gövde ikon hizasından başlar (kanon §21 `.akordeon-govde p` sol dolgusunun aynı hesabı) */
+.mt-govde-ic{padding:0 var(--bosluk-20) var(--bosluk-20) calc(var(--bosluk-20) + 34px + var(--bosluk-14))}
+.mt-grup-arac{display:flex;align-items:center;justify-content:space-between;gap:var(--bosluk-4) var(--bosluk-12);margin:calc(-1 * var(--bosluk-6)) 0 var(--bosluk-6)}
+.mt-grup-arac .tercih-fazla{margin-top:0;flex:none}
+/* §21 cevap metni dolgusunu bu yardım satırı almaz */
+.akordeon-govde .mt-grup-arac p{margin:0;padding:0;font-size:var(--yazi-12-5);color:var(--metin-ikincil)}
+@media (max-width:640px){
+  .mt-grup-bas{padding:var(--bosluk-12) var(--bosluk-14);min-height:60px}
+  .mt-grup-ad{font-size:var(--yazi-14-5)}
+  .mt-govde-ic{padding:0 var(--bosluk-14) var(--bosluk-16)}
+  .mt-grup-arac{flex-direction:column;align-items:flex-start;margin-top:0}
+}
+/* Keşif Tercihlerim H6b (kesif, 11 Kas): bütün sekmeler tek aileye. Akordeon yukarıdaki blok (mutfak, mekân türü, şehir);
+   burada kısa listelerin çip IZGARASI, "Fark etmez" satırı, telefonda özet çubuğu ve fiyat ARALIĞI. Yeni bileşende hap (999px)
+   radyus yok: kart ve düğme `--yuvarlak-md`, ray `--yuvarlak-sm`, tutamak daire. Yalnız kanon token'ı */
+.mt-grup-arac .tercih-fazla{margin-left:auto}
+/* Izgara: eşit kolon, çip hücreyi doldurur, uzun ad sarar (çip duvarı ve yamuk satır sonu yok) */
+.tercih-cipler.tercih-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:var(--bosluk-8)}
+.tercih-izgara .cip.tercih-cip{justify-content:flex-start;width:100%;min-height:48px;white-space:normal;text-align:left;line-height:var(--satir-sik)}
+.tercih-izgara .cip.tercih-cip>i:first-child{width:var(--bosluk-18);flex:none;text-align:center}
+.tercih-izgara .cip.tercih-cip .tercih-isaret{margin-left:auto;flex:none}
+/* "Fark etmez": ızgaradan ayrı satır, ayırıcı "ya da" */
+.tercih-tekil{display:flex;align-items:center;flex-wrap:wrap;gap:var(--bosluk-8) var(--bosluk-12);margin-top:var(--bosluk-16);padding-top:var(--bosluk-16);border-top:var(--cizgi-1) dashed var(--cizgi)}
+.tercih-tekil-veya{font-size:var(--yazi-12);font-weight:var(--agirlik-kalin);letter-spacing:.06em;text-transform:uppercase;color:var(--metin-ikincil)}
+.tercih-tekil-not{font-size:var(--yazi-12-5);color:var(--metin-ikincil)}
+/* Fiyat aralığı */
+.fiyat-aralik{display:flex;flex-direction:column;gap:var(--bosluk-14)}
+.fiyat-kademeler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--bosluk-10)}
+.fiyat-kademe{display:flex;flex-direction:column;align-items:center;gap:var(--bosluk-6);min-height:132px;padding:var(--bosluk-16) var(--bosluk-10);background:var(--kagit);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md);font:inherit;color:var(--murekkep);text-align:center;cursor:pointer;transition:border-color var(--sure) var(--yumusama),background var(--sure) var(--yumusama),box-shadow var(--sure) var(--yumusama)}
+.fiyat-kademe:hover{border-color:var(--aksan);box-shadow:var(--golge-sm)}
+.fiyat-kademe:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.fiyat-kademe-ikon{width:var(--bosluk-40);height:var(--bosluk-40);border-radius:var(--yuvarlak-daire);display:grid;place-items:center;background:var(--aksan-yikama);color:var(--aksan-koyu);font-size:var(--yazi-15)}
+.fiyat-kademe-isaret{font-size:var(--yazi-18);line-height:1;letter-spacing:.02em;color:var(--aksan-koyu)}
+.fiyat-kademe-ad{font-size:var(--yazi-14);font-weight:var(--agirlik-kalin)}
+.fiyat-kademe small{font-size:var(--yazi-12);color:var(--metin-ikincil);font-weight:var(--agirlik-orta)}
+.fiyat-kademe.arada{background:var(--aksan-yikama);border-color:var(--aksan-cizgi)}
+.fiyat-kademe.arada .fiyat-kademe-ikon{background:var(--kagit)}
+.fiyat-kademe.uc{border-color:var(--aksan)}
+.fiyat-kademe.uc .fiyat-kademe-ikon{background:var(--aksan-koyu);color:var(--kagit)}
+/* Ray: uçlar ilk ve son kartın ortasında (4 eşit kolon: kenar payı = (genişlik - 3 boşluk) / 8) */
+.fiyat-ray{position:relative;height:44px;margin-inline:calc((100% - 3 * var(--bosluk-10)) / 8);touch-action:none;cursor:pointer}
+.fiyat-ray::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--bosluk-6);margin-top:calc(var(--bosluk-3) * -1);border-radius:var(--yuvarlak-sm);background:var(--cizgi)}
+.fiyat-ray-dolu{position:absolute;top:50%;height:var(--bosluk-6);margin-top:calc(var(--bosluk-3) * -1);border-radius:var(--yuvarlak-sm);background:var(--aksan)}
+.fiyat-aralik.bos .fiyat-ray-dolu{background:transparent}
+.fiyat-tutamak{position:absolute;top:50%;width:var(--bosluk-24);height:var(--bosluk-24);margin:calc(var(--bosluk-12) * -1) 0 0 calc(var(--bosluk-12) * -1);border-radius:var(--yuvarlak-daire);background:var(--aksan-koyu);border:var(--bosluk-3) solid var(--kagit);box-shadow:var(--golge-sm);cursor:grab;touch-action:none}
+.fiyat-tutamak::before{content:"";position:absolute;inset:calc(var(--bosluk-10) * -1 - var(--bosluk-3))}
+.fiyat-tutamak:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.fiyat-aralik.bos .fiyat-tutamak{background:var(--kagit);border-color:var(--cizgi-2)}
+.fiyat-alt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--bosluk-10) var(--bosluk-16)}
+.fiyat-ozet{display:flex;align-items:center;gap:var(--bosluk-8);margin:0;font-size:var(--yazi-14);color:var(--murekkep)}
+.fiyat-ozet>i{color:var(--aksan)}
+.fiyat-ozet b{color:var(--aksan-koyu)}
+.cip.fiyat-fark>i:first-child{color:var(--aksan)}
+.cip.fiyat-fark[aria-pressed="true"]>i:first-child{color:inherit}
+.cip.fiyat-fark .tercih-isaret{display:none;font-size:var(--yazi-11)}
+.cip.fiyat-fark[aria-pressed="true"] .tercih-isaret{display:inline-block}
+.fiyat-ipucu{margin:0}
+@media (max-width:640px){
+  /* Özet çubuğu: sayı ve Temizle aynı satırda, haplar altta (Temizle tek başına bir satır kaplamaz) */
+  .tercih-kart .tercih-ozet{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .tercih-ozet .tercih-temizle{grid-column:2;grid-row:1;margin-left:0}
+  .tercih-ozet .tercih-ozet-cipler{grid-column:1 / -1}
+  .tercih-cipler.tercih-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tercih-izgara .cip.tercih-cip{min-height:48px;padding-inline:var(--bosluk-10)}
+  .fiyat-kademeler{gap:var(--bosluk-6)}
+  .fiyat-ray{margin-inline:calc((100% - 3 * var(--bosluk-6)) / 8)}
+  .fiyat-kademe{min-height:100px;padding:var(--bosluk-12) var(--bosluk-4);gap:var(--bosluk-4)}
+  .fiyat-kademe-ikon{width:var(--bosluk-32);height:var(--bosluk-32);font-size:var(--yazi-13)}
+  .fiyat-kademe-isaret{font-size:var(--yazi-14)}
+  .fiyat-kademe-ad{font-size:var(--yazi-12-5);line-height:var(--satir-sik)}
+  .fiyat-kademe small{display:none}
+  .mt-grup-arac .tercih-fazla{margin-left:0}
+}
+/* Keşif Tercihlerim H6c (kesif, 11 Kas; Beyar "seçililer çok sert"): seçili durum YUMUŞAK, sayfada tek dolu öğe birincil eylem
+   (Tercihlerimi kaydet) ve etkin sekme. Kanon §43 `.cip[aria-pressed="true"]` (koyu dolu) yalnız bu sayfanın kartlarında ezilir;
+   dil özet hapları ve Mekân Bul seçili kartıyla aynı aile: marka yıkaması zemin, marka çerçeve, marka koyu yazı ve ikon, sonda onay.
+   Renk dışı ayrım: seçilide çerçeve iki kat (1px çizgi + 1px iç gölge, ölçü kaymaz) ve onay işareti; seçisizde ikisi de yok.
+   Kontrast (Gourmet markası #742982): yazı `--aksan-koyu` / `--aksan-yikama` 8.63:1, seçili + üzerine gelme `--aksan-cizgi` 7.71:1,
+   seçisiz üzerine gelme `--aksan-yikama-5` 10.03:1. Radyusa dokunulmaz (radyus ajanının tek kuralı). */
+.tercih-kart .cip.suzgec[aria-pressed="true"]{background:var(--aksan-yikama);border-color:var(--aksan);color:var(--aksan-koyu);box-shadow:inset 0 0 0 var(--cizgi-1) var(--aksan)}
+.tercih-kart .cip.suzgec[aria-pressed="true"]:hover{background:var(--aksan-cizgi)}
+.tercih-kart .cip.suzgec[aria-pressed="false"]:hover{background:var(--aksan-yikama-5);border-color:var(--aksan-cizgi);color:var(--aksan-koyu)}
+.tercih-kart .cip.suzgec:active{background:var(--aksan-cizgi)}
+.tercih-kart .cip.suzgec:disabled{opacity:.45;cursor:not-allowed;background:var(--kagit);border-color:var(--cizgi);color:var(--metin-ikincil);box-shadow:none}
+/* Onay işareti seçilide marka rengiyle (ikon zaten `inherit`) */
+.tercih-kart .cip.suzgec[aria-pressed="true"] .tercih-isaret{color:var(--aksan)}
+/* Akordeon başlığındaki "N seçili": koyu dolu rozet yerine açık zemin + marka yazı */
+.mt-grup-sayi.rozet{background:var(--aksan-yikama);border-color:var(--aksan-cizgi);color:var(--aksan-koyu)}
+/* Fiyat: uç kademeler yumuşak seçili, aradakiler daha açık; ikon dairesi dolu değil */
+.fiyat-kademe.arada{background:var(--aksan-yikama-5);border-color:var(--aksan-cizgi)}
+.fiyat-kademe.uc{background:var(--aksan-yikama);border-color:var(--aksan);box-shadow:inset 0 0 0 var(--cizgi-1) var(--aksan)}
+.fiyat-kademe.arada .fiyat-kademe-ikon,.fiyat-kademe.uc .fiyat-kademe-ikon{background:var(--kagit);color:var(--aksan-koyu)}
+.fiyat-kademe.arada:hover{background:var(--aksan-yikama)}
+.fiyat-kademe.uc:hover{background:var(--aksan-cizgi)}
+.fiyat-kademe:active{background:var(--aksan-cizgi)}
+/* Tutamak: dolu koyu daire yerine kâğıt zemin + marka koyu halka */
+.fiyat-tutamak{background:var(--kagit);border-color:var(--aksan-koyu)}
+.mke-birincil{white-space:nowrap;font-size:12.5px;padding:9px 6px}
+/* Gourmet katmanları Gastro başlığının altında kalıyordu: rezervasyon ve ışık kutusu başlığın üstüne alınır */
+.rsv-overlay{z-index:1400}.rsv-modal{z-index:1401}.lightbox{z-index:1402}
+/* Hesabım kapağı: Gastro tohum görseli yerine prototipin gerçek fotoğrafı (reklam-son-duzelt 11 Kas, Beyar: kadehli hero görseli yok; canlıdaki about-dining kadehli) */
+.kimlik-bant .kapak{background:#1d1321 url("../o/medya/1006-800.webp") center/cover no-repeat}
+.kimlik-bant .kimlik-avatar:not(:empty){display:grid;place-items:center;background:var(--marka,#742982);color:#fff;font-size:34px;font-weight:700}
+/* Seçili filtre etiketleri (FU.5) ve sonuç yok önerisi (FU.7) */
+.mkl-secili{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.mkl-secili[hidden]{display:none}
+.mkl-etiket{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--marka-cizgi,#e3d4e6);background:var(--marka-yikama,#ede4ef);color:var(--marka-koyu,#62236e);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.mkl-etiket-temizle{background:none;border:0;padding:6px 4px;font:inherit;font-size:12.5px;font-weight:700;color:var(--marka,#742982);cursor:pointer}
+.mkl-oneri{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+label.fct-row.xtra{display:none}.fct.more-open label.fct-row.xtra:not([hidden]){display:flex}
+.pg-gap{padding:0 4px;color:var(--muted,#6f6f6f)}
+/* Ana sayfa hero: Gastro `.ke-top` kuralı canlı Gourmet tam ekranını eziyordu. Canlı ölçü: 100svh + 22 px bant payı, içerik ortada */
+body.pg-anasayfa .ke-top{min-height:calc(100svh + 22px);padding-bottom:22px;display:flex;flex-direction:row;justify-content:flex-start;align-items:center}
+@media(max-width:640px){body.pg-anasayfa .ke-top{align-items:flex-start}}
+body.pg-anasayfa .ke-top>.wrap{margin-top:0;margin-bottom:0;align-self:auto}
+/* Dada Route: canlı yapı üstüne katman ve il kartları. Radius ve renk kanon token'ı (tokenlar.css, markalar/gourmet.css) */
+.yg-fl-chip{border-radius:var(--yuvarlak-cip)}
+.yg-katman,.yg-iller{margin:20px 0}
+.yg-katman-bas{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.yg-il-liste{display:grid;gap:12px}
+.yg-il-kart{border:1px solid var(--marka-cizgi);border-radius:var(--yuvarlak-lg);background:var(--paper);overflow:hidden}
+.yg-il-kart-bas{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--marka-yikama);color:var(--marka-koyu)}
+.yg-il-kart-bas h4{margin:0;font-size:15px;font-weight:800;color:var(--marka-koyu)}
+.yg-il-bolum{padding:11px 14px}.yg-il-bolum+.yg-il-bolum{border-top:1px solid var(--line)}
+.yg-il-bolum-bas{display:flex;align-items:center;gap:8px;margin-bottom:8px}.yg-il-bolum-bas b{font-size:13px;font-weight:700;color:var(--slate)}
+.yg-il-ikon{width:26px;height:26px;display:grid;place-items:center;border-radius:var(--yuvarlak-sm);background:var(--marka-yikama);color:var(--marka);font-size:12px}
+.yg-il-cipler{display:flex;flex-wrap:wrap;gap:6px}
+.yg-il-cip{padding:5px 10px;border:1px solid var(--marka-cizgi);border-radius:var(--yuvarlak-cip);background:var(--paper);color:var(--marka-koyu);font-size:12.5px;font-weight:600;line-height:1.2}
+.yg-katman-pin{display:grid!important;place-items:center;border-radius:var(--yuvarlak-sm);border:2px solid #fff;background:var(--marka);color:#fff;font-size:13px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.yg-katman-pin--ibadet,.yg-katman-pin--tarihi{background:#2f6fb0}.yg-katman-pin--dinlenme{background:#8a6410}.yg-katman-pin--neyenir{background:var(--marka)}.yg-katman-pin--nealinir{background:var(--marka-koyu)}
+.yg-brand .gourmet-word-mark{display:block;height:26px;width:auto;color:var(--marka)}
+.yg-brand .dg-word{display:block}
+/* D1 · Alt marka kilidi (10 Kas; 11 Kas Beyar: "Route" logonun ALTINDA). Kanon birebir: dadagastro.com/kids ve /health başlığı
+   (`.pg-kids .header .brand{position:relative}` + `::after{position:absolute;right:2px;top:calc(100% - 4px)}`, GilroyXB 800, 16px,
+   satır 1, harf aralığı 0; ≤640: 15px ve `top:calc(100% - 5px)`). Kanonda `.brand` kutusu logonun kendisi; burada aynı kutu `.dg-word`
+   (bağın telefondaki 44px dokunma dolgusu kutuya girmez). Logo bantta kanondaki gibi ortalı kalır, alt kelime akış dışı. Renk --marka */
+.yg-brand .dg-word{position:relative}
+.yg-kilit-alt{position:absolute;right:2px;top:calc(100% - 4px);font-family:"GilroyXB","Gilroy",sans-serif;font-size:16px;font-weight:800;line-height:1;letter-spacing:0;color:var(--marka);white-space:nowrap;pointer-events:none}
+@media (max-width:640px){.yg-kilit-alt{top:calc(100% - 5px);font-size:15px}}
+/* D17d (Beyar, 11 Kas; D17/D17b/D17c çizim motifinin yerine) · "Route"un solunda başlık menüsündeki "Dada Route" kaleminin ikonu
+   (`fa-solid fa-route`); menüdeki gibi (`prototip.css` `.nav-item a .fa-route`): ikon yazı boyunda, 2px sağ pay + boşluk, renk yazının rengi.
+   Grup sağdan yaslı kaldığı için "Route" D1 konumunda, ikon logonun altında sola doğru uzanır */
+.yg-kilit-alt i{font-size:inherit;margin-right:2px}
+.gastronomi-kapali .yg-vpin,.gastronomi-kapali .yg-vcluster{display:none}
+
+/* İl kartı yerleşimi: Ne Yenir ve Ne Alınır yan yana, iç boşluk sıkı; dar ekranda alt alta. */
+.yg-il-liste{gap:10px}
+.yg-il-kart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.yg-il-kart-bas{grid-column:1/-1;padding:7px 12px}
+.yg-il-bolum.yg-il-ci{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+.yg-il-bolum{padding:8px 12px}
+.yg-il-bolum+.yg-il-bolum{border-top:0;border-left:1px solid var(--line)}
+.yg-il-bolum-bas{margin-bottom:5px}
+.yg-il-cipler{gap:4px}
+@media (max-width:640px){
+  .yg-il-kart{grid-template-columns:minmax(0,1fr)}
+  .yg-il-bolum{padding:7px 12px}
+  .yg-il-bolum+.yg-il-bolum{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* Mekân Bul: 4 adım (B revizesi 10 Kas), sonuç listesi. Sınıflar canlı `mekan-bul.css`; burada yalnız eklenen parçalar */
+/* B7 mutfak sekmeleri (Beyar 11 Kas): kanon §11 `.sekmeler.esit` segmenti, satıra eşit yayılır. Etkinlikler "Türkiye | Uluslararası" ve
+   Dada Route "Yakıtlı | Elektrikli" segmentinin aynı kuralları (bilesenler.css bu sayfanın zincirinde yok; değerler jeton, kalem ölçüsü kategori şeridi).
+   Seçim sayısı rozeti `.mb-tab-dot` (canlı) korunur. Telefonda da tek satır (kanon: şerit iki satır olmaz): ad ilk sözcüğe kısalır, Öğün · Türk · Dünya */
+.mb-tabs.sekmeler{display:flex;flex-wrap:nowrap;gap:var(--bosluk-4);width:100%;box-sizing:border-box;overflow:visible;padding:var(--bosluk-4);background:var(--kagit);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md)}
+.mb-tabs .sekme.mb-tab{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:var(--bosluk-7);min-height:44px;padding:var(--bosluk-9) var(--bosluk-16);border:none;border-radius:var(--yuvarlak-sm);background:transparent;color:var(--metin-ikincil);font-family:inherit;font-size:var(--yazi-13);font-weight:var(--agirlik-kalin);line-height:normal;white-space:nowrap;cursor:pointer;transition:var(--sure) var(--yumusama)}
+.mb-tabs .sekme i{font-size:var(--yazi-12-5);opacity:.85}
+.mb-tabs .sekme:hover{color:var(--aksan-koyu);background:var(--aksan-yikama)}
+.mb-tabs .sekme.mb-tab.active{background:var(--aksan-koyu);color:var(--kagit)}
+.mb-tabs .sekme.active i{opacity:1}
+.mb-tabs .sekme:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.mb-tab-ad{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mb-tabs.arama-modu .sekme{opacity:.45;pointer-events:none}
+@media (max-width:640px){.mb-tabs .sekme.mb-tab{font-size:var(--yazi-12-5);padding:var(--bosluk-9) var(--bosluk-7)}.mb-tab-uzun{display:none}}
+/* B8 mutfak araması: Keşif Tercihlerim `.tercih-ara` kutusu + kanon §3 `.alan-girdi`. bilesenler.css ve tokenlar.css zincirde yok;
+   zincirde olmayan jetonun kanon değeri (tokenlar.css) yedek olarak yazılı. Tarayıcının kendi × düğmesi yerine 44px temizle düğmesi */
+.mb-ara{position:relative;max-width:420px;margin:0 0 var(--bosluk-16)}
+.mb-ara>i{position:absolute;left:var(--bosluk-14);top:50%;transform:translateY(-50%);color:var(--metin-ikincil);font-size:var(--yazi-13);pointer-events:none}
+.mb-ara .alan-girdi{display:block;width:100%;min-height:44px;box-sizing:border-box;margin:0;font-family:inherit;font-size:var(--yazi-14,14px);font-weight:var(--agirlik-govde);color:var(--murekkep);background:var(--zemin,#f9f9f9);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md);padding:var(--bosluk-13,13px) 44px var(--bosluk-13,13px) calc(var(--bosluk-14) * 2 + 14px);outline:none;-webkit-appearance:none;appearance:none;transition:border-color var(--sure) var(--yumusama),box-shadow var(--sure) var(--yumusama)}
+.mb-ara .alan-girdi::placeholder{color:var(--yer-tutucu,#6f6f6f)}
+.mb-ara .alan-girdi:focus{border-color:var(--aksan);box-shadow:var(--golge-halka,0 0 0 3px var(--aksan-yikama))}
+.mb-ara .alan-girdi::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.mb-ara-temizle{position:absolute;top:0;right:0;width:44px;height:100%;min-height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--yuvarlak-md);background:none;color:var(--metin-ikincil);font-size:var(--yazi-13);cursor:pointer}
+.mb-ara-temizle:hover{color:var(--aksan-koyu)}
+.mb-ara-temizle:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:calc(var(--odak-kalinlik) * -1)}
+.mb-ara-temizle[hidden],.mb-ara-yok[hidden],.mb-tabpanel[hidden],.mb-tabpanel .pick[hidden]{display:none}
+.mb-ara-yok{margin:0;color:var(--metin-ikincil);font-size:var(--yazi-13)}
+/* Arama kipi: üç grup alt alta, Keşif Tercihlerim `.tercih-grup` / `.tercih-grup-bas` başlık dili; normalde başlık gizli (sekme adı yeter) */
+.mb-panel-bas{display:none}
+.mb-arama .mb-tabpanel:not([hidden]){display:block;animation:none}
+.mb-arama .mb-tabpanel:not([hidden])~.mb-tabpanel:not([hidden]){margin-top:var(--bosluk-22);padding-top:var(--bosluk-22);border-top:var(--cizgi-1) solid var(--cizgi)}
+.mb-arama .mb-panel-bas{display:flex;align-items:center;gap:var(--bosluk-8,8px);margin:0 0 var(--bosluk-12);font-size:var(--yazi-12-5);font-weight:var(--agirlik-kalin);letter-spacing:.06em;text-transform:uppercase;color:var(--metin-ikincil)}
+.mb-panel-bas>i{color:var(--aksan)}
+.mb-panel-sayi{text-transform:none;letter-spacing:0;color:var(--aksan-koyu)}
+/* B8 bayrak: Gastro tercih sihirbazı `.tercih-bayrak` (28px, 4:3, rozet köşesi) `.pk-ico` dairesinde; ≤760 daire 40px, Gastro Hesabım ölçüsü 20px.
+   Sonuç çipinde Gastro /tarifler `.chip-flag` 17×12 */
+.pick .pk-ico .mb-bayrak{display:block;width:var(--bosluk-28,28px);height:auto;border-radius:var(--yuvarlak-rozet,6px)}
+@media(max-width:760px){.pick .pk-ico .mb-bayrak{width:var(--bosluk-20)}}
+.res-chip .mb-bayrak{display:inline-block;flex:none;width:17px;height:12px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 var(--cizgi-1) var(--cizgi)}
+/* B4 nitelik akordiyonu: kabuğun `.fct-body` 240px iç kaydırması sihirbazda kapalı; zaman satırları ≥44px */
+.mb-acc .fct-body{max-height:none;overflow:visible}.mb-acc .fct-row{min-height:44px}
+/* B9 (Beyar 11 Kas): tek açık grup (JS). Kapalı başlıkta seçim sayısı (canlı `.fct-dot`) ve seçilenlerin kısa adları tek satır */
+.mb-acc .mb-acc-ozet{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:500;color:var(--muted)}
+.mb-acc .fct.open .mb-acc-ozet{display:none}
+/* B10: odak alan özet çubuğu ve adım başlığı (`tabindex=-1`): halka kuralı kabukta, prototip.css "Programatik odak halkası" (mobil-altbilgi, 11 Kas).
+   Buradaki sayfa kuralı (`:focus` yok, `:focus-visible` kanon halka) iOS Safari'de dokunmayla da halka çiziyordu; kabuk kuralı işaretçi kipini izler */
+/* Adım başlığı ≤640 (mobil-altbilgi, 11 Kas): 390'da başlık iki satıra kırılıp "Adım 2 / 4" hapıyla dengesiz duruyordu (WebKit). Gastro tercih
+   sihirbazının ≤640 kuralı (`uye-sihirbaz.css`): sayaç üstte, başlık altta tam genişlik, 18px. Hap kendi genişliğinde kalır */
+@media (max-width:640px){.wstep .fc-head{flex-direction:column-reverse;align-items:stretch;gap:var(--bosluk-12,12px);padding-bottom:var(--bosluk-16,16px)}.wstep .fc-head h2{font-size:var(--yazi-18,18px)}.wstep .fc-head .fc-step{align-self:flex-start}}
+@media (max-width:640px),(pointer:coarse){.mb-tabs .mb-tab,#mbStepper .stp{min-height:44px}#mbStepper .stp{min-width:44px;justify-content:center}}
+.mb-alt-baslik{font-size:15px;margin:0 0 12px}.pick-grid+.mb-sub-field,.mb-sub-field+.mb-sub-field{margin-top:14px}
+.wstep .pick-grid+.mb-alt-baslik,.wstep .mb-sub-field+.mb-alt-baslik,.wstep .dist-bar+.mb-alt-baslik{margin-top:26px}
+.pick-grid.mb-grid-4{grid-template-columns:repeat(4,1fr)}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+@media(max-width:760px){.pick-grid.mb-grid-4,.pick-grid.mb-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.wiz-foot{flex-wrap:wrap}.wiz-foot .wf-actions{margin-left:0;width:100%;justify-content:flex-end}}
+.mb-sonuc{max-width:1176px;margin:0 auto}.mb-hesap{margin:-6px 0 18px;font-size:12.5px;color:var(--muted)}
+.mb-res-group{margin-top:28px}.mb-res-group .mkl-grid{margin-top:0}
+.mb-reasons{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:12.5px;color:var(--slate)}
+.mb-reasons li{display:flex;align-items:center;gap:7px}.mb-reasons i{color:var(--marka,#742982);font-size:12px}
+.mb-reasons .mb-eksik{color:var(--muted)}.mb-reasons .mb-eksik i{color:var(--muted)}
+.mb-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 0;margin-top:12px}
+.mb-rez{font-size:12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}.mb-reasons{margin-bottom:10px}
+.mb-card-actions .btn{margin-left:auto;padding:8px 14px;font-size:13px}
+.mb-daha{display:flex;justify-content:center;margin-top:20px}
+.mb-oneri{justify-content:center;margin:0 0 20px}
+#mbCipler{display:contents}
+
+/* Etkinlikler: randevu. Yerleşim canlı `etkinlikler.css`; renk kanon token'ı */
+/* E1 · Bölge sekmesi (Beyar 10 Kas): kanon §11 `.sekmeler.esit` segmenti, içerik genişliğinde iki eşit parça; ilk sekme kullanıcının ülkesi (E2).
+   bilesenler.css bu sayfanın zincirinde yok: kurallar §11'in jetonlarla aynısı, kalem ölçüsü modül şeridi (`.sekmeler.ortali .sekme`) */
+.ev-bolge.sekmeler{display:flex;flex-wrap:nowrap;gap:var(--bosluk-4);width:100%;box-sizing:border-box;margin:0 0 var(--bosluk-22);padding:var(--bosluk-4);background:var(--kagit);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md)}
+.ev-bolge .sekme{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:var(--bosluk-8);min-height:44px;padding:var(--bosluk-10) var(--bosluk-18);border:none;border-radius:var(--yuvarlak-sm);background:transparent;color:var(--metin-ikincil);font-family:inherit;font-size:var(--yazi-13-5);font-weight:var(--agirlik-kalin);line-height:normal;white-space:nowrap;cursor:pointer;transition:var(--sure) var(--yumusama)}
+.ev-bolge .sekme i{font-size:var(--yazi-12-5);opacity:.85}
+.ev-bolge .sekme:hover{color:var(--aksan-koyu);background:var(--aksan-yikama)}
+.ev-bolge .sekme.aktif{background:var(--aksan-koyu);color:var(--kagit)}
+.ev-bolge .sekme.aktif i{opacity:1}
+.ev-bolge .sekme:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.ev-bolge .sekme-sayi{font-size:var(--yazi-11);font-weight:var(--agirlik-kalin);opacity:.6}
+.ev-bolge .ev-bolge-ad{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.ev-bolge .sekme{font-size:var(--yazi-12-5);padding:var(--bosluk-9) var(--bosluk-13);gap:var(--bosluk-7)}}
+.ev-bos-eylem{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--bosluk-10)}
+.ev-gecmis{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted,#6f6f6f)}
+.ev-randevu-not{font-size:12.5px;color:var(--muted,#6f6f6f);margin:0 0 14px}
+.ev-yan-eylem{display:grid;gap:10px;margin-top:14px}.ev-yan-eylem .btn{width:100%;justify-content:center}.ev-yan-eylem [hidden]{display:none}
+#evBos[hidden]{display:none}#evBos{text-align:center;padding:48px 16px}
+.ev-filter .chip i{margin-right:8px}
+#evGrid .disc-card,#evdDiger .disc-card{width:100%;max-width:none;flex:none}
+/* Dalga 2 mobil · Etkinlikler takvimi (11 Kas): ≤640'ta gün hücresi 41px (360'ta 37px); canlı kuralındaki "1 etkinlik" yazısı hücreden taşıp
+   kesiliyordu ("etkinli|k"). Yazı telefonda gizlenir; sayı noktalar (en çok 4) ve düğmenin erişilebilir adıyla ("01 Kasım 2026, 1 etkinlik") kalır */
+@media(max-width:640px){.ev-cal-day .ecd-more{display:none}}
+
+/* Mekân kartı nitelik ikonları (W1.4): kanon rengi, kart metni üstüne binmez */
+.kart-nitelik{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0 var(--kart-kenar,0)}
+.kart-nitelik .kn{width:26px;height:26px;display:grid;place-items:center;border-radius:var(--yuvarlak-sm,8px);background:var(--marka-yikama,#ede4ef);color:var(--marka,#742982);font-size:12px}
+/* M1 + M3 (Beyar 11 Kas) · rozetler ayrı satırda değil, kategori satırında (`build.mjs` kartZengin `.kart-ust`): etiket solda, ikonlar
+   sağa yaslı tek satır. Kategori etiketinin kart bağlamındaki boşluğu (16px üst, 7px alt) satıra taşınır. Satır her kartta 26px (ikon boyu):
+   rozetli ve rozetsiz kart eş yükseklik. Uzun kategori adı tek satır kalır, sığmazsa üç noktayla kısalır; ikonlar daralmaz */
+.kart-ust{display:flex;align-items:center;gap:var(--bosluk-8);min-height:26px;margin:16px 0 7px;min-width:0}
+.kart-ust>.disc-cat{margin:0;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kart-ust>.kart-nitelik{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;padding:0}
+.kart-nitelik .kn{flex:none}
+.mkl-grid .disc-card{width:auto;max-width:none;flex:none}
+
+/* A1 · Ana sayfa Gurme Lezzetler rayı (Beyar 10 Kas): kap canlı `anasayfa.css` §4 `.gm-concept`/`.gl-teaser-grid`, kart liste kartı.
+   Kart meta vurgusu `gurme-lezzetler.css` satır 245 ve 271'in aynısı; anasayfa.css'te yok */
+.gm-concept .disc-meta .disc-author{color:var(--slate);font-weight:500}
+.gm-concept .disc-meta .disc-author i,.gm-concept .disc-meta .disc-when i{color:var(--tomato)}
+
+/* Rezervasyon penceresi: boş hata kutusu ve üst görsel */
+#rsvClientError[hidden]{display:none}
+.rsv-av{background:url("../o/medya/252-400.webp") center/cover no-repeat}
+
+/* Değerlendirme ve Dada Puan. MD-11 · 4 (Beyar 11 Kas, "Gastro'da nasılsa öyle olsun"): üç kriter kalktı, Gastro/canlı `#revForm`
+   gibi tek yıldız satırı; form kapalı başlar, yıldız ya da metin odağıyla açılır. Fotoğraf önizlemesi Gastro `tarif-detay.css`
+   `.rf-chips`/`.rf-ph` değerleri (Gourmet `mekan-detay.css`te yok) */
+.rf-puan{margin:10px 0 0;font-size:13px;color:var(--slate)}.rf-puan i{color:var(--marka,#742982)}
+.rev-form.sent .rf-puan,.rev-form:not(.open) .rf-puan{display:none}
+.rf-chips{display:flex;gap:10px;margin-top:12px}.rf-chips:empty{display:none}
+.rf-ph{position:relative;width:56px;height:56px;border-radius:var(--radius-sm);background-size:cover;background-position:center;border:1px solid var(--line)}
+.rf-ph button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:var(--radius-circle);border:none;background:var(--slate);color:#fff;font-size:10px;cursor:pointer;display:grid;place-items:center}
+.rev-form.sent .rf-chips{display:none}
+/* MD-11 · 5 Tarifler sekmesi: gerçek Gastro tarif kartı (`build.mjs` `tarifRayi`). Kartın alt satırında yazar ve puan yerine kaynak;
+   ölçü Gastro `.r-author span` (12.5 px, ikincil metin) */
+.r-foot .r-kaynak{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--muted)}.r-foot .r-kaynak i{font-size:11px}
+body:not(.is-auth) .rev-form{display:none}
+.mo-puan{margin:0 0 14px;font-size:12.5px;color:var(--muted,#6f6f6f)}.mo-puan i{color:var(--marka,#742982)}
+.kimlik-puan{margin:6px 0 0;font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}@media (max-width:640px){.kimlik-puan{justify-content:center}}.kimlik-puan i{color:var(--marka,#742982)}
+.puan-bolum{padding:6px 16px 12px}.puan-bolum h3{margin:12px 0 6px;font-size:16px}
+
+/* Dada Route katman listesi: seçili katmanın güzergâhtaki noktaları */
+.yg-katman-liste-kap{margin:0 0 20px}.yg-katman-liste-kap[hidden]{display:none}
+.yg-kl-grup{margin-top:10px}.yg-kl-grup>b{display:block;margin-bottom:6px;font-size:13px;color:var(--slate)}.yg-kl-grup>b span{color:var(--marka)}
+.yg-kl-satir{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--yuvarlak-md);background:var(--paper)}.yg-kl-satir+.yg-kl-satir{margin-top:6px}
+.yg-kl-metin{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.yg-kl-metin b{font-size:13px;font-weight:700}.yg-kl-metin small{font-size:11.5px;color:var(--muted,#6f6f6f);line-height:1.3}
+.yg-kl-bos{margin:0;font-size:12.5px;color:var(--muted,#6f6f6f)}
+body.gastronomi-kapali .yg-vpin,body.gastronomi-kapali .yg-vcluster,body.gastronomi-kapali .yg-dash{display:none!important}
+.yg-il-kart[hidden]{display:none}
+
+/* Ne Yenir ve Ne Alınır çipi tek tıkla ara durak olur */
+button.yg-il-cip{display:inline-flex;align-items:center;gap:5px;font-family:inherit;cursor:pointer}.yg-il-cip i{font-size:10px}
+.yg-il-cip[aria-pressed="true"]{background:var(--marka);border-color:var(--marka);color:#fff}.yg-il-cip[aria-pressed="true"] i::before{content:"\f00c"}
+.yg-kl-durak{flex:none;padding:6px 10px;border:1px solid var(--marka-cizgi);border-radius:var(--yuvarlak-sm);background:var(--paper);color:var(--marka-koyu);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.yg-kl-durak[aria-pressed="true"]{background:var(--marka-yikama)}
+
+/* Navigasyona aktarım */
+.yg-aktar{margin:20px 0}.yg-aktar[hidden]{display:none}.yg-aktar-sayi{font-size:12px;font-weight:700;color:var(--muted,#6f6f6f)}
+.yg-aktar-liste{display:grid;gap:8px}
+.yg-aktar-bag{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--yuvarlak-md);background:var(--paper);color:var(--slate);font-size:13.5px;text-decoration:none}
+.yg-aktar-bag:hover{border-color:var(--marka);color:var(--marka-koyu)}.yg-aktar-bag>i:first-child{flex:0 0 18px;text-align:center;color:var(--marka)}
+.yg-aktar-bag span{flex:1;min-width:0;display:flex;flex-direction:column}.yg-aktar-bag b{font-weight:700}.yg-aktar-bag small{font-size:11.5px;color:var(--muted,#6f6f6f)}.yg-aktar-ok{font-size:11px;color:var(--muted,#6f6f6f)}
+.yg-aktar-not{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--muted,#6f6f6f)}.yg-aktar-not:empty{display:none}
+
+/* Responsive turu (kırılma noktaları dadadiet-prototip ile aynı: 640, 860, 1024) */
+/* Route: yarım sayfada panel 34dvh pencere dışında kalır; son öğe ancak bu payla erişilir */
+@media(max-width:860px){
+  /* Alt sayfa tutamağı 44px dokunma yüksekliği (önce 26); çizgi ortada, en küçük durak (peek) aynı içeriği gösterir */
+  .yg-sheet-grip{height:44px}.yg-sheet-grip::before{top:19px}
+  .yg-panel.sheet-peek{transform:translateY(calc(86dvh - 102px))}
+  .yg-panel.sheet-half .yg-view{padding-bottom:calc(34dvh + 28px)}
+  .yg-panel.sheet-half #viewAll .yg-all-body{padding-bottom:calc(34dvh + 26px)}
+  .yg-sheet-ctx{border:0}
+}
+/* Dalga 2 mobil · rota (11 Kas): klavye açıkken (paneldeki metin girdisine odak) yarım ya da peek alt sayfada girdi görünür alanın en
+   altında, öneri listesi tamamen ekran dışında kalıyordu (390 × 480: girdi y 450–496, liste 502–790). Odakta alt sayfa geçici olarak TAM
+   konumuna çıkar (`rota-sahte.js` `.yg-klavye`; canlı kip değişmez, odak bitince eski kipe döner), alt pay girdiyi kaydırma alanının başına
+   almaya yeter (yarım kipin payı) */
+@media(max-width:860px){
+  .yg-panel.yg-klavye{transform:translateY(0)}
+  .yg-panel.yg-klavye .yg-view,.yg-panel.yg-klavye #viewAll .yg-all-body{padding-bottom:calc(34dvh + 28px)}
+}
+/* Dalga 2 mobil · rota (11 Kas): durak sürükleme tutamağı canlıda 22 × 42 px ve sıralama yalnız HTML sürükle-bırak; dokunmatikte sürükleme
+   hiç çalışmıyordu (dokunarak 3. durak 1.nin üstüne: sıra değişmedi). ≤860'ta tutamak 44 × 44, dokunuşu tarayıcı kaydırmaya almaz;
+   parmakla sürükleme `rota-sahte.js` `durakSurukleKur` ile canlının kendi bırakma işleyicisine gider */
+@media(max-width:860px){
+  .yg-stop .yg-grip{width:44px;height:44px;touch-action:none}
+}
+/* Dalga 2 mobil · rota (11 Kas): mekân detay kartı ve "Tümünü Gör" listesi dokunma alanları 44 px. Canlı telefon ölçüleri: kapat 32 × 32,
+   "Güzergâha Ekle" 40 (canlı ≤860 kuralı), "Ara durak yap" 40, "Mekân sayfası" 38, Kaydet/Paylaş/Bildir 38, "Geri" 36, liste "Ekle" 40.
+   Kapat düğmesinin görünümü aynı, vuruş alanı görünmez payla; öbürleri 44 px yükseklik */
+@media(max-width:860px){
+  .yg-detail-x::before{content:"";position:absolute;inset:-6px}
+  .yg-detail-add,.yg-detail-stop,.yg-detail-more,.yg-bc-back,.yg-fl-add{height:44px}
+  .yg-detail-sbtn{min-height:44px}
+}
+/* ==== RM-11 (Beyar 11 Kas) · Dada Route telefon düzeni: tek alt sayfa, dört kip. Canlı `dada-route.js`/`.css` aynen; kip ve sürükleme
+   `rota-sahte.js` `altSayfaKur` (canlının peek/half/full kipini ve şerit açık/kapalı tercihini sürer, `.yg-app[data-rm-kip]` yazar).
+   Kipler: harita (yalnız özet satırı, şerit kapalı) · kesif (özet + şerit tek yüzey, rota kurulunca varsayılan) · yarim (52dvh) · tam
+   (başlığın altına kadar). Kanon `.sheet` dili: üst köşe `--yuvarlak-xl`, `env(safe-area-inset-bottom)` payı, 44 px dokunma. Yeni renk ve
+   ölçü yok: yükseklikler var olan parçaların toplamı (tutamak bandı 20, özet satırı 56, şerit canlı yükseklik). Masaüstü (≥861) değişmez.
+   TEL = dikey telefon; YAN = yatay/kısa ekran ve ≥700 tablet (alt sayfa sol sütun, aşağıdaki blok). Sorgular `rota-sahte.js` ile aynı ==== */
+@media (max-width:640px),(max-width:699px) and (min-height:501px){
+  .yg-app{--rm-sa:env(safe-area-inset-bottom,0px);--rm-ozet:56px;--rm-bant:20px}
+  .yg-app .yg-panel{height:calc(100dvh - 60px);border-radius:var(--yuvarlak-xl) var(--yuvarlak-xl) 0 0}
+  .yg-app .yg-panel.sheet-full{transform:translateY(0)}
+  .yg-app .yg-panel.sheet-half{transform:translateY(calc(48dvh - 60px))}
+  .yg-app .yg-panel.sheet-peek{transform:translateY(calc(100% - var(--rm-bant) - var(--rm-ozet) - var(--rm-sa)))}
+  .yg-app .yg-panel.yg-klavye{transform:translateY(0)}
+  /* Keşif: şerit alt sayfanın üst bölümü; alt sayfa yalnız özet satırı, köşe ve gölge şeritte (tek yüzey) */
+  .yg-app[data-rm-kip="kesif"] .yg-panel.sheet-peek{transform:translateY(calc(100% - var(--rm-ozet) - var(--rm-sa)));border-radius:0;box-shadow:none}
+  .yg-app[data-rm-kip="kesif"] .yg-panel.sheet-peek .yg-sheet-grip{display:none}
+  .yg-app[data-rm-kip="kesif"] #ygDash:not(.collapsed){left:0;right:0;bottom:calc(var(--rm-ozet) + var(--rm-sa));padding-top:var(--rm-bant);border:0;border-radius:var(--yuvarlak-xl) var(--yuvarlak-xl) 0 0;background:rgba(252,250,246,.82);box-shadow:0 -12px 38px rgba(33,30,22,.17);touch-action:pan-x}
+  .yg-app[data-rm-kip="kesif"] #ygDash::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;border-radius:99px;background:var(--line-2);transform:translateX(-50%)}
+  /* dikey sürükleme şeritte bizim; yatay kaydırma tarayıcıda (iç kaydırma kapları da dahil) */
+  .yg-app[data-rm-kip="kesif"] #ygDash *{touch-action:pan-x}
+  .yg-app #ygDash.rm-surukle{transition:none}
+  /* Tutamak: peek'te 20 px bant (vuruş alanı özet satırıyla birlikte), yarım/tam kipte 28 px + üstte 16 px görünmez pay = 44 */
+  .yg-app .yg-sheet-grip{height:28px;touch-action:none}
+  .yg-app .yg-sheet-grip::before{top:10px}
+  .yg-app .yg-sheet-grip::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px}
+  .yg-app .yg-panel.sheet-peek .yg-sheet-grip{height:var(--rm-bant)}
+  .yg-app .yg-panel.sheet-peek .yg-sheet-grip::before{top:8px}
+  /* Özet satırı: tek eylem ("Listeyi Gör"; ˄ kalkar), satırın tamamı dokunma ve sürükleme alanı */
+  .yg-app .yg-panel .yg-sheet-ctx{min-height:calc(var(--rm-ozet) + var(--rm-sa));padding:0 16px var(--rm-sa) 18px;touch-action:none}
+  .yg-app .yg-sheet-ctx-go{display:none}
+  /* Bulgu #4: "Haritayı Gör / Listeyi Gör" segmenti kalkar (kipleri özet satırı, tutamak ve sürükleme yapar). Rota Kur | Güzergâhlarım kanon
+     segmenti (`.sekmeler.esit`, Katmanlar'daki Araç segmentiyle aynı jetonlar) */
+  .yg-app .yg-viewtoggle{display:none}
+  .yg-app .yg-tabs{gap:var(--bosluk-4);margin:0 var(--bosluk-16) var(--bosluk-8);padding:var(--bosluk-4);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md);background:var(--kagit)}
+  .yg-app .yg-tab{height:auto;min-height:44px;border:0;border-radius:var(--yuvarlak-sm);background:transparent;color:var(--metin-ikincil);font-size:var(--yazi-13);font-weight:var(--agirlik-kalin);box-shadow:none}
+  .yg-app .yg-tab.is-active{background:var(--aksan-koyu);color:var(--kagit);box-shadow:none}
+  /* İçerik alt payı: yarım kipte alt sayfanın pencere dışındaki parçası (48dvh − 60) + canlı 28 px; tam kipte güvenli alan */
+  .yg-app .yg-panel .yg-view{padding-bottom:calc(28px + var(--rm-sa))}
+  .yg-app .yg-panel #viewAll .yg-all-body{padding-bottom:calc(26px + var(--rm-sa))}
+  .yg-app .yg-panel.sheet-half .yg-view,.yg-app .yg-panel.yg-klavye .yg-view{padding-bottom:calc(48dvh - 60px + 28px)}
+  .yg-app .yg-panel.sheet-half #viewAll .yg-all-body,.yg-app .yg-panel.yg-klavye #viewAll .yg-all-body{padding-bottom:calc(48dvh - 60px + 26px)}
+  /* Bulgu #7: klavye açıkken üst denetimler gizli, girdi tutamağın hemen altında */
+  .yg-app .yg-panel.yg-klavye .yg-tabs{display:none}
+  /* Bulgu #9: mekân detayı alt sayfada (Keşif yüksekliğinde; yukarı çekince tam). Kanon `.sheet` köşesi, tutamak bandı, güvenli alan */
+  .yg-app #ygDetail{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;z-index:35;max-height:calc(var(--rm-ozet) + var(--rm-sa) + var(--rm-serit-h,217px));padding-top:var(--rm-bant);padding-bottom:var(--rm-sa);border:0;border-radius:var(--yuvarlak-xl) var(--yuvarlak-xl) 0 0;box-shadow:0 -12px 38px rgba(33,30,22,.17);overflow-y:auto;overscroll-behavior:contain;transition:max-height .34s var(--ease)}
+  .yg-app #ygDetail.rm-detay-tam{max-height:calc(100dvh - 60px)}
+  .yg-app #ygDetail::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;border-radius:99px;background:var(--line-2);transform:translateX(-50%)}
+  .yg-app:has(#ygDetail.rm-detay-tam:not([hidden])) :is(.leaflet-top.leaflet-left,#ygLocate){visibility:hidden}
+}
+@media (max-width:860px){
+  /* İlk görünen kısımda ad, konum, yol üstü etiketi ve "Güzergâha Ekle" / "Durak Yap"; sapma cümlesi ve doğrulama notu altta (içerik aynı). Telefon ve yan sütun */
+  .yg-app #ygDetail .yg-detail-body{display:flex;flex-direction:column}
+  .yg-app #ygDetail .yg-detail-add{order:1}
+  .yg-app #ygDetail .yg-detail-stop{order:2}
+  .yg-app #ygDetail .yg-detail-detour{order:3;margin-top:var(--bosluk-12)}
+  .yg-app #ygDetail .yg-detail-verify{order:4}
+  .yg-app #ygDetail :is(.yg-detail-visit,.yg-detail-more,.yg-detail-sec){order:5}
+  /* Bulgu #5/#6: içerik sırası (yalnız CSS `order`; içerik aynı). Rota yokken girdiler üstte; rota varken özet ve Kaydet üstte,
+     açıklama, pilotlar ve prototip notu en altta. Bölüm aralığı tek ritim (20 px; flex'te kenar payları birleşmez). Telefon ve yan sütun */
+  .yg-app #viewRoute:not([hidden]){display:flex;flex-direction:column;row-gap:var(--bosluk-20)}
+  .yg-app #viewRoute>*{margin-top:0;margin-bottom:0;flex:none}
+  .yg-app #viewRoute>.yg-sec-head{order:1;margin-bottom:calc(var(--bosluk-16) - var(--bosluk-20))}
+  .yg-app #viewRoute>.yg-route{order:2}
+  .yg-app #viewRoute>.yg-pilots-block{order:3}
+  .yg-app #viewRoute>#ygQuickWrap{order:4}
+  .yg-app #viewRoute>.yg-katman{order:5}
+  .yg-app #viewRoute>.yg-intro{order:20}
+  .yg-app #viewRoute>#ygDemo{order:21}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygSummary{order:1}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygBrowseCta{order:2}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygSave{order:3}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygCorr{order:4}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygQuickWrap{order:5}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>.yg-sec-head{order:6}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>.yg-route{order:7}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygAlts{order:8}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygMine{order:9}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygPlan{order:10}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygIller{order:11}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>.yg-katman{order:12}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>#ygAktar{order:13}
+  .yg-app #viewRoute:has(#ygSummary:not([hidden]))>.yg-pilots-block{order:19}
+  .yg-app #ygSummary .yg-divider{display:none}
+  .yg-app #ygBrowseCta:not([hidden]){margin-top:0}
+  /* RM-11 · Bulgu #6 (Beyar 11 Kas): rota varken durak girdileri tek satıra katlanır (`rota-sahte.js` `durakKatlaKur`). Satır akordeon başlığı:
+     görünümü durak girdisinin aynısı (`.yg-stop-input`: 46 px, `--line-2` çizgi, `--radius-md`, `--bg` zemin, 14,5/600, odakta domates
+     halka), solda rota ikonu (`.yg-add i` gibi domates), sağda akordeon oku (kanon `.akordeon-ok`: açıkken 180° döner). Katlıyken durak
+     bölümü ile Konumumu kullan / Başlangıç ve Varışı Değiştir gizli; Yeni Rota Oluştur başlıkta kalır. Açıkken satır → girdiler 12 px */
+  .yg-app #viewRoute>.rm-durak-ozet{order:7;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-bottom:calc(var(--bosluk-12) - var(--bosluk-20));padding:0 13px;border:1px solid var(--line-2);border-radius:var(--radius-md);background:var(--bg);color:var(--slate);font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer;transition:.16s var(--ease)}
+  .yg-app #viewRoute>.rm-durak-ozet[hidden]{display:none}
+  .yg-app .rm-durak-ozet:hover{border-color:var(--tomato)}
+  .yg-app .rm-durak-ozet:focus-visible{outline:none;border-color:var(--tomato);background:var(--paper);box-shadow:0 0 0 3px var(--tomato-tint)}
+  .yg-app .rm-durak-ozet .fa-route{flex:none;font-size:12px;color:var(--tomato)}
+  .yg-app .rm-durak-metin{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .yg-app .rm-durak-ek{flex:none;color:var(--muted);font-weight:500}
+  .yg-app .rm-durak-ek:empty{display:none}
+  .yg-app .rm-durak-ok{flex:none;font-size:12px;color:var(--muted);transition:transform .16s var(--ease)}
+  .yg-app .rm-durak-ozet[aria-expanded="true"] .rm-durak-ok{transform:rotate(180deg)}
+  .yg-app #viewRoute.rm-durak-katli>.yg-route,.yg-app #viewRoute.rm-durak-katli>.yg-sec-head :is(#ygUseLocation,#ygReverse){display:none}
+}
+/* RM-11 · harita denetimleri (dikey telefon ve yan sütun): konum düğmesi ve +/− alt yığının (`--rm-alt`, `rota-sahte.js` ölçer) 16 px üstünde.
+   Bulgu #17 (Beyar): dokunmatik telefonda +/− ALT SAĞDA, konum düğmesinin üstünde (başparmak bölgesi); tam kipte ve klavyede gizli */
+.yg-app .rm-atif,.yg-app .rm-durak-ozet{display:none}
+@media (max-width:860px){
+  .yg-app #ygLocate{bottom:calc(var(--rm-alt,0px) + 16px)}
+  .yg-top{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .yg-app .leaflet-popup-close-button::before{content:"";position:absolute;inset:-10px}
+  /* Bulgu #16: atıf telefonda (i) ile kapalı başlar (Mekânlar/Etkinlikler MapLibre kalıbı: 24 px düğme, saydam payla 44) */
+  .yg-app .leaflet-bottom.leaflet-right .leaflet-control-attribution{display:none}
+  .yg-app .leaflet-bottom.leaflet-right.rm-atif-acik .leaflet-control-attribution{display:block}
+  .yg-app .rm-atif{position:relative;float:right;clear:both;width:24px;height:24px;margin:0 10px 0 0;display:grid;place-items:center;padding:0;border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-daire);background:var(--kagit);color:var(--metin-ikincil);font-size:var(--yazi-12);cursor:pointer;pointer-events:auto}
+  .yg-app .rm-atif::after{content:"";position:absolute;inset:-10px}
+  .yg-app .leaflet-bottom.leaflet-right.rm-atif-acik .rm-atif{margin-bottom:4px}
+}
+@media (max-width:860px) and (pointer:coarse){
+  .yg-app .leaflet-top.leaflet-left{top:auto;left:auto;right:19px;bottom:calc(var(--rm-alt,0px) + 16px + 44px + 8px);transition:bottom .2s var(--ease)}
+  .yg-app .leaflet-top.leaflet-left .leaflet-control{margin:0}
+  .yg-app:is([data-rm-kip="tam"],[data-rm-klavye],[data-rm-zoom-yok]) .leaflet-top.leaflet-left{visibility:hidden}
+}
+@media (max-width:640px),(max-width:699px) and (min-height:501px){
+  .yg-app:is([data-rm-kip="tam"],[data-rm-klavye]) :is(#ygLocate,.rm-atif,.leaflet-control-attribution){opacity:0;pointer-events:none}
+}
+/* Bulgu #15: telefonda "Kapat" yalnız × ikonu, 44 × 44 (kanon `.ff-sheet` kapat ölçüsü, `--yuvarlak-md`); erişilebilir ad `aria-label`da */
+@media (max-width:640px){
+  .yg-top .yg-close{width:44px;height:44px;padding:0;gap:0;justify-content:center;font-size:0;text-decoration:none;border-radius:var(--yuvarlak-md)}
+  .yg-top .yg-close i{font-size:16px}
+}
+/* RM-11 · Bulgu #2 + #20: yatay/kısa ekran (641–860 ve yükseklik ≤500) ve 700–860 tablet: alt sayfa sol sütun olur (masaüstü panelinin dar hâli,
+   en çok `--panel-w`, en çok ekranın yarısı), harita sağda tam yükseklik, şerit haritanın altında panelin sağında (masaüstü kalıbı, kendi
+   aç/kapat tutamağıyla). Canlı betik kipi peek'te tutulur (`rota-sahte.js`), görünüm kipten bağımsız */
+@media (min-width:641px) and (max-width:860px) and (max-height:500px),(min-width:700px) and (max-width:860px){
+  .yg-app{--rm-yan:min(var(--panel-w),50vw)}
+  .yg-app .yg-panel,.yg-app .yg-panel.sheet-peek,.yg-app .yg-panel.sheet-half,.yg-app .yg-panel.sheet-full,.yg-app .yg-panel.yg-klavye{top:60px;bottom:0;left:0;right:auto;width:var(--rm-yan);height:auto;transform:none;border-radius:0;border-right:1px solid rgba(255,255,255,.6);box-shadow:8px 0 36px rgba(33,30,22,.12)}
+  .yg-app .yg-sheet-grip,.yg-app .yg-panel .yg-sheet-ctx,.yg-app .yg-viewtoggle,.yg-app .yg-browse-cta{display:none}
+  .yg-app .yg-panel .yg-view,.yg-app .yg-panel.sheet-half .yg-view,.yg-app .yg-panel.yg-klavye .yg-view{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .yg-app .yg-panel #viewAll .yg-all-body,.yg-app .yg-panel.sheet-half #viewAll .yg-all-body,.yg-app .yg-panel.yg-klavye #viewAll .yg-all-body{padding-bottom:26px}
+  .yg-app #ygDash,.yg-app #ygDash:not(.collapsed){left:calc(var(--rm-yan) + 16px);right:16px;bottom:16px}
+  .yg-app #ygDash.collapsed:not(.full-hidden){transform:translateY(calc(100% + 16px))}
+  .yg-app .yg-dash-handle{display:inline-flex}
+  /* Detay haritanın sol üstünde (sağ kenarda konum, +/− ve atıf düğmeleri), şeridin üstünde yüzer (masaüstü kalıbı) */
+  .yg-app #ygDetail{position:absolute;top:74px;right:auto;bottom:auto;left:calc(var(--rm-yan) + 16px);width:286px;max-height:calc(100dvh - 90px)}
+  .yg-app .yg-geo-prompt,.yg-app .yg-toast-wrap{left:calc(var(--rm-yan) + 16px)}
+}
+@media (min-width:641px) and (max-width:860px) and (max-height:500px) and (pointer:fine),(min-width:700px) and (max-width:860px) and (pointer:fine){
+  .yg-app .leaflet-top.leaflet-left{left:calc(var(--rm-yan) + 8px)}
+}
+/* Mekân detayı: künye tam genişlikte kalınca kayan şerit kopyaları yan yana görünüyordu. 1024 ve altında durur, kopyalar gizlenir, sarılır */
+@media(max-width:1024px){
+  .kc-chips .chip-row.kc-marquee{overflow:visible}
+  .kc-marquee-track{flex-wrap:wrap;width:auto;animation:none}
+  .kc-marquee-track>[aria-hidden="true"]{display:none}
+}
+/* Kart adı ve süzgeç satırı kesilmez: alt satıra iner */
+.mkl-grid .disc-card h3,.md-similar .disc-card h3{white-space:normal;text-overflow:clip}
+.fct-row .ft{white-space:normal;text-overflow:clip}
+/* E3 (Beyar 11 Kas) etkinlik kartı meta satırı: canlı `etkinlikler.css` ve `anasayfa.css` RV3 madde 5 kuralı aynen (tarih · konum TEK satır, sığmayan konum
+   üç noktayla kısalır). Önceki `flex-wrap:wrap` sığmayan konumu bütünüyle alt satıra atıyor, tarihin sağında yalnız ayraç kalıyordu.
+   Etkinlik detayı "diğer etkinlikler" kartları canlı kuralı yüklemediği için kural burada da duruyor (Etkinlikler, ana sayfa, detay tek kaynak) */
+.ev-meta{flex-wrap:nowrap;gap:9px}
+.ev-meta>span{min-width:0}
+.ev-meta .dw-txt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-meta .ev-when{flex:0 0 auto}
+.ev-meta .disc-where{flex:1 1 auto}
+.ev-meta-sep{color:var(--line);font-weight:700;flex:0 0 auto}
+/* E4 (Beyar 11 Kas) etkinlik kartı görseli: tür rozeti (sol alt) ile giriş/fiyat notu (sağ alt) üst üste binmez. Canlı `site-overrides.css` §ev-card kuralı:
+   iki kutu tek satır, ayrık pay (rozet %42-15px, not %58-15px, arada en az 4px), taşan metin üç noktayla, tam hâli kartın `title`ında. Prototip bu dosyayı
+   yüklemiyordu: not kutusu bütün genişliğe yayılıp rozetin üstüne biniyordu. Canlıdan tek sapma: canlıda notun %58'i kendini saran `.m-types`e göre
+   çözülüyor (döngüsel yüzde), not sığdığı hâlde kesiliyor ("Ücretsiz" → "Ü..", 24px). Burada pay görselin genişliğine göre `.m-types`te; not sığarsa tam görünür */
+.ev-card .disc-fig .disc-badges{max-width:calc(42% - 15px)}
+.ev-card .disc-fig .disc-badge{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ev-card .disc-fig .disc-badge i{margin-right:2px}
+.ev-card .disc-fig .m-types{max-width:calc(58% - 15px);justify-content:flex-end}
+.ev-card .disc-fig .disc-price-pill{min-width:0;max-width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Rotayı telefona gönder: aktarım düğmesi kalıbı ve canlı `.yg-gate` penceresi üstüne. Renk ve radius kanon token'ı */
+.yg-telefon-dugme{width:100%;margin-top:8px;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.yg-telefon-dugme .ornek-etiket{flex:none;flex-direction:row;white-space:nowrap}
+.yg-telefon-kart{max-height:calc(100dvh - 44px);overflow-y:auto}
+.yg-gate-card p.yg-telefon-etiket{margin-bottom:10px}
+.yg-gate-card p.yg-telefon-rota{margin-bottom:14px;font-weight:700;color:var(--slate)}
+.yg-gate-card p.yg-telefon-rota:empty{display:none}
+.yg-telefon-bag{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:16px}.yg-telefon-bag[hidden]{display:none}
+.yg-telefon-qr{width:148px;height:148px;padding:10px;border:1px solid var(--line);border-radius:var(--yuvarlak-md);background:var(--paper)}
+.yg-telefon-qr svg{display:block;width:100%;height:100%;fill:var(--slate)}
+.yg-telefon-kisa{font-size:13px;font-weight:700;color:var(--marka-koyu);overflow-wrap:anywhere}
+.yg-telefon-not{font-size:11.5px;line-height:1.35;color:var(--muted,#6f6f6f)}
+/* Dalga 2 mobil · rota (11 Kas): Route pencerelerinde (telefona gönder, kayıt kapısı, bildir) canlı kapat düğmesi 32 × 32 ve metin düğmesi
+   (`.yg-gate-ghost` "Vazgeç", "Kaydetmeden Devam Et") 38 px. Dokunmatikte görünüm aynı, vuruş alanı görünmez payla 44 px (canlı `.yg-stop-clear::before` kalıbı) */
+@media (max-width:860px){
+  .yg-gate-x::before{content:"";position:absolute;inset:-6px}
+  .yg-gate-ghost{position:relative}.yg-gate-ghost::before{content:"";position:absolute;inset:-3px 0}
+}
+
+/* Süzgeç sayfası açıkken yüzen düğmeler sayfanın kapat ve uygula düğmesinin üstüne biniyordu */
+html:has(.lst-side.open) :is(.yg-fab,.to-top,.feedback-tab,.fb-rail){display:none}
+/* Dalga 2 mobil · süzgeç sayfası boyu (11 Kas): sayfa `bottom-clearance.js` ile alt çubuğun ya da çerez bandının üstüne kalkıyor (`--bc-lift`),
+   boyu ise 82vh kalıyordu. Çerez bandı açıkken (ilk ziyaret) 390'da sayfa 344px kalkıp tepesi başlığın altına, ekran dışına çıkıyordu
+   (top −192: Filtrele başlığı, Temizle ve kapat düğmesi erişilemez); 360'ta alt çubuk varken bile tepe başlığa 20px biniyordu.
+   Boy, kalkış payı ve başlık (`--kabuk-h`) düşülerek sınırlanır; tepe her durumda başlığın 12px altında kalır */
+@media(max-width:1024px){html #lstSide.lst-side{max-height:min(82vh,calc(100dvh - var(--bc-lift,0px) - var(--kabuk-h,63px) - 12px))}}
+/* Süzgeç grupları kırpılmaz, tek kaydırma (E1, 12 Kas; Gastro G89 kuralı, `revize/p1/tarifler.css`): kanon jetonundaki
+   `.fct-body{max-height:240px;overflow:auto}` Konum bloğunu ve içindeki Şehir listesini ayrı ayrı kaydırıyor, "Muğla" yarım kesiliyordu.
+   Uzun liste zaten "Tümünü gör" ile açılır; kaydırma masaüstünde sayfada, ≤1024 alt sayfada yalnız `.sheet-body`de.
+   Kaydırma çubuğu ince ve marka çizgisi renginde (`.yg-il-govde` ile aynı) */
+.lst-side .fct-body{max-height:none;overflow:visible}
+/* Aynı kural /etkinlikler Konum listesinin `.fct-scroll` kutusunda (canlı 260 px, ≤1024 46vh): 390 alt sayfada `.sheet-body` içinde ikinci
+   kaydırma ve yarım kesik "N şehir daha" düğmesi. Liste zaten "N şehir daha" ile açılır; kutu kalkar, tek kaydırma kalır */
+.lst-side .fct-scroll{max-height:none;overflow:visible;overscroll-behavior:auto}
+.lst-side,.lst-side .sheet-body{scrollbar-width:thin;scrollbar-color:var(--marka-cizgi) transparent}
+
+/* Mekân Bul: dar ekranda "Sonuçları Gör" iki satıra sıkışıyordu; Geri kendi boyunda, birincil düğme kalanı alır */
+@media(max-width:640px){
+  .wiz-foot .wf-actions .btn{flex:1 1 auto;white-space:nowrap}
+  .wiz-foot .wf-actions .btn-ghost{flex:0 0 auto}
+}
+/* Etkinlik haritası pini: canlı `.mkl-vpin` görünümü MapLibre düğmesinde; popup metni kanon yazısıyla */
+.ev-pin{padding:0;border:0;background:none;cursor:pointer}
+.maplibregl-popup-content .mkl-popup{min-width:190px}
+.pg-etkinlikler .maplibregl-map{font:inherit}
+/* Canlıda 1fr sütunları 390'da kartı taşırıyor, son sütun kesiliyor; sütun içerikten geniş olamaz */
+.ev-cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.ev-cal-day{min-width:0;overflow:hidden}
+
+/* Gurme Lezzetler: Gastro kabuğunun kart ve banner kuralları canlı ölçüsünü eziyordu. Değerler canlı `banner-uyarlama.css`, `t5b-a.css`, `t5b-c.css` */
+body:is(.pg-gurme-lezzetler,.pg-gurme-lezzetler-detay) .disc-grid{padding:0}
+body:is(.pg-gurme-lezzetler,.pg-gurme-lezzetler-detay) .disc-card{width:100%;max-width:none;flex:none}
+body:is(.pg-gurme-lezzetler,.pg-gurme-lezzetler-detay) .disc-card :is(h3,p){min-height:0}
+body.pg-gurme-lezzetler .ke-filter{padding-top:6px}
+/* Canlı listede kapak kaydırılmaz (`--px-shift` 0); kabuk betiği görseli ortalayıp kırpımı değiştiriyordu */
+body.pg-gurme-lezzetler .px-media{background-position:50% 50%}
+body.pg-gurme-lezzetler-detay .art-hero{padding-top:128px;padding-bottom:0}
+body.pg-gurme-lezzetler-detay .art-hero>.wrap{padding-top:0}
+body.pg-gurme-lezzetler-detay .art-hero>.wrap>.art-hero-top:not(#_){margin-top:0}
+body.pg-gurme-lezzetler-detay .art-hero-main{margin-top:auto}
+body.pg-gurme-lezzetler-detay .art-hero .art-hero-crumb{padding-top:0;padding-bottom:0;margin-bottom:0;font-size:13px}
+body.pg-gurme-lezzetler-detay .art-hero h1{font-size:clamp(30px,3.5vw,44px)}
+@media(min-width:1025px){body.pg-gurme-lezzetler-detay .art-hero{min-height:560px}}
+@media(max-width:640px){
+  body.pg-gurme-lezzetler section.below-header.ke-top:not(#_){min-height:552px;padding-bottom:48px}
+  body.pg-gurme-lezzetler .ke-filter{padding-top:4px}
+  body.pg-gurme-lezzetler-detay .art-col p{text-align:left}
+}
+/* C1 · Etiket araması (Beyar 10 Kas): etiket `?q=` ile listeye gelir; etkin arama satırı canlıda yok (sapma), metin ölçüsü canlı `.pagi-note` ailesi */
+body.pg-gurme-lezzetler .lz-arama{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 20px;font-size:13.5px;font-weight:500;color:var(--muted)}
+body.pg-gurme-lezzetler .lz-arama[hidden]{display:none}
+body.pg-gurme-lezzetler .lz-arama i{color:var(--tomato);font-size:12px}
+body.pg-gurme-lezzetler .lz-arama b{color:var(--slate)}
+body.pg-gurme-lezzetler .lz-arama a{font-weight:700;color:var(--tomato-deep);text-decoration:underline;text-underline-offset:3px}
+
+/* Şehir Rehberleri: kabuk zinciri `pg-hakkimizda` sınıfını taşır; fotoğraf ve banner ortalaması canlıda yok. Değerler canlı `hakkimizda-uyarlama.css`, `banner-uyarlama.css` */
+body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) .lst-top{background-image:linear-gradient(90deg,rgba(28,25,18,.93),rgba(33,30,22,.72))}
+body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) section.below-header.lst-top:not(#_):not(#_){padding-bottom:48px}
+body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) section.below-header:not(#_)>.wrap>nav+.lst-hero:last-child{margin-bottom:0;padding-top:10px;padding-bottom:42px}
+body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) .page-main p{text-wrap:wrap}
+@media(max-width:1024px){body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) section.below-header:not(#_)>.wrap>nav+.lst-hero:last-child{padding-bottom:32px}}
+@media(max-width:640px){
+  body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) section.below-header:not(#_)>.wrap>nav+.lst-hero:last-child{padding-top:2px;padding-bottom:26px}
+  body:is(.pg-gourmet-sehir-rehberleri,.pg-gourmet-sehir-rehberi) :is(.lst-hero .lead p,.seo-prose p){text-align:start}
+}
+
+/* Öneri formundaki bot tuzağı alanı: canlı `site-overrides.css` kuralı aynen; o dosya zincirde yok, alan her sayfada görünüyordu */
+.hp-field{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+
+/* Telefon alanı: canlının ortak kuralı (gourmet-ortak.css:1075) aynen; kanonun `.kart.panel .alan-girdi` dolgusu numarayı ülke düğmesinin altına itiyordu */
+#pageMain .alan-telefon .alan-girdi{padding-left:104px}
+
+/* Ana sayfa · Nasıl keşfetmek istersin?: header sırasıyla dört kart (Beyar 9 Kas; canlıda Gurme Lezzetler kartı yok).
+   Canlıdaki yatay şerit dört kartta yarım kart bırakıyordu; aynı kart bileşeni geniş ekranda 2×2, telefonda tek sütun ızgara */
+#gmModules .gm-mod-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;overflow:visible}
+#gmModules .gm-mod{flex:none;min-width:0}
+#gmModules .cat-nav{display:none}
+@media (max-width:640px){#gmModules .gm-mod-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ==== Dada Route revizesi (Beyar, 9 Kas) · yalnız /dada-route (seçiciler `.yg-` ailesi ya da `.yg-app` altında) ==== */
+/* Tek çip/hap köşesi (Beyar #13): canlıdaki site düğmesi "Rota Kur" `.yg-tab` 12px (`--radius-md`) = kanon `--yuvarlak-cip` (→ `--yuvarlak-md`).
+   `.ornek-etiket`, `.yg-il-rozet` ve `.yg-il-harita-rozet` (30px altı etiketler) site geneli "Etiket radyusu · Beyar 11 Kas" bloğundan gelir (prototip.css).
+   D12 (Beyar 11 Kas): pilot güzergâh çipleri de çip köşesinde (canlıda 999px hap); panelin küçük satır düğmeleri ("Yeni Rota Oluştur",
+   "Konumumu kullan", "Başlangıç ve Varışı Değiştir", tam listedeki "Geri") kanon satır düğmesi köşesinde `--yuvarlak-sm`, `.yg-add` ve
+   satır içi "Ara durak ekle" / "Rotaya ekle" ile aynı */
+.yg-il-cip,.yg-tol-chip,.yg-fl-chip,.yg-katman .cip,.yg-serit-sekme,.yg-pilot{border-radius:var(--yuvarlak-cip)}
+.yg-newroute,.yg-reverse,.yg-bc-back{border-radius:var(--yuvarlak-sm)}
+/* Katman çipleri: kanon §43 `.cip` ve `.aktif` jetonlarıyla (bilesenler.css bu sayfanın zincirinde yok). Seçili çip dolu zemin ve onay işareti.
+   Aralıklar kanon boşluk jetonu (Beyar #14). */
+.yg-katman-grup+.yg-katman-grup{margin-top:var(--bosluk-12)}
+.yg-katman-grup-ad{display:block;margin-bottom:var(--bosluk-6);font-size:var(--yazi-12);font-weight:var(--agirlik-kalin);color:var(--murekkep-yumusak)}
+.yg-katman .cipler{display:flex;flex-wrap:wrap;gap:var(--bosluk-6)}
+.yg-katman .cip{display:inline-flex;align-items:center;gap:var(--bosluk-7);position:relative;padding:var(--bosluk-8) var(--bosluk-12);border:var(--cizgi-1) solid var(--cizgi);background:var(--kagit);color:var(--murekkep-yumusak);font-family:inherit;font-size:var(--yazi-13);font-weight:var(--agirlik-govde);line-height:1.2;cursor:pointer;transition:var(--sure) var(--yumusama)}
+.yg-katman .cip::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:44px}
+.yg-katman .cip:hover{border-color:var(--aksan);background:var(--aksan-yikama);color:var(--aksan-koyu)}
+.yg-katman .cip[aria-pressed="true"]{border-color:var(--aksan-koyu);background:var(--aksan-koyu);color:var(--kagit);font-weight:var(--agirlik-kalin)}
+.yg-katman .cip[aria-pressed="true"]::after{content:"\f00c";font:var(--fa-font-solid);font-size:var(--yazi-11)}
+.yg-katman .cip i{font-size:var(--yazi-12)}
+.yg-katman .cip:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+/* D11 (Beyar 11 Kas) · "İhtiyaç" ve "Gastro · haritada göster" çipleri tek satır. Üç çip 399 px; panel içi 363 px (1440), 354 px (390):
+   iç boşluk kanon sınırında daraltılınca da sığmıyor, Hızlı Filtreler'deki kayan şerit ve kenar solması (ortak `scroll-affordance`, D9).
+   Dikey pay: masaüstünde 34 px çipin 44 px vuruş alanı kaydırma kutusunda kırpılmasın */
+.yg-katman .cipler{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:var(--bosluk-5);margin-block:calc(var(--bosluk-5) * -1)}
+.yg-katman .cipler::-webkit-scrollbar{display:none}
+.yg-katman .cipler>.cip{flex:none;white-space:nowrap}
+/* Şarj kartı Enerji ve şarj katmanına bağlandı: aç/kapa düğmesi gizli, kart katman açıkken görünür */
+.yg-sarj-toggle[hidden],.yg-sarj[hidden]{display:none}
+.yg-sarj #ygSarjBody .yg-sarj-filters{padding-top:0}
+/* Coğrafi İşaret ve Kültür Kartı: "{İl}’in meşhurları", Ne Yenir? ve Ne Alınır? iki dikey ayrım, ürün başına Ara durak ekle */
+.yg-iller-bas{padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.yg-iller-bas:hover .yg-eyebrow{text-decoration:underline;text-underline-offset:3px}
+.yg-il-kart{transition:box-shadow var(--sure) var(--yumusama),border-color var(--sure) var(--yumusama)}
+.yg-il-kart.is-one{border-color:var(--marka);box-shadow:0 0 0 3px var(--marka-yikama)}
+.yg-il-kart-bas h4{flex:1;min-width:0}
+.yg-il-rozet{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:var(--kagit);color:var(--marka-koyu);font-size:var(--yazi-11);font-weight:var(--agirlik-kalin);white-space:nowrap}
+.yg-il-urunler{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.yg-il-urun{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.yg-il-urun-ad{font-size:13px;font-weight:var(--agirlik-kalin);line-height:1.25;color:var(--slate)}
+.yg-il-urun-ad small{display:block;font-size:11.5px;font-weight:var(--agirlik-govde);color:var(--muted,#6f6f6f)}
+.yg-il-dip{grid-column:1/-1;margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--muted,#6f6f6f)}
+.yg-il-dip .ornek-etiket{margin-right:4px}
+.yg-il-kart--bos .yg-il-dip{border-top:0}
+/* Haritada il rozeti ve koridor etiketi */
+.yg-il-harita-rozet{position:absolute;transform:translate(-50%,-150%);display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid var(--marka-cizgi);background:var(--kagit);color:var(--marka-koyu);font-family:inherit;font-size:11.5px;font-weight:var(--agirlik-kalin);line-height:1.2;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+.yg-il-harita-rozet i{font-size:10px;color:var(--marka)}
+.yg-il-harita-rozet:hover{border-color:var(--marka);background:var(--marka-yikama)}
+/* D18 (11 Kas) · Rozet durak pinine ya da başka rozete binerse noktanın sağına, soluna, altına kayar ya da gizlenir (`rota-katman.js` `rozetDuzen`).
+   Pay: durak pininin yarısı (28px pin, canlı `stopIcon` `iconSize`) + kanon boşluğu */
+.yg-il-harita-rozet[data-yer="sag"]{transform:translate(calc(14px + var(--bosluk-4)),-50%)}
+.yg-il-harita-rozet[data-yer="sol"]{transform:translate(calc(-100% - 14px - var(--bosluk-4)),-50%)}
+.yg-il-harita-rozet[data-yer="alt"]{transform:translate(-50%,calc(14px + var(--bosluk-4)))}
+.yg-il-harita-rozet.is-gizli{visibility:hidden}
+.yg-koridor-etiket span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+/* D2 · Gerçek rota (10 Kas): çizgi OSRM'den geldiyse "Örnek koridor" etiketi görünmez; yalnız yol ağı yedeğinde (`data-rota-kaynak="yedek"`) kalır */
+#routeMap[data-rota-kaynak="osrm"] .yg-koridor-etiket{display:none}
+/* Hızlı süzgeç ve sapma toleransı sağda kesiliyordu: kaydırma yerine sarar, kayan solgunluk kalkar. Pilot şerit canlıdaki gibi kayar */
+.yg-corr .yg-tol-chips,.yg-quick #ygQuickFilters{flex-wrap:wrap;overflow:visible}
+.yg-corr .yg-tol-chips::after,.yg-quick #ygQuickFilters::after{content:none}
+/* Telefonda konum düğmesi başlığın altına kayıp kırpılıyordu: başlıkla çakışınca gizlenir (sınıfı rota-katman.js verir) */
+.yg-locate.yg-locate--ortu{opacity:0;pointer-events:none}
+/* Alt şerit mekân kartı: konum tek satır ve üç nokta (canlı `dada-route.css` 433). Ad ve kart genişliği aşağıdaki RK-11 bloğunda */
+.yg-dash .yd-loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* RK-11 (Beyar 11 Kas 13:13, iPhone) · Şerit kartı yeni düzen; yukarıdaki D7 "canlıyla parite" kararının yerine geçer (Beyar tasarım kararı).
+   Solda görsel kartın tam yüksekliğinde (74 px, canlı); sağda üstte ad (1–2 satır, üç nokta) ve konum, açık ayraç çizgi (`--cizgi`), altında
+   durum etiketi (D6 rengi), "Rotadan …" ve ek süre ikonlu kısa satırlarda (tam cümle ekran okuyucuda). Üst blok iki satırlık ad yerini hep
+   ayırır: kart ve şerit yüksekliği ad uzunluğuna, rotaya ve sekmeye göre değişmez, ayraçlar şeritte aynı hizada. Telefonda kart masaüstüyle
+   aynı 232 px: 200 px'te metin alanı 101 px'ti, kısa satırlar da sığmıyordu; 360'ta sonraki kartın 77 px'i görünür (kaydırma ipucu).
+   iOS Safari düğme metnini sistem mavisiyle boyuyordu (canlı `.yg-dcard` renk vermez): metin rengi kanon `--murekkep` */
+.yg-dash .yg-dcard{color:var(--murekkep)}
+@media (max-width:860px){.yg-dash .yg-dcard:not(.sponsor){flex-basis:232px}}
+.yg-dash .yd-body{justify-content:flex-start;gap:0}
+.yg-dash .yd-ust{display:flex;flex-direction:column;justify-content:center;gap:var(--bosluk-3);min-height:calc(var(--yazi-14) * 2.4 + var(--bosluk-3) + var(--yazi-13) * var(--satir-sik-2))}
+.yg-dash .yd-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;color:var(--murekkep)}
+.yg-dash .yd-loc{line-height:var(--satir-sik-2)}
+.yg-dash .yd-rota{display:flex;flex-direction:column;gap:var(--bosluk-2);margin-top:var(--bosluk-5);padding-top:var(--bosluk-5);border-top:var(--cizgi-1) solid var(--cizgi);min-width:0}
+.yg-dash .yd-rota .yd-tag{line-height:var(--satir-sik-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yg-dash .yd-olcu{display:block;font-size:var(--yazi-12-5);line-height:1.2;color:var(--metin-ikincil);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yg-dash .yd-olcu>i{width:var(--bosluk-14);margin-right:var(--bosluk-5);font-size:var(--yazi-11);text-align:center}
+.yg-dash .yd-rota .yd-detour{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.yg-dash .yg-dcard.sel .yd-rota{border-top-color:var(--cizgi-vurgu)}
+.yg-dash .yg-dcard.sponsor .yd-rota{border-top-color:var(--koyu-cizgi)}
+.yg-dash .yg-dcard.sponsor .yd-olcu{color:rgba(255,255,255,.62)}
+/* Alt şerit sekmeleri: açık katman şeritte sekme olur (Beyar #9). Çip canlı `.yg-tol-chip` ölçüsünde */
+.yg-dash-sekmeler{display:flex;gap:var(--bosluk-6);margin:0 0 var(--bosluk-9);overflow-x:auto;scrollbar-width:thin}
+.yg-dash-sekmeler[hidden],.yg-dash-scroll[hidden]{display:none}
+.yg-serit-sekme{flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--bosluk-6);height:30px;padding:0 var(--bosluk-12);border:1px solid var(--line);background:var(--paper);color:var(--slate-2);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.yg-serit-sekme[aria-selected="true"]{border-color:var(--tomato);background:var(--tomato);color:#fff;font-weight:700}
+.yg-serit-sekme[aria-selected="true"] .yg-dash-cnt{background:#fff;color:var(--tomato)}
+.yg-dcard--katman{cursor:default}
+.yg-dcard--katman .yd-media{display:grid;place-items:center;color:#fff;font-size:22px}
+.yg-katman-pin--sarj{background:var(--sarj-renk,#1f7a5c)}
+body.gastronomi-kapali .yg-dash.yg-dash--katmanli:not([hidden]){display:block!important}
+.yg-dash--katman-sekme #ygDashCount,.yg-dash--katman-sekme #ygDashAll{display:none}
+
+/* ==== Dada Route panel revizesi (Beyar, 10 Kas · D3–D9) · yalnız /dada-route. Ölçü ve renk kanon jetonu (tokenlar.css), yeni değer yok ==== */
+/* D3 · Araç: kanon §11 `.sekmeler.esit` segmenti tam genişlikte (bilesenler.css bu sayfanın zincirinde yok; kurallar jetonlarla aynısı) */
+.yg-katman .sekmeler{display:flex;flex-wrap:nowrap;gap:var(--bosluk-4);width:100%;box-sizing:border-box;padding:var(--bosluk-4);background:var(--kagit);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md)}
+.yg-katman .sekme{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:var(--bosluk-7);min-height:44px;padding:var(--bosluk-9) var(--bosluk-16);border:none;border-radius:var(--yuvarlak-sm);background:transparent;color:var(--metin-ikincil);font-family:inherit;font-size:var(--yazi-13);font-weight:var(--agirlik-kalin);white-space:nowrap;cursor:pointer;transition:var(--sure) var(--yumusama)}
+.yg-katman .sekme i{font-size:var(--yazi-12-5);opacity:.85}
+.yg-katman .sekme:hover{color:var(--aksan-koyu);background:var(--aksan-yikama)}
+.yg-katman .sekme.aktif{background:var(--aksan-koyu);color:var(--kagit)}
+.yg-katman .sekme.aktif i{opacity:1}
+.yg-katman .sekme:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+/* Segmentin altında canlı "Şarj istasyonları" kartı (Elektrikli) ya da aynı kalıpta "Yakıt istasyonları" kartı (Yakıtlı) */
+.yg-katman .yg-sarj{margin:var(--bosluk-8) 0 0}
+.yg-yakit[hidden]{display:none}
+.yg-sarj-credit:empty{display:none}
+/* D10 (Beyar 11 Kas) · Yakıt rengi yakıtı çağrıştırır, elektrik mavisi şarjda kalır. Canlı şarj kartı bütün renklerini dört değişkenden alır
+   (`dada-route-sarj.css` :root `--sarj-*`); yakıt kartı, yakıt pini ve "Yakıtlı" segmentinde bu dört değişken kanon jetonlarına bağlanır:
+   ana `--eko-gastro` #DC3D17 (beyaz üstünde 4,45:1), koyu `--tehlike-koyu` #8c1d17 (açık zeminde 7,09:1), açık `--tehlike-yikama-2` #fbdcd8,
+   kenar `--tehlike-cizgi-yumusak` #f3cdc0. "Yola yakın" `--uyari` #8a4b00 kehribar ve "Yol üstü" yeşilden ayrı ton */
+.yg-yakit,.yg-yakit-pin,.yg-katman .sekme[data-arac="yakit"]{--sarj-renk:var(--eko-gastro);--sarj-koyu:var(--tehlike-koyu);--sarj-acik:var(--tehlike-yikama-2);--sarj-kenar:var(--tehlike-cizgi-yumusak)}
+/* Segmentte etkin değilken ikon kendi kartının rengi (Yakıtlı yakıt, Elektrikli şarj mavisi); etkin segment beyaz kalır */
+.yg-arac .sekme:not(.aktif) i{color:var(--sarj-renk);opacity:1}
+/* E1 (12 Kas) · Katmanlar kompakt. Araç segmenti 54 → 34 px: düğme 28 px, iç pay 2 px; görünmez pay vuruş alanını 44 px tutar
+   (`.yg-katman .cip::before` kalıbı). "İhtiyaç" ve "Gastro · haritada göster" çipleri (D11 şeridi, 390'da "Karavan parkı" solmanın altında
+   kesikti; telefonda 44 px çip) aynı segment kalıbında tek satır, çoklu seçim: her düğme kendi `aria-pressed`ini taşır,
+   basılı olan Araç'taki etkin segment gibi dolu. D11 `.yg-katman .cipler` kuralları artık eşleşmez. Düğme içerik kadar pay alır; üç ad 360 ve üstünde tek satır, daha dar ekranda ad iki satıra kırılır (kaydırma ve kırpma yok).
+   Yakıt ve şarj kartı kapalıyken çerçevesiz tek satır (32 px); açılınca canlı kart çerçevesi geri gelir */
+.yg-katman .sekmeler{padding:var(--bosluk-2)}
+.yg-katman .sekme{position:relative;min-height:28px;padding:0 var(--bosluk-12)}
+.yg-katman :is(.sekme,.yg-sarj-toggle)::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:44px}
+.yg-katman .sekme[aria-pressed="true"]{background:var(--aksan-koyu);color:var(--kagit)}
+.yg-katman .yg-katman-sec .sekme{flex:1 1 auto;gap:var(--bosluk-4);padding:0 var(--bosluk-6);font-size:var(--yazi-12-5);white-space:normal;line-height:1.15;text-align:center}
+/* 360 sınıfında üç ad ikonla sığmıyor (334 px içerik, 322 px yer): ikon düşer, ad ve vuruş alanı kalır */
+@media(max-width:379px){.yg-katman .yg-katman-sec .sekme i{display:none}}
+.yg-katman .yg-sarj:has(>.yg-sarj-toggle[aria-pressed="false"]:not([hidden])){padding:0;border-color:transparent;background:none}
+.yg-katman .yg-sarj-toggle{position:relative;min-height:32px}
+.yg-katman .yg-sarj-toggle i{flex-basis:26px;width:26px;height:26px}
+/* D13 (Beyar 11 Kas) · Kart içi metin kart genişliğinde kırılır. Canlı `.yg-sarj-credit{white-space:nowrap}` canlının kısa atfı içindir;
+   prototipin uzun "Kaynak: prototip örneği …" satırı 1440'ta 66 px, 390'da 75 px taşıyordu. Uzun istasyon adı ve operatör de kırılır */
+.yg-katman .yg-sarj-credit{white-space:normal;overflow-wrap:anywhere}
+.yg-katman .yg-sarj-row b,.yg-katman .yg-sarj-row small,.yg-katman .yg-sarj-detail :is(h3,p){overflow-wrap:anywhere}
+.yg-katman .yg-sarj-filters select{max-width:100%}
+/* D14 (Beyar 11 Kas) · Güzergâhlarım misafir boş durumu: paragraf ile "Giriş Yap" arası 0 px idi (canlıda da; `.yg-gate-acts` aslında
+   giriş penceresi için, orada üst boşluğu başlık verir). Metin → düğme aralığı aynı boş durumun canlı `.yg-empty-cta` boşluğu 18 px;
+   ritim: metin 18 · Giriş Yap 8 Ücretsiz Üye Ol (aynı grup, canlı `gap`) · 18 · İlk rotanı kur (ayrı eylem) */
+.yg-empty>.yg-gate-acts{margin-top:var(--bosluk-18)}
+/* Dalga 2 mobil · rota (11 Kas): Güzergâhlarım dokunma alanları 44 px. Canlı ölçüler: "İlk rotanı kur" 42, kart eylemleri 40, sil 40 × 40,
+   silme onayı (Vazgeç / Sil) 34, yolculuk tarihi 28, favori yıldızı 28 × 28. Dokunmatik genişlikte yükseklik 44 (eylem satırı +4, onay +10,
+   tarih +16 px); yıldızın görünür boyutu aynı, vuruş alanı görünmez payla (canlı `.yg-stop-clear::before` kalıbı) */
+@media (max-width:860px){
+  .yg-empty-cta button,.yg-sv-btn,.yg-sv-confirm button,.yg-sv-trip-i{height:44px}
+  .yg-sv-del{width:44px}.yg-sv-confirm button{min-width:44px}
+  .yg-sv-fav{position:relative}.yg-sv-fav::before{content:"";position:absolute;inset:-8px}
+}
+/* D4 · "{İl}’in meşhurları": Ne Yenir? ve Ne Alınır? alt alta; her bölümün başlığı yapışkan zemin bandı, bölümler arası marka çizgisi.
+   En çok 5 ürün satırı görünür (yükseklik rota-katman.js ölçer), fazlası kart içinde kayar: altta solgunluk ve "Kaydır" ipucu */
+.yg-il-liste .yg-il-kart{display:block}
+/* D15 (Beyar 11 Kas) · Tek il kartı açık: üstte rota sırasıyla il seçici, Hızlı Filtreler'in tek satır kayan çip şeridi (`.yg-fl-chip`,
+   sayaç canlı `.yg-sv-kn`, ortak `scroll-affordance`); pasif il (tescil verisi yok) canlı `.yg-fl-chip:disabled`. Başlıkta toplam özet */
+.yg-iller .yg-il-secici{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:var(--bosluk-6);margin:0 0 var(--bosluk-10);padding-bottom:2px}
+.yg-iller .yg-il-secici::-webkit-scrollbar{display:none}
+.yg-iller .yg-il-secici .yg-il-sec{flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--bosluk-6);height:32px;padding:0 var(--bosluk-12);font-size:var(--yazi-12-5);white-space:nowrap}
+.yg-iller .yg-il-secici .yg-il-sec:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:calc(var(--odak-kalinlik) * -1)}
+.yg-iller-bas{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:var(--bosluk-4) var(--bosluk-8);text-align:left}
+.yg-iller-ozet{font-size:var(--yazi-12);font-weight:var(--agirlik-kalin);color:var(--metin-ikincil)}
+.yg-il-harita-rozet.is-secili{border-color:var(--marka);background:var(--marka);color:var(--kagit)}
+.yg-il-harita-rozet.is-secili i{color:var(--kagit)}
+.yg-il-kayar{position:relative}
+.yg-il-govde{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--marka-cizgi) transparent}
+/* Dalga 2 mobil · rota (11 Kas): telefonda kart gövdesi görünür panelin %69'u (390: 385 / 558 px); `contain` yüzünden parmak karttayken
+   iç kaydırma sona gelince alt sayfa hiç kaymıyordu (ölçüldü: iç 183 → 183, dış 957 → 957). Dokunmatik genişlikte kaydırma zinciri açık:
+   iç kaydırma önce, sonuna gelince sonraki hareket alt sayfayı kaydırır. Masaüstünde tekerlek davranışı (contain) aynı */
+@media (max-width:860px){.yg-il-govde{overscroll-behavior-y:auto}}
+.yg-il-govde:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:calc(var(--odak-kalinlik) * -1)}
+.yg-il-govde .yg-il-bolum,.yg-il-govde .yg-il-bolum+.yg-il-bolum{padding:0;border-left:0}
+.yg-il-govde .yg-il-bolum+.yg-il-bolum{border-top:var(--cizgi-1) solid var(--marka-cizgi)}
+.yg-il-govde .yg-il-bolum-bas{position:sticky;top:0;z-index:2;margin:0;padding:var(--bosluk-6) var(--bosluk-12);background:var(--zemin-2);border-bottom:var(--cizgi-1) solid var(--cizgi)}
+.yg-il-bolum-sayi{margin-left:auto;font-size:var(--yazi-11);font-weight:var(--agirlik-kalin);color:var(--metin-ikincil)}
+.yg-il-govde .yg-il-urunler{gap:0}
+.yg-il-govde .yg-il-urun{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--bosluk-10);padding:var(--bosluk-8) var(--bosluk-12)}
+.yg-il-govde .yg-il-urun+.yg-il-urun{border-top:var(--cizgi-1) solid var(--cizgi)}
+.yg-il-govde .yg-il-urun-ad{flex:1;min-width:0}
+.yg-il-govde .yg-kl-bos{padding:var(--bosluk-8) var(--bosluk-12)}
+.yg-il-kayar.has-scroll-b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--bosluk-32);background:linear-gradient(to bottom,transparent,var(--kagit));pointer-events:none;z-index:3}
+.yg-il-kaydir{display:flex;align-items:center;gap:var(--bosluk-6);margin:0;padding:var(--bosluk-6) var(--bosluk-12);border-top:var(--cizgi-1) solid var(--cizgi);color:var(--marka-koyu);font-size:var(--yazi-11-5);font-weight:var(--agirlik-kalin)}
+.yg-il-kaydir i{font-size:var(--yazi-11)}
+/* D5 · Satır içi "Ara durak ekle" / "Rotaya ekle": kanon `.dugme.satir` köşesi (--yuvarlak-sm), çip köşesi değil */
+.yg-il-cip,.yg-kl-durak{flex:none;border-radius:var(--yuvarlak-sm);white-space:nowrap}
+/* D5 (11 Kas) · Durak listesindeki kesik çizgili "Ara Durak Ekle" kutusu da --yuvarlak-sm (canlı 12px). Yanındaki "+" daire ve durak girdileri değişmez */
+.yg-add{border-radius:var(--yuvarlak-sm)}
+/* D6 · "Yola yakın" etiketi "Yol üstü" yeşilinden ayrı: kanon uyarı (kehribar) jetonu, beyazla 6,6:1. Sponsor kartının koyu zemin kuralı daha özgül, değişmez */
+.yd-tag.near,.yg-fl-tag.near,.yg-detail-tag.near,.yg-vtip-tier.near,.yg-cc.near b{color:var(--uyari)}
+/* D7 + D8 · Alt şeritte "İhtiyaçlar" sekmesi: üç grup (İbadethane, Dinlenme alanı, Karavan parkları), kart canlı `.yg-dcard` */
+/* D7 + K4 (Beyar 11 Kas) · Şerit ve kart canlıyla aynı ölçüde. Ölçüm (canlı sayfa, aynı mekân yanıtı): Mekânlar kartı canlıyla birebir
+   (1440: 232×135,4, görsel 74×133,4; 390: 200×153,5, görsel 74×151,5); fark şeritteydi: ayrı sekme satırı (+39 px, telefonda +53 px),
+   İhtiyaçlar'da grup başlığı satırı, 304/280 px geniş kart ve kart içi düğme satırı (kart 128/185 px). Sekmeler canlı başlık satırına girer
+   (görsel 30 px, vuruş alanı 44 px), İhtiyaçlar kartı canlı ölçüyü izler (232 / telefonda 200); gruplar D16'da alt sekme oldu */
+.yg-dash-head .yg-dash-title{flex:none}
+/* D16 (Beyar 11 Kas) · Sekme satırı: birincil Mekânlar | İhtiyaçlar ve İhtiyaçlar açıkken ikincil alt sekmeler (İbadethane | Dinlenme alanı |
+   Karavan parkı) aynı kapta. Sığmazsa kap kayar (Hızlı Filtreler'in kayan şerit + kenar solması kalıbı); 8 px dikey pay 44 px vuruş alanını
+   kaydırma kutusunda kırpmaz, satır yüksekliği 30 px kalır (şerit 213,4 / 226,5 px). "prototip örneği" satırda bir kez, sağda */
+.yg-dash-head .yg-serit-kap{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--bosluk-10);overflow-x:auto;scrollbar-width:none;padding-block:var(--bosluk-8);margin-block:calc(var(--bosluk-8) * -1)}
+.yg-dash-head .yg-serit-kap::-webkit-scrollbar{display:none}
+.yg-dash-head .yg-dash-sekmeler{flex:none;margin:0;overflow:visible}
+.yg-ih-sekmeler{flex:none;display:flex;align-items:center;gap:var(--bosluk-4);padding-left:var(--bosluk-10);border-left:var(--cizgi-1) solid var(--cizgi)}
+.yg-ih-sekmeler[hidden],.yg-dash-head .ornek-etiket[hidden]{display:none}
+.yg-ih-sekme{position:relative;flex:none;display:inline-flex;align-items:center;gap:var(--bosluk-5);height:26px;padding:0 var(--bosluk-10);border:var(--cizgi-1) solid transparent;border-radius:var(--yuvarlak-cip);background:none;color:var(--slate-2);font:inherit;font-size:var(--yazi-12);font-weight:600;white-space:nowrap;cursor:pointer}
+.yg-ih-sekme::after{content:"";position:absolute;inset:-10px 0}
+/* Dalga 2 mobil · rota: üzerine gelme çerçevesi yalnız fareli cihazda; dokunmatikte satır kayınca dokunulan yerdeki sekmede takılı kalıyordu */
+@media (hover:hover){.yg-ih-sekme:hover:not([disabled]):not([aria-selected="true"]){color:var(--marka-koyu);border-color:var(--cizgi)}}
+.yg-ih-sekme[aria-selected="true"]{border-color:var(--marka-cizgi);background:var(--marka-yikama);color:var(--marka-koyu);font-weight:var(--agirlik-kalin)}
+.yg-ih-sekme[disabled]{opacity:.45;cursor:not-allowed}
+.yg-ih-sekme:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:calc(var(--odak-kalinlik) * -1)}
+/* Kenar solması kayan kutunun içinde `position:absolute` olunca içerikle birlikte kayıyor ve kaydırılmış şeritte ortada beyaz bant bırakıyordu
+   (390'da ölçüldü). Bu sayfanın kayan şeritlerinde solma yapışkan uç öğe olur: görünür kenarda kalır, yer kaplamaz (eksi kenar boşluğu = genişlik + aralık) */
+.yg-dash-head .yg-serit-kap{--sf-ara:var(--bosluk-10)}
+:is(.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici).has-scroll-r::after{position:sticky;right:0;top:auto;bottom:auto;flex:0 0 26px;align-self:stretch;margin-left:calc(-26px - var(--sf-ara,var(--bosluk-6)))}
+:is(.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici).has-scroll-l::before{position:sticky;left:0;top:auto;bottom:auto;flex:0 0 26px;align-self:stretch;margin-right:calc(-26px - var(--sf-ara,var(--bosluk-6)))}
+/* Dalga 2 mobil · rota (11 Kas): yapışkan beyaz solma yarı saydam krem panelde (`.yg-panel` rgba(252,250,246,.82)) beyaz bant olarak görünüyor,
+   Pilot Güzergâhlar ve Hızlı Filtreler'de ise solma hâlâ `position:absolute` (içerikle kayıp ortada bant). Route'un bütün kayan şeritlerinde
+   solma renk katmanı yerine kabın kendi maskesi: içerik kenarda saydamlaşır, zemin ne olursa olsun bant yok, kutu kaymadığı için kenarda sabit.
+   Kalıp `prototip.css` `.sekmeler[data-scroll-fade]` maskesi; genişlik canlı `scroll-affordance.css` 26px */
+:is(#ygPilots,#ygQuickFilters,#ygAllChips,#ygSavedTabs,.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici)[data-scroll-fade]:is(.has-scroll-r,.has-scroll-l)::after,
+:is(#ygPilots,#ygQuickFilters,#ygAllChips,#ygSavedTabs,.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici)[data-scroll-fade]:is(.has-scroll-r,.has-scroll-l)::before{content:none}
+:is(#ygPilots,#ygQuickFilters,#ygAllChips,#ygSavedTabs,.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici)[data-scroll-fade].has-scroll-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+:is(#ygPilots,#ygQuickFilters,#ygAllChips,#ygSavedTabs,.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici)[data-scroll-fade].has-scroll-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+:is(#ygPilots,#ygQuickFilters,#ygAllChips,#ygSavedTabs,.yg-dash-head .yg-serit-kap,.yg-katman .cipler,.yg-iller .yg-il-secici)[data-scroll-fade].has-scroll-l.has-scroll-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.yg-dash-head .yg-ih-ornek{flex:none;padding:0 var(--bosluk-8);font-size:var(--yazi-11);line-height:1.6;text-transform:none;letter-spacing:normal}
+/* Dalga 2 mobil · rota: bu satırdaki etiket 18 px yüksek; R2 etiket radyusu kuralı (<20 px → `--yuvarlak-rozet` 6 px), 22 px etiketin 8'i değil */
+.yg-dash-head .yg-ih-ornek{border-radius:var(--yuvarlak-rozet)}
+.yg-dash--katmanli .yg-dash-title #ygDashCount{display:none}
+.yg-dash .yg-dash-head .yg-serit-sekme{position:relative;z-index:1;min-height:30px}
+.yg-dash .yg-dash-head .yg-serit-sekme::after{content:"";position:absolute;inset:-8px -1px}
+@media (max-width:860px){
+  .yg-dash--katmanli .yg-dash-head .yg-dash-title{display:none}
+  .yg-dash .yg-dash-head .yg-serit-sekme{padding:0 var(--bosluk-10)}
+  .yg-dash .yg-dash-head .yg-serit-sekme>i{display:none}
+}
+/* 360'ta iki sekme ve "Tümünü Gör" tek satıra ancak sığar (320 px) */
+@media (max-width:380px){
+  .yg-dash-head .yg-dash-sekmeler{gap:var(--bosluk-4)}
+  .yg-dash .yg-dash-head .yg-serit-sekme{padding:0 var(--bosluk-6)}
+}
+.yg-ih-sayi{font-size:var(--yazi-11);font-weight:var(--agirlik-kalin);color:var(--metin-ikincil)}
+/* Dalga 2 mobil · rota (11 Kas): telefonda İhtiyaçlar açılınca satırda yalnız ilk alt sekme görünüyordu (390: kap 248 px, içerik 567 px).
+   ≤640'ta alt sekme ikon + sayı (ikon Katmanlar çipi ve kart görsel kutusundakiyle aynı; ad ekran okuyucuda ve `title`da), vuruş alanı 44 px;
+   satır ve şerit yüksekliği değişmez (30 / 226,5 px). Masaüstü ve 768'de ad yazılı kalır, ikon gizli */
+.yg-ih-sekme>i{display:none}
+@media (max-width:640px){
+  .yg-ih-sekme{justify-content:center;min-width:44px;padding:0 var(--bosluk-8)}
+  .yg-ih-sekme>i{display:inline-block;font-size:var(--yazi-12)}
+  .yg-ih-sekme .yg-ih-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.yg-ih-sekme[aria-selected="true"] .yg-ih-sayi{color:inherit}
+.yg-dash-katman>.yg-kl-bos{align-self:center;width:200px}
+/* Görsel kutusu: ikon üstte, "Rotaya ekle" altta kutuya oturur (vuruş alanı 44 px); canlı `.yd-badge` gibi görselin üstünde */
+.yg-dcard--katman .yd-media{padding-bottom:54px}
+/* İhtiyaç noktaları rotaya 15 km'ye kadar: "Yola yakın · 12 km" 200 px kartta 4 px taşıp iki satıra iniyordu; tek satırda kalır, gövdenin sağ iç boşluğuna (11 px) sığar */
+.yg-dcard--katman .yd-tag{white-space:nowrap}
+.yg-dash .yg-dcard--katman .yd-media .yg-ih-ekle{position:absolute;left:var(--bosluk-5);right:var(--bosluk-5);bottom:var(--bosluk-5);min-height:44px;display:flex;align-items:center;justify-content:center;margin:0;padding:var(--bosluk-4);border:0;border-radius:var(--yuvarlak-sm);background:var(--paper);color:var(--marka-koyu);font-size:var(--yazi-11-5);font-weight:var(--agirlik-kalin);line-height:1.15;text-align:center;white-space:normal}
+.yg-dash .yg-dcard--katman .yd-media .yg-ih-ekle[aria-pressed="true"]{background:var(--marka-yikama)}
+.yg-dash .yg-dcard--katman .yd-media .yg-ih-ekle:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.yg-katman-pin--karavan{background:var(--durum-acik-metin)}
+@media (max-width:860px){.yg-sarj-toggle{min-height:44px}}
+/* K4 · Telefonda peek alt sayfası bu dosyada 102 px (tutamak 44 px); canlı betik şeridi 84 px üstüne koyuyordu, son satır 18 px sayfanın altında kalıyordu */
+@media (max-width:860px){.yg-app:has(.yg-panel.sheet-peek) .yg-dash:not(.collapsed){bottom:calc(var(--dashb,8px) + 18px)}}
+/* RK-11 · Aynı 18 px payı mekân detay kartına da: canlı `--dashh` şeridi 18 px aşağıda sanıyor, detay kartı şeridin üst kenarına 10 px biniyordu (390, önce de) */
+@media (max-width:860px){.yg-app:has(.yg-panel.sheet-peek):has(.yg-dash:not([hidden]):not(.collapsed)) .yg-detail{bottom:calc(8px + var(--dashh,140px) + 18px);max-height:calc(100dvh - 76px - var(--dashh,140px) - 18px)}}
+/* Dalga 2 mobil · rota (11 Kas): Leaflet atıf satırı (OpenStreetMap) telefonda haritanın en altında, alt sayfanın her kipinde onun arkasında
+   kalıyordu (390: atıf 217–390 × 827–844, üstündeki öğe `.yg-tabs`; kesişim 2913 px²; canlıda da). Haritanın sağ üst köşesi boş: atıf oraya,
+   yakınlaştırma düğmeleriyle aynı yüksekliğe (canlı `.leaflet-top{top:68px}`) çıkar; alt şerit, konum düğmesi ve alt sayfayla kesişmez */
+@media (max-width:860px){.yg-app .leaflet-bottom.leaflet-right{top:68px;bottom:auto}}
+/* D9 · Sapma toleransı ve hızlı filtreler derli toplu: başlık ve sayaç tek satır, altında tek satır kanon segment;
+   hızlı filtreler tek satır kayan şerit (canlı davranışı, ortak `scroll-affordance` solgunluğu). 9 Kas'taki "sarar" kararının yerine */
+.yg-corr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--bosluk-8);row-gap:var(--bosluk-6);margin-top:var(--bosluk-16)}
+.yg-corr[hidden]{display:none}
+.yg-corr>.yg-corr-top{grid-column:1;grid-row:1;margin:0}
+.yg-corr>.yg-corr-counts{grid-column:2;grid-row:1;justify-self:end;margin:0;gap:var(--bosluk-10)}
+.yg-corr>.yg-tol-chips{grid-column:1/-1;grid-row:2}
+.yg-corr>.yg-tol-custom{grid-column:1/-1;grid-row:3;margin-top:0}
+.yg-corr .yg-cc{flex:none;display:inline-flex;align-items:baseline;gap:var(--bosluk-4);padding:0;border:0;background:none;text-align:left}
+.yg-corr .yg-cc b{display:inline;font-size:var(--yazi-13)}
+.yg-corr .yg-cc span{font-size:var(--yazi-12)}
+.yg-corr .yg-tol-chips{display:flex;flex-wrap:nowrap;overflow:visible;gap:var(--bosluk-4);padding:var(--bosluk-4);background:var(--kagit);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-md)}
+.yg-corr .yg-tol-chip{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;height:auto;min-height:34px;padding:0 var(--bosluk-8);border:0;border-radius:var(--yuvarlak-sm);font-size:var(--yazi-12-5);white-space:nowrap}
+.yg-corr .yg-tol-chip:hover:not(.is-active){background:var(--aksan-yikama);color:var(--aksan-koyu)}
+/* Dalga 2 mobil · rota: 360'ta "5 dk" 43 px genişliğe iniyordu; parça en az 44 px */
+@media (max-width:860px){.yg-corr .yg-tol-chip{min-width:44px}}
+/* Sapma kaydırıcısı (Beyar 11 Kas; D9 segmentinin yerine, `rota-katman.js`). Ray, dolgu ve tutamak Mekânlar "Yakınımdaki mekânlar"
+   kaydırıcısının değerleri (`gourmet-mekan-liste.css` `.dist-*`: 6 px ray `--line`, dolgu `--tomato`, 20 px beyaz tutamak 2 px kenar);
+   canlı km kaydırıcısı ("Özel km") aynı görünüme çekilir. Duraklar eşit aralıklı, etiketleri rayın altında; "Özel km" yanında
+   Katmanlar çipinin kalıbında. Canlı çipler gizli kalır, seçim onlardan geçer. Telefonda ray 44 px dokunma alanı, `touch-action:none` */
+.yg-corr.yg-tol-kaydirici>.yg-tol-chips{display:none}
+/* Başlık satırı: sayaçlar kendi genişliğinde, başlık kalan yerde; dar ekranda değer ("· Tam yol üstü") başlığın altına iner (360'ta sayaç 28 px taşıyordu) */
+.yg-corr.yg-tol-kaydirici{grid-template-columns:minmax(0,1fr) auto}
+.yg-corr.yg-tol-kaydirici>.yg-corr-top{flex-wrap:wrap;justify-content:flex-start;align-items:baseline;column-gap:var(--bosluk-6);row-gap:var(--bosluk-2);min-width:0}
+.yg-corr .yg-tol-deger-kap{display:inline-flex;align-items:baseline;gap:var(--bosluk-6);white-space:nowrap}
+.yg-corr .yg-tol-ayrac{font-size:var(--yazi-12);color:var(--muted)}
+.yg-corr .yg-tol-deger-kap.is-sarili .yg-tol-ayrac{display:none}
+.yg-corr .yg-tol-deger{font-size:var(--yazi-13);font-weight:700;color:var(--tomato)}
+.yg-corr>.yg-tol-kutu{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--bosluk-12);row-gap:var(--bosluk-2);align-items:center}
+.yg-tol-ray{position:relative;height:22px;display:flex;align-items:center;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.yg-corr .yg-tol-ray input[type=range]{pointer-events:none;--dolu:calc(var(--tol-i,0) / var(--tol-n,1))}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]{display:block;width:100%;height:22px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--tomato) 0 calc(10px + (100% - 20px) * var(--dolu,0)),var(--line) calc(10px + (100% - 20px) * var(--dolu,0)) 100%)}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]::-moz-range-track{height:6px;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--tomato) 0 calc(10px + (100% - 20px) * var(--dolu,0)),var(--line) calc(10px + (100% - 20px) * var(--dolu,0)) 100%)}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--tomato);box-shadow:0 2px 6px rgba(33,30,22,.2);cursor:grab;transition:transform .12s var(--ease)}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--tomato);box-shadow:0 2px 6px rgba(33,30,22,.2);cursor:grab}
+.yg-corr .yg-tol-ray.is-surukle input[type=range]::-webkit-slider-thumb,.yg-corr .yg-tol-custom input[type=range]:active::-webkit-slider-thumb{cursor:grabbing;transform:scale(1.1)}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]:focus-visible{outline:none}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--tomato-tint),0 2px 6px rgba(33,30,22,.2)}
+.yg-corr :is(.yg-tol-ray,.yg-tol-custom) input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--tomato-tint),0 2px 6px rgba(33,30,22,.2)}
+.yg-corr .yg-tol-ray.is-pasif input[type=range]::-webkit-slider-runnable-track{background:var(--line)}
+.yg-corr .yg-tol-ray.is-pasif input[type=range]::-moz-range-track{background:var(--line)}
+.yg-corr .yg-tol-ray.is-pasif input[type=range]::-webkit-slider-thumb{border-color:var(--line-2)}
+.yg-corr .yg-tol-ray.is-pasif input[type=range]::-moz-range-thumb{border-color:var(--line-2)}
+.yg-tol-duraklar{grid-column:1;grid-row:2;position:relative;height:16px}
+.yg-tol-duraklar span{position:absolute;top:0;left:calc(10px + (100% - 20px) * var(--i) / var(--tol-n,1));transform:translateX(-50%);font-size:11px;font-weight:600;line-height:16px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.yg-tol-duraklar span:first-child{left:0;transform:none}
+.yg-tol-duraklar span:last-child{left:auto;right:0;transform:none}
+.yg-tol-duraklar span.is-on{color:var(--tomato);font-weight:700}
+.yg-tol-ozel{grid-column:2;grid-row:1;display:inline-flex;align-items:center;gap:var(--bosluk-7);position:relative;padding:var(--bosluk-6) var(--bosluk-12);border:var(--cizgi-1) solid var(--cizgi);border-radius:var(--yuvarlak-cip);background:var(--kagit);color:var(--murekkep-yumusak);font-family:inherit;font-size:var(--yazi-12-5);font-weight:var(--agirlik-govde);line-height:1.2;white-space:nowrap;cursor:pointer;transition:var(--sure) var(--yumusama)}
+.yg-tol-ozel::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:44px}
+.yg-tol-ozel i{font-size:var(--yazi-11)}
+.yg-tol-ozel:hover{border-color:var(--aksan);background:var(--aksan-yikama);color:var(--aksan-koyu)}
+.yg-tol-ozel[aria-pressed="true"]{border-color:var(--aksan-koyu);background:var(--aksan-koyu);color:var(--kagit);font-weight:var(--agirlik-kalin)}
+.yg-tol-ozel:focus-visible{outline:var(--odak-kalinlik) solid var(--odak-renk);outline-offset:var(--odak-ofset)}
+.yg-corr.yg-tol-kaydirici>.yg-tol-custom{padding-top:var(--bosluk-4)}
+.yg-corr .yg-tol-custom input[type=range]{touch-action:none}
+@media (max-width:860px),(pointer:coarse){.yg-tol-ray,.yg-corr .yg-tol-custom input[type=range]{height:44px}.yg-tol-duraklar{margin-top:calc(var(--bosluk-8) * -1)}}
+.yg-quick{margin-top:var(--bosluk-12)}
+.yg-quick .yg-quick-h{margin-bottom:var(--bosluk-6)}
+#ygQuickWrap #ygQuickFilters{flex-wrap:nowrap;overflow-x:auto;gap:var(--bosluk-6);margin-bottom:0}
+/* Dalga 2 mobil · rota: solma artık maske (yukarıda, D16 solma bloğunun yanında); renk katmanı geri açılmaz */
+#ygQuickWrap .yg-fl-chip{height:32px;padding:0 var(--bosluk-12);font-size:var(--yazi-12-5)}
+
+/* ==== Duyarlı hizalama: Gastro ve Diet kuralları (Beyar, 9 Kas). Ölçüm: scratchpad/responsive/esleme.md ==== */
+/* Masaüstü süzgeç sütunu Gastro'daki gibi sayfayla akar (static); canlı Gourmet gövdesindeki sticky + iç kaydırma kalkar */
+@media(min-width:1025px){body .lst-side{position:static;top:auto;max-height:none;overflow:visible}}
+/* Mekân ve etkinlik detayındaki eylem çubuğu 641–1024'te Gastro tarif çubuğu gibi ortada ve dar (768'de 599px):
+   iki alt köşedeki yüzen düğmeler (54px + 22px kenar) çubuğun dışında kalır */
+@media(min-width:641px) and (max-width:1024px){.vd-actbar,.evd-actbar{max-width:min(600px,calc(100vw - 184px))}}
+/* Liste sayfası başlığı telefonda Gastro liste başlığıyla aynı (29px); sayfaya özel 40px kuralları kaldırıldı */
+@media(max-width:640px){.ke-top .ke-head h1:not(.gm-hero-h1){font-size:29px;line-height:1.12}}
+/* Aralıklar Gastro'daki gibi: telefonda kart rayı 14px, liste ızgarası 13px */
+@media(max-width:640px){
+  .disc-grid.drag-scroll{gap:14px}
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid){gap:13px}
+}
+/* Liste kartı ≤640: Gastro tarif listesindeki yatay satır kartı (görsel solda 132px, metin sağda, kart çerçeveli).
+   Tek varyant: Mekânlar, Mekân Bul sonuçları, Etkinlikler, Gurme Lezzetler. İçerik ve sıra aynı kalır.
+   Görsel ilk beş metin satırını kaplar; kartın kendi eylem satırları (Detayları Gör ve ikonlar, randevu, Mekân Bul gerekçeleri) tam genişlikte altta */
+@media(max-width:640px){
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid)>.disc-card{position:relative;background:var(--paper,#fff);border:1px solid var(--line);border-radius:var(--radius-lg,16px);overflow:hidden;box-shadow:0 2px 10px rgba(33,30,22,.06)}
+  :is(#mklGrid,.mkl-grid)>.disc-card,:is(#evGrid,#lzGrid)>.disc-card>.disc-card-link{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;row-gap:0;align-content:start;padding:12px 14px 0 0}
+  :is(#evGrid,#lzGrid)>.disc-card{display:flex;flex-direction:column}
+  :is(#mklGrid,.mkl-grid)>.disc-card>.disc-fig,:is(#evGrid,#lzGrid)>.disc-card>.disc-card-link>.disc-fig{grid-column:1;grid-row:1/span 5;align-self:stretch;height:auto;min-height:0;aspect-ratio:auto;margin:-12px 0 0;border-radius:0}
+  :is(#mklGrid,.mkl-grid)>.disc-card>:not(.disc-fig),:is(#evGrid,#lzGrid)>.disc-card>.disc-card-link>:not(.disc-fig){grid-column:2;min-width:0}
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid) .disc-card .disc-cat{margin-top:0}
+  /* E4: canlı `.disc-card h3{min-height:2.6em}` iki satırlık kırpmadan (2.5em) uzun; aradaki şeritte üçüncü satır görünüyordu */
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid) .disc-card h3{font-size:14.5px;line-height:1.25;min-height:0;max-height:2.5em;margin-bottom:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid) .disc-card p{font-size:12.5px;line-height:1.4;min-height:0;max-height:2.8em;margin-bottom:8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid) .disc-card .disc-meta{padding:8px 0 12px;margin-top:0;flex-wrap:wrap;gap:4px 12px}
+  :is(#mklGrid,.mkl-grid,#evGrid,#lzGrid) .disc-card .disc-meta>*{white-space:nowrap;min-width:0}
+  /* E3: yatay satır kartının metin sütunu (~200px) tarih ve konumu tek satıra almıyor; canlı kural konumu birkaç harfe kırpardı.
+     Her kartta aynı iki satır: tarih, altında konum (sığmazsa üç nokta); ortada asılı kalan ayraç gizli */
+  #evGrid .ev-card .ev-meta{flex-direction:column;align-items:flex-start;gap:4px}
+  #evGrid .ev-card .ev-meta>span{max-width:100%}
+  #evGrid .ev-card .ev-meta-sep{display:none}
+  /* E4: görsel sütunu 132px; masaüstü ayrık payı (%42 / %58) rozeti ~40px'e, notu ~60px'e indirirdi. Bu kartta rozet görselin sol üstünde,
+     not sağ altında, ikisi de görsel genişliğinin 26px eksiğine kadar; üst üste binmez */
+  #evGrid .ev-card .disc-fig .disc-badges{top:13px;bottom:auto;max-width:calc(100% - 26px)}
+  #evGrid .ev-card .disc-fig .m-types{max-width:calc(100% - 26px)}
+  :is(#evGrid,#lzGrid) .disc-card :is(.disc-cat,h3){padding-right:40px}
+  /* M3: kategori satırı telefonda üstte boşluksuz; ikonlar sığarsa etiketin sağında, sığmazsa (dar metin sütunu, 3-4 ikon) etiketin
+     altında tek satır, sağa yaslı. Etiket kısalmaz, satır taşmaz. Rozetsiz kart eskisi gibi etiket boyunda */
+  :is(#mklGrid,.mkl-grid) .disc-card .kart-ust{margin-top:0;min-height:0;flex-wrap:wrap;row-gap:var(--bosluk-4)}
+  /* Tam genişlik alt satırlar: çizgiyle ayrılır, kartın iç boşluğu 14px */
+  :is(#mklGrid,.mkl-grid)>.disc-card>:is(.mkl-kart-eylem,.mb-reasons,.mb-card-actions),:is(#evGrid,#lzGrid)>.disc-card>.disc-card-foot{grid-column:1/-1;margin:0 -14px 0 0;padding:10px 14px;border-top:1px solid var(--line);box-sizing:border-box;width:auto}
+  :is(#mklGrid,.mkl-grid)>.disc-card>.mb-reasons{margin-bottom:0}
+  :is(#mklGrid,.mkl-grid)>.disc-card>.mb-reasons+.mb-card-actions{border-top:0;padding-top:0;margin-top:0}
+  :is(#evGrid,#lzGrid)>.disc-card>.disc-card-foot{display:flex;flex-direction:row;gap:8px;margin:0}
+  :is(#evGrid,#lzGrid)>.disc-card>.disc-card-foot>*{flex:1 1 0;justify-content:center;min-width:0}
+}
+/* B-009 (21 Kas canlı sim): Çözüm Merkezi formlarının alan altı iletisi hiç görünmüyordu. Kanon `#pageMain .alan-hata{display:none}`
+   (gourmet-ortak.css:1191) açılış kuralını `.goster` sınıfında tutuyor (kanon bilesenler.css:564), ama bu sayfanın sunucu çıktısı ve
+   sürücüsü (`cozum-merkezi.js` `dogrula`) iletiyi `hidden` özniteliğiyle aç/kapatıyor: .exe/17 MB ekte yalnız özet ("işaretli alanları
+   kontrol et") görünüyor, ekin kendi iletisi DOM'da gizli kalıyordu. Yalnız bu sayfanın panolarında, `hidden` taşımayan ileti açılır */
+#pageMain [id^="destek-pane-"] .alan-hata:not([hidden]){display:flex}

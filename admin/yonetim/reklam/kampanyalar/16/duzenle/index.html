@@ -1,0 +1,910 @@
+<!DOCTYPE html><html lang="tr" class="kit-ipucu-js"><head><meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
+    <title>Demo marka seti · Eşarj · Dada Gourmet Yönetim</title>
+    <meta name="description" content="Dada Gourmet yönetim paneli">
+    <link rel="stylesheet" href="../../../../../assets/gourmet-admin/fontawesome/css/all.min.css?v=0e6f4b498e1d">
+    <link rel="stylesheet" href="../../../../../kanon/tokenlar.css?v=fb3b665f089b">
+    <link rel="stylesheet" href="../../../../../kanon/markalar/gourmet.css?v=d8bbc88ef373">
+    <link rel="stylesheet" href="../../../../../kanon/bilesenler.css?v=e94a751ed66c">
+    <link rel="stylesheet" href="../../../../../vendor/flatpickr/4.6.13/flatpickr.min.css?v=1b34a42552c9">
+    <link rel="stylesheet" href="../../../../../kanon/admin.css?v=2850d2d501e6">
+    <link rel="stylesheet" href="../../../../../panel/gourmet-ek.css?v=10af1992d422">
+    <link rel="stylesheet" href="../../../../../panel/menu-gruplari.css?v=4aff7e21731e">
+    <meta name="yonetim-bildirim" content="[]">
+<script src="../../../../../f5/yonetim-bildirim.js?v=1816d39efe30" defer=""></script>
+        <link rel="stylesheet" href="../../../../../f5/yonetim-sayfa-form.css?v=a7fbaa92df50">
+    <script src="../../../../../f5/form-hata-kurtarma.js?v=efb721ec1cb0" defer=""></script>
+<link rel="stylesheet" href="../../../../../f5/yonetim-tekrarli-grup.css?v=fd1de708a89f">
+<script src="../../../../../f5/yonetim-tekrarli-grup.js?v=cb7d0d056722" defer=""></script>
+    <script src="../../../../../f5/yonetim-reklam-kampanya-form.js?v=986c8bcebd05" defer=""></script>
+<script id="browser-logger-active">
+(function() {
+    const ENDPOINT = '/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body class="yetkili" data-marka="gourmet" data-panel="yonetim" style="--kit-cubuk-h: 69px;">
+    <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
+    <aside class="panel-ray" aria-label="Marka rayı">
+  <a class="panel-ray-ikon" data-eko="fit" aria-label="DadaFit" aria-disabled="true" data-ipucu="Panele geç · DadaFit" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaFit"><i class="fa-solid fa-dumbbell"></i></a>
+  <a class="panel-ray-ikon" data-eko="gastro" aria-label="DadaGastro" aria-disabled="true" data-ipucu="Panele geç · DadaGastro" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGastro"><i class="fa-solid fa-utensils"></i></a>
+  <a class="panel-ray-ikon" data-eko="diet" aria-label="DadaDiet" aria-disabled="true" data-ipucu="Panele geç · DadaDiet" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaDiet"><i class="fa-solid fa-heart-pulse"></i></a>
+  <a class="panel-ray-ikon aktif" href="../../../../" data-eko="gourmet" aria-label="DadaGourmet" data-ipucu="Panele geç · DadaGourmet" aria-current="true" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGourmet"><i class="fa-solid fa-map-location-dot"></i></a>
+  <div class="panel-ray-alt">
+    <a class="panel-ray-imza" href="https://gaviaworks.com" target="_blank" rel="noopener" aria-label="Gavia Works — gaviaworks.com" data-ipucu="Yeni sekmede aç · Gavia Works" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Gavia Works">
+      <span class="yalniz-okuyucu">Gavia Works</span>
+    </a>
+  </div>
+</aside>
+    <nav class="panel-menu" id="panelMenu" aria-label="Modüller">
+  <div class="panel-menu-bas">
+    <a class="panel-marka" href="../../../../" aria-label="Dada Gourmet yönetim paneli">
+      <span class="yalniz-okuyucu">Dada Gourmet · Yönetim paneli</span>
+    </a>
+  </div>
+  <button type="button" class="panel-katla" aria-pressed="false" aria-label="Menüyü daralt" data-ipucu-eylem="Daralt" data-ipucu-nesne="Menü" data-ipucu="Daralt · Menü"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+  <div class="panel-menu-govde">
+
+    <div class="panel-menu-bolum">01 Genel</div>
+    <a class="panel-menu-link" href="../../../../" data-ipucu="Git · Genel Bakış" data-ipucu-eylem="Git" data-ipucu-nesne="Genel Bakış"><i class="fa-solid fa-gauge-high"></i>Genel Bakış</a>
+    <a class="panel-menu-link" href="../../../../sayfalar/" data-ipucu="Git · Sayfalar &amp; SEO" data-ipucu-eylem="Git" data-ipucu-nesne="Sayfalar &amp; SEO"><i class="fa-solid fa-file-lines"></i>Sayfalar &amp; SEO</a>
+    <a class="panel-menu-link" href="../../../../taksonomi/" data-ipucu="Git · Taksonomi" data-ipucu-eylem="Git" data-ipucu-nesne="Taksonomi"><i class="fa-solid fa-tags"></i>Taksonomi</a>
+    <a class="panel-menu-link" href="../../../../konumlar/" data-ipucu="Git · Konum Sözlüğü" data-ipucu-eylem="Git" data-ipucu-nesne="Konum Sözlüğü"><i class="fa-solid fa-map-pin"></i>Konum Sözlüğü</a>
+    <a class="panel-menu-link" href="../../../../arama-yonetimi/" data-ipucu="Git · Arama Yönetimi" data-ipucu-eylem="Git" data-ipucu-nesne="Arama Yönetimi"><i class="fa-solid fa-magnifying-glass"></i>Arama Yönetimi</a>
+
+    <div class="panel-menu-bolum">Marka modülleri</div>
+    <div class="menu-grup" data-menu-grup="mekan">
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
+    <a class="panel-menu-link" href="../../../../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
+    <a class="panel-menu-link" href="../../../../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
+    <a class="panel-menu-link" href="../../../../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
+    <a class="panel-menu-link" href="../../../../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
+    <a class="panel-menu-link" href="../../../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../../../../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../../../lezzetler/" data-ipucu="Git · Gurme Lezzetler" data-ipucu-eylem="Git" data-ipucu-nesne="Gurme Lezzetler"><i class="fa-solid fa-bowl-food"></i>Gurme Lezzetler</a>
+    <a class="panel-menu-link" href="../../../../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
+    <a class="panel-menu-link" href="../../../../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
+    <div class="menu-grup" data-menu-grup="topluluk">
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
+    <a class="panel-menu-link" href="../../../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
+    <a class="panel-menu-link" href="../../../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
+    <a class="panel-menu-link" href="../../../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+      </div>
+    </div>
+
+    <div class="panel-menu-bolum">02 Operasyon</div>
+    <a class="panel-menu-link" href="../../../../uyeler/" data-ipucu="Git · Üyeler" data-ipucu-eylem="Git" data-ipucu-nesne="Üyeler"><i class="fa-solid fa-users"></i>Üyeler</a>
+    <div class="menu-grup" data-menu-grup="satis-odemeler">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-odemeler" aria-expanded="false"><i class="fa-solid fa-cash-register" aria-hidden="true"></i><span class="menu-grup-ad">Satış &amp; Ödemeler</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-odemeler" data-baslik="Satış &amp; Ödemeler" hidden="">
+    <a class="panel-menu-link" href="../../../../ticaret/alimlar/" data-ipucu="Git · Paket Alımları" data-ipucu-eylem="Git" data-ipucu-nesne="Paket Alımları"><i class="fa-solid fa-credit-card"></i>Paket Alımları</a>
+    <a class="panel-menu-link" href="../../../../odemeler/" data-ipucu="Git · Ödemeler" data-ipucu-eylem="Git" data-ipucu-nesne="Ödemeler"><i class="fa-solid fa-money-bill-transfer"></i>Ödemeler</a>
+    <a class="panel-menu-link" href="../../../../iade-talepleri/" data-ipucu="Git · İade Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="İade Talepleri"><i class="fa-solid fa-rotate-left"></i>İade Talepleri</a>
+    <a class="panel-menu-link" href="../../../../faturalar/" data-ipucu="Git · Faturalar" data-ipucu-eylem="Git" data-ipucu-nesne="Faturalar"><i class="fa-solid fa-file-invoice"></i>Faturalar</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="destek">
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
+    <a class="panel-menu-link" href="../../../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../../../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
+    <a class="panel-menu-link" href="../../../../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../../../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="icerik-denetimi">
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
+    <a class="panel-menu-link" href="../../../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
+    <a class="panel-menu-link" href="../../../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../../../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
+    <a class="panel-menu-link" href="../../../../log/" data-ipucu="Git · Log Kayıtları" data-ipucu-eylem="Git" data-ipucu-nesne="Log Kayıtları"><i class="fa-solid fa-list-check"></i>Log Kayıtları</a>
+
+    <div class="panel-menu-bolum">03 Yapılandırma</div>
+    <a class="panel-menu-link" href="../../../../menu/" data-ipucu="Git · Menü &amp; Navigasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Menü &amp; Navigasyon"><i class="fa-solid fa-bars"></i>Menü &amp; Navigasyon</a>
+    <a class="panel-menu-link" href="../../../../site-metinleri/" data-ipucu="Git · Site Metinleri" data-ipucu-eylem="Git" data-ipucu-nesne="Site Metinleri"><i class="fa-solid fa-font"></i>Site Metinleri</a>
+    <a class="panel-menu-link" href="../../../../yasal/" data-ipucu="Git · Yasal Metinler" data-ipucu-eylem="Git" data-ipucu-nesne="Yasal Metinler"><i class="fa-solid fa-scale-balanced"></i>Yasal Metinler</a>
+    <div class="menu-grup" data-menu-grup="satis-ayarlari">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-ayarlari" aria-expanded="false"><i class="fa-solid fa-store" aria-hidden="true"></i><span class="menu-grup-ad">Satış Ayarları</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-ayarlari" data-baslik="Satış Ayarları" hidden="">
+    <a class="panel-menu-link" href="../../../../ticaret/" data-ipucu="Git · Paketler &amp; Özellikler" data-ipucu-eylem="Git" data-ipucu-nesne="Paketler &amp; Özellikler"><i class="fa-solid fa-layer-group"></i>Paketler &amp; Özellikler</a>
+    <a class="panel-menu-link" href="../../../../kuponlar/" data-ipucu="Git · Kuponlar" data-ipucu-eylem="Git" data-ipucu-nesne="Kuponlar"><i class="fa-solid fa-ticket"></i>Kuponlar</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../../../bildirim-sablonlari/" data-ipucu="Git · Bildirim Şablonları" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirim Şablonları"><i class="fa-solid fa-bell"></i>Bildirim Şablonları</a>
+    <a class="panel-menu-link aktif" aria-current="page" href="../../../" data-ipucu="Git · Reklam &amp; Sponsorluk" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam &amp; Sponsorluk"><i class="fa-solid fa-bullhorn"></i>Reklam &amp; Sponsorluk</a>
+    <a class="panel-menu-link" href="../../../../raporlar/" data-ipucu="Git · Raporlar" data-ipucu-eylem="Git" data-ipucu-nesne="Raporlar"><i class="fa-solid fa-chart-line"></i>Raporlar</a>
+    <a class="panel-menu-link" href="../../../../ayarlar/" data-ipucu="Git · Ayarlar" data-ipucu-eylem="Git" data-ipucu-nesne="Ayarlar"><i class="fa-solid fa-sliders"></i>Ayarlar</a>
+    <div class="menu-grup" data-menu-grup="sistem">
+      <button type="button" class="menu-grup-bas" id="menu-grup-sistem" aria-expanded="false"><i class="fa-solid fa-server" aria-hidden="true"></i><span class="menu-grup-ad">Sistem</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-sistem" data-baslik="Sistem" hidden="">
+    <a class="panel-menu-link" href="../../../../entegrasyonlar/" data-ipucu="Git · Entegrasyonlar" data-ipucu-eylem="Git" data-ipucu-nesne="Entegrasyonlar"><i class="fa-solid fa-plug"></i>Entegrasyonlar</a>
+    <a class="panel-menu-link" href="../../../../gorevler/" data-ipucu="Git · Görevler &amp; Zamanlanmış İşlemler" data-ipucu-eylem="Git" data-ipucu-nesne="Görevler &amp; Zamanlanmış İşlemler"><i class="fa-solid fa-clock"></i>Görevler &amp; Zamanlanmış İşlemler</a>
+    <a class="panel-menu-link" href="../../../../sistem-durumu/" data-ipucu="Git · Sistem Durumu" data-ipucu-eylem="Git" data-ipucu-nesne="Sistem Durumu"><i class="fa-solid fa-heart-pulse"></i>Sistem Durumu</a>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-menu-alt">
+    <a class="panel-menu-link" href="../../../../../" data-ipucu="Gör · Site" data-ipucu-eylem="Gör" data-ipucu-nesne="Site"><i class="fa-solid fa-arrow-up-right-from-square"></i>Siteyi gör</a>
+  </div>
+</nav><script data-menu-konum="">(function () {
+  'use strict';
+
+  var KONUM = 'dm-panel-menu-konum';
+  var GRUPLAR = 'dm-panel-menu-gruplar';
+  var govde = document.querySelector('.panel-menu-govde');
+  if (!govde) return;
+  var kok = document.body;
+  var cekmece = window.matchMedia('(max-width:1100px)');   // kanon §75i; `menu-gruplari.js` ile aynı
+
+  function oku(anahtar) {
+    try { return JSON.parse(sessionStorage.getItem(anahtar) || 'null'); } catch (e) { return null; }
+  }
+  function kip() {
+    if (cekmece.matches) return 'cekmece';
+    return kok.classList.contains('panel-katli') ? 'dar' : 'genis';
+  }
+
+  // 1 · dar kip
+  try { if (localStorage.getItem('dm-admin-menu-katli') === '1') kok.classList.add('panel-katli'); } catch (e) { /* özel pencere */ }
+
+  // 2 · gruplar
+  var gruplar = oku(GRUPLAR);
+  if (gruplar && typeof gruplar === 'object') {
+    govde.querySelectorAll('.menu-grup').forEach(function (grup) {
+      var acik = gruplar[grup.getAttribute('data-menu-grup')];
+      if (typeof acik !== 'boolean' || grup.hasAttribute('data-aktif')) return;
+      var bas = grup.querySelector(':scope > .menu-grup-bas');
+      var g = grup.querySelector(':scope > .menu-grup-govde');
+      if (!bas || !g) return;
+      bas.setAttribute('aria-expanded', String(acik));
+      g.hidden = !acik;
+    });
+  }
+
+  // 3 · konum
+  var konum = oku(KONUM);
+  if (konum && konum.kip === kip() && typeof konum.y === 'number') govde.scrollTop = konum.y;
+  var aktif = govde.querySelector('a.panel-menu-link.aktif');
+  if (aktif && !aktif.getClientRects().length) {
+    var grup = aktif.closest('.menu-grup');
+    aktif = grup ? grup.querySelector(':scope > .menu-grup-bas') : null;
+  }
+  if (aktif) {
+    var k = govde.getBoundingClientRect();
+    var r = aktif.getBoundingClientRect();
+    if (r.top < k.top) govde.scrollTop -= k.top - r.top;
+    else if (r.bottom > k.bottom) govde.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
+  }
+
+  // 4 · çıkarken
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem(KONUM, JSON.stringify({ kip: kip(), y: govde.scrollTop })); } catch (e) { /* depo kapalı */ }
+  });
+})();</script>
+    <header class="panel-ust">
+  <button class="panel-ust-dugme panel-ac" type="button" aria-expanded="false" aria-controls="panelMenu" aria-label="Modül menüsünü aç" data-ipucu-eylem="Aç" data-ipucu-nesne="Modül menüsü" data-ipucu="Aç · Modül menüsü">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  </button>
+  <div class="panel-arama">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" class="panel-arama-girdi" placeholder="Ekran, kayıt ya da kişi ara" role="combobox" autocomplete="off" aria-label="Yönetimde ara" aria-expanded="false" aria-controls="ustAramaAcilir">
+    <div class="acilir-yuzey" id="ustAramaAcilir" role="listbox" aria-label="Arama sonuçları" hidden="">
+      <div class="acilir-bas">Sonuçlar</div>
+      <a class="acilir-kalem" href="../../../../uyeler/" role="option" data-ust-ara="/yonetim/uyeler" data-ad="Üyeler"><i class="fa-solid fa-users"></i>Üyeler<span class="yan">Kişi</span></a>
+      <a class="acilir-kalem" href="../../../../mekanlar/" role="option" data-ust-ara="/yonetim/mekanlar" data-ad="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar<span class="yan">Kayıt</span></a>
+      <a class="acilir-kalem" href="../../../../etkinlikler/" role="option" data-ust-ara="/yonetim/etkinlikler" data-ad="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler<span class="yan">Kayıt</span></a>
+    </div>
+  </div>
+  <div class="panel-ust-sag">
+    <a class="panel-ust-dugme" href="../../../../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
+      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    </a>
+    <a class="panel-ust-dugme" href="../../../../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
+    <div class="acilir-kap">
+      <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
+        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
+        <div class="acilir-bas">Gizli Kişi</div>
+        <a class="acilir-kalem" role="menuitem" href="../../../../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../../../../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
+        <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
+      </div>
+    </div>
+  </div>
+  <form id="panelCikis" method="POST" action="../../../../../cikis/" hidden=""><input type="hidden"  autocomplete="off"><input type="hidden" name="donus" value="yonetim"></form>
+  <script src="../../../../../f5/yonetim-ust-arama.js?v=ec26c5558116" defer=""></script>
+</header>
+
+    <main id="ana-icerik" class="panel-govde" tabindex="-1">
+          <div class="panel-sayfa">
+        <a class="geri-bag" href="../../../"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Reklam &amp; Sponsorluk</a>
+
+      <div class="panel-bas">
+        <div>
+          <h1>Demo marka seti · Eşarj</h1>
+                    <p>Firma, materyal, hedef ve takvim tek formda. Kampanya onaydan geçmeden yayına alınmaz.</p>
+                  </div>
+        <div class="eylem-satiri">
+          
+        <div class="eylem-tasma" hidden=""><button type="button" class="ikon-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="tasma-rkForm" aria-label="Diğer eylemler" data-ipucu-eylem="Aç" data-ipucu-nesne="Diğer eylemler" data-ipucu="Aç · Diğer eylemler"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button><div class="eylem-tasma-yuzey" id="tasma-rkForm" hidden=""></div></div></div>
+      </div>
+
+            
+
+      <form class="form-duzen" novalidate="" method="POST" data-form-standart="" id="rkForm" action="../" data-rz-uc="/yonetim/reklam/rezervasyon/denetle" data-rz-kampanya="16">
+        <input type="hidden"  autocomplete="off">       <input type="hidden" name="_method" value="PUT">
+        
+        <div class="kart panel">
+                    <div class="form-bolum">
+                        <div class="form-sekmeler" role="tablist" aria-label="Form bölümleri">
+                            <button class="form-sekme aktif" type="button" role="tab" aria-selected="true" tabindex="0" id="rf-t0" aria-controls="rf-p0">Künye</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="rf-t1" aria-controls="rf-p1">Materyal</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="rf-t2" aria-controls="rf-p2">Hedefleme</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="rf-t3" aria-controls="rf-p3">Takvim</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="rf-t4" aria-controls="rf-p4">Rezervasyonlar</button>
+                          </div>
+                      </div>
+          <div data-form-panel="rf0" id="rf-p0" role="tabpanel" aria-labelledby="rf-t0">
+          <div class="form-bolum">
+            <h3 class="form-bolum-bas"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Kampanya künyesi</h3>
+            <div class="alan-izgara c2">
+            <div class="alan">
+              <label class="alan-etiket" for="rkAd">Kampanya adı <span class="zorunlu" aria-hidden="true">*</span></label>
+              <input class="alan-girdi" id="rkAd" type="text" name="ad" value="Demo marka seti · Eşarj" maxlength="190" required="">
+                          </div>
+            <div class="alan acilir-kap">
+              <label class="alan-etiket" for="rkFirma">Reklam veren</label>
+              <select class="alan-secim" id="rkFirma" name="reklam_veren_id" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="">—</option><option value="2">BigChefs</option><option value="23">Biletix</option><option value="11">BP</option><option value="3">Divan</option><option value="21">Electra</option><option value="19">Esso</option><option value="17" selected="">Eşarj</option><option value="22">Fastned</option><option value="20">Ionity</option><option value="4">Kahve Dünyası</option><option value="24">Mado</option><option value="7">Mastercard</option><option value="9">Opet</option><option value="27">Pegasus</option><option value="10">Petrol Ofisi</option><option value="8">Shell</option><option value="25">Simit Sarayı</option><option value="26">Starbucks</option><option value="13">Tesla</option><option value="14">Tesla Supercharger</option><option value="1">TEST-Reklamveren Sim</option><option value="5">The House Café</option><option value="12">Togg</option><option value="18">TotalEnergies</option><option value="15">Trugo</option><option value="6">Türk Hava Yolları</option><option value="28">Visa</option><option value="16">ZES</option></select><div class="acilir-yuzey" id="ars-rkFirma" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rkFirma-liste" aria-label="Reklam veren — seçeneklerde ara"><div id="ars-rkFirma-liste" role="listbox" aria-label="Reklam veren"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+                          </div>
+            </div>
+            <div class="alan-izgara c2">
+            <div class="alan acilir-kap">
+              <label class="alan-etiket" for="rkAlan">Reklam alanı</label>
+              <select class="alan-secim" id="rkAlan" name="alan_id" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="">—</option><option value="43">Ana Sayfa Rota Kartı Sponsorluğu</option><option value="1">Ana Sayfa Vitrin Şeridi</option><option value="2">Ana Sayfa Bölümler Arası Şerit</option><option value="3">Ana Sayfa Sayfa Sonu Şeridi</option><option value="18">Ana Sayfa İnteraktif Kart</option><option value="4">Mekân Listesi Üst Şerit</option><option value="5">Liste Arası Sponsorlu Mekân Kartı</option><option value="6">Mekân Detayı Yan Sütun Kutusu</option><option value="7">Mekân Detayı İçerik Sonu Paneli</option><option value="19">Mekân Detayı İnteraktif Kutu</option><option value="8">Etkinlik Listesi Üst Şerit</option><option value="9">Liste Arası Sponsorlu Etkinlik Kartı</option><option value="10">Etkinlik Detayı Yan Sütun Kutusu</option><option value="11">Gurme Lezzetler Üst Şerit</option><option value="12">Liste Arası Sponsorlu Lezzet Kartı</option><option value="13">Lezzet Detayı Yan Sütun Kutusu</option><option value="14">Şehir Rehberi Yan Sütun Kutusu</option><option value="15">STD-SIDE · side</option><option value="30">STD-SIDE-LEFT · side</option><option value="16">STD-POPUP · popup</option><option value="17">STD-ALTBAR · altbar</option><option value="20">Mekân Bul Sonuçları Üst Şerit</option><option value="21">Mekân Bul Sonuçları Sponsorlu Mekân Kartı</option><option value="22">Arama Sonuçları Üst Şerit</option><option value="23">Arama Sonuçları Sponsorlu Kart</option><option value="24">Hesabım Yan Sütun Kutusu</option><option value="25">Rota Başı Tanıtım Kartı</option><option value="26">Sponsorlu Durak ya da Mola Önerisi</option><option value="27">Haritada Sponsorlu Pin</option><option value="28">Sponsorlu Şarj Vurgusu</option><option value="29">Rota Özetinde Yol Üstü Fırsat</option><option value="31">Mekân Listesi Sponsorluk Rozeti</option><option value="32">Etkinlik Listesi Sponsorluk Rozeti</option><option value="33">Lezzet Listesi Sponsorluk Rozeti</option><option value="34">Şehir Rehberleri Listesi Sponsorluk Rozeti</option><option value="35">Mekân Bul Sponsorluk Rozeti</option><option value="36">Mekân Listesi Süzgeç Kartı</option><option value="37">Etkinlik Listesi Süzgeç Kartı</option><option value="38">Lezzet Listesi Süzgeç Kartı</option><option value="39">Mekân Bul Süzgeç Kartı</option><option value="40">Şehir Rehberleri Listesi Üst Şerit</option><option value="41">Liste Arası Sponsorlu Şehir Rehberi Kartı</option><option value="42">Mekân Detayı Kapak Noktası</option></select><div class="acilir-yuzey" id="ars-rkAlan" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rkAlan-liste" aria-label="Reklam alanı — seçeneklerde ara"><div id="ars-rkAlan-liste" role="listbox" aria-label="Reklam alanı"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="rkUrl">Hedef URL <span class="zorunlu" aria-hidden="true">*</span></label>
+              <input data-girdi="url" class="alan-girdi " id="rkUrl" type="text" name="hedef_url" value="" placeholder="https://" required="" inputmode="url">
+              <p class="alan-hata " hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>Hedef URL zorunlu ve https ile başlamalı.</p>
+            </div>
+            </div>
+          </div>
+          </div>
+          <div data-form-panel="rf1" id="rf-p1" role="tabpanel" aria-labelledby="rf-t1" hidden="">
+          <div class="form-bolum">
+            <h3 class="form-bolum-bas"><i class="fa-solid fa-image" aria-hidden="true"></i>Materyal</h3>
+                                    <p class="kart-metin"><a href="../../../kreatifler/69/duzenle/"><b>rt-sarj-esarj · Eşarj</b></a> · RT-SARJ · görselsiz · Aktif</p>
+                        <p class="kart-metin"><a href="../../../kreatifler/81/duzenle/"><b>rt-ozet-esarj · Eşarj</b></a> · RT-OZET · görselsiz · Aktif</p>
+                                    <p><a class="dugme hayalet kucuk" href="../../../kreatifler/yeni/?kampanya_id=16"><i class="fa-solid fa-plus" aria-hidden="true"></i>Kreatif ekle</a></p>
+                                    <div class="alan-izgara">
+            <div class="alan">
+              <label class="alan-etiket" for="rkAlt">Etiket metni <span class="zorunlu" aria-hidden="true">*</span></label>
+              <input class="alan-girdi" id="rkAlt" type="text" name="alt_metin" value="Sponsorlu · Eşarj" maxlength="255" required="">
+                            <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Kampanya onayı için zorunlu. Sitede görselin alternatif metni kreatifinden gelir.</span></p>
+            </div>
+            </div>
+          </div>
+          </div>
+          <div data-form-panel="rf2" id="rf-p2" role="tabpanel" aria-labelledby="rf-t2" hidden="">
+          <div class="form-bolum">
+            <h3 class="form-bolum-bas"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>Hedefleme</h3>
+            <div class="alan-izgara c2">
+            <div class="alan">
+              <label class="alan-etiket" for="rkCihaz">Cihaz</label>
+              <select class="alan-secim" id="rkCihaz" name="cihaz"><option value="hepsi" selected="">Hepsi</option><option value="masaustu">Yalnız masaüstü</option><option value="mobil">Yalnız mobil</option></select>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="rkGos">Gösterim limiti</label>
+              <input class="alan-girdi" id="rkGos" type="text" inputmode="numeric" name="gosterim_hedefi" value="">
+                            <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Sayılan gösterim bu sayıya ulaşınca kampanya sitede gösterilmez; durumu değişmez.</span></p>
+            </div>
+            </div>
+          </div>
+          </div>
+          <div data-form-panel="rf3" id="rf-p3" role="tabpanel" aria-labelledby="rf-t3" hidden="">
+          <div class="form-bolum">
+            <h3 class="form-bolum-bas"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>Takvim</h3>
+            <div class="alan-izgara c2">
+            <div class="alan">
+              <label class="alan-etiket" for="rkBas">Başlangıç <span class="zorunlu" aria-hidden="true">*</span></label>
+              <input class="alan-girdi flatpickr-input" id="rkBas" type="text" name="baslangic_at" data-tarih="tarih" value="01.11.2026" required="" autocomplete="off">
+              <p class="alan-hata " hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>Başlangıç tarihi zorunlu.</p>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="rkBit">Bitiş <span class="zorunlu" aria-hidden="true">*</span></label>
+              <input class="alan-girdi flatpickr-input" id="rkBit" type="text" name="bitis_at" data-tarih="tarih" value="30.04.2027" required="" autocomplete="off">
+              <p class="alan-hata " hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>Bitiş tarihi zorunlu.</p>
+            </div>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="rkNot">Anlaşma notu</label>
+              <textarea class="alan-girdi" id="rkNot" name="anlasma_notu" rows="3" maxlength="2000"></textarea>
+            </div>
+          </div>
+          </div>
+                    <div data-form-panel="rf4" id="rf-p4" role="tabpanel" aria-labelledby="rf-t4" hidden="" data-rz-alanlar="{&quot;18&quot;:{&quot;id&quot;:18,&quot;ad&quot;:&quot;ana-sayfa.interaktif \u00b7 Ana sayfa \u00b7 \u0130nteraktif kart&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;43&quot;:{&quot;id&quot;:43,&quot;ad&quot;:&quot;ana-sayfa.rota-karti \u00b7 Ana sayfa \u00b7 Rota kart\u0131 sponsorlu\u011fu&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;2&quot;:{&quot;id&quot;:2,&quot;ad&quot;:&quot;ana-sayfa.serit.1 \u00b7 Ana sayfa \u00b7 \u015eerit 1&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;3&quot;:{&quot;id&quot;:3,&quot;ad&quot;:&quot;ana-sayfa.serit.2 \u00b7 Ana sayfa \u00b7 \u015eerit 2&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;1&quot;:{&quot;id&quot;:1,&quot;ad&quot;:&quot;ana-sayfa.vitrin \u00b7 Ana sayfa \u00b7 Vitrin&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;23&quot;:{&quot;id&quot;:23,&quot;ad&quot;:&quot;arama.liste-arasi \u00b7 Arama sonu\u00e7lar\u0131 \u00b7 Sponsorlu kart&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;22&quot;:{&quot;id&quot;:22,&quot;ad&quot;:&quot;arama.ust \u00b7 Arama sonu\u00e7lar\u0131 \u00b7 \u00dcst \u015ferit&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;26&quot;:{&quot;id&quot;:26,&quot;ad&quot;:&quot;dada-route.durak \u00b7 Dada Route \u00b7 Sponsorlu durak&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;rota&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;29&quot;:{&quot;id&quot;:29,&quot;ad&quot;:&quot;dada-route.ozet \u00b7 Dada Route \u00b7 Yol \u00fcst\u00fc f\u0131rsat&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;rota&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;27&quot;:{&quot;id&quot;:27,&quot;ad&quot;:&quot;dada-route.pin \u00b7 Dada Route \u00b7 Sponsorlu pin&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;rota&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;28&quot;:{&quot;id&quot;:28,&quot;ad&quot;:&quot;dada-route.sarj \u00b7 Dada Route \u00b7 Sponsorlu \u015farj&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;rota&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;25&quot;:{&quot;id&quot;:25,&quot;ad&quot;:&quot;dada-route.tanitim \u00b7 Dada Route \u00b7 Rota ba\u015f\u0131 tan\u0131t\u0131m&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;rota&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;10&quot;:{&quot;id&quot;:10,&quot;ad&quot;:&quot;etkinlik-detay.kenar.1 \u00b7 Etkinlik detay\u0131 \u00b7 Kenar kutusu 1&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;9&quot;:{&quot;id&quot;:9,&quot;ad&quot;:&quot;etkinlik-liste.liste-arasi \u00b7 Etkinlikler listesi \u00b7 Liste aras\u0131 kart&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;32&quot;:{&quot;id&quot;:32,&quot;ad&quot;:&quot;etkinlik-liste.sunar-hapi \u00b7 Etkinlikler listesi \u00b7 \&quot;\u2026 sponsorlu\u011funda\&quot; rozeti&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;37&quot;:{&quot;id&quot;:37,&quot;ad&quot;:&quot;etkinlik-liste.suzgec \u00b7 Etkinlikler listesi \u00b7 S\u00fczge\u00e7 kart\u0131&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;8&quot;:{&quot;id&quot;:8,&quot;ad&quot;:&quot;etkinlik-liste.ust \u00b7 Etkinlikler listesi \u00b7 \u00dcst \u015ferit&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;16&quot;:{&quot;id&quot;:16,&quot;ad&quot;:&quot;genel.pencere \u00b7 T\u00fcm sayfalar \u00b7 A\u00e7\u0131l\u0131r pencere&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;17&quot;:{&quot;id&quot;:17,&quot;ad&quot;:&quot;genel.yapiskan-alt \u00b7 T\u00fcm sayfalar \u00b7 Alt yap\u0131\u015fkan bar&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;15&quot;:{&quot;id&quot;:15,&quot;ad&quot;:&quot;genel.yapiskan-sag \u00b7 T\u00fcm sayfalar \u00b7 Sa\u011f yap\u0131\u015fkan&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;30&quot;:{&quot;id&quot;:30,&quot;ad&quot;:&quot;genel.yapiskan-sol \u00b7 T\u00fcm sayfalar \u00b7 Sol yap\u0131\u015fkan&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;24&quot;:{&quot;id&quot;:24,&quot;ad&quot;:&quot;hesap.kenar.1 \u00b7 Hesab\u0131m \u00b7 Kenar kutusu 1&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;13&quot;:{&quot;id&quot;:13,&quot;ad&quot;:&quot;lezzet-detay.kenar.1 \u00b7 Gurme Lezzet detay\u0131 \u00b7 Kenar kutusu 1&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;12&quot;:{&quot;id&quot;:12,&quot;ad&quot;:&quot;lezzet-liste.liste-arasi \u00b7 Gurme Lezzetler listesi \u00b7 Liste aras\u0131 kart&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;33&quot;:{&quot;id&quot;:33,&quot;ad&quot;:&quot;lezzet-liste.sunar-hapi \u00b7 Gurme Lezzetler listesi \u00b7 \&quot;\u2026 sponsorlu\u011funda\&quot; rozeti&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;38&quot;:{&quot;id&quot;:38,&quot;ad&quot;:&quot;lezzet-liste.suzgec \u00b7 Gurme Lezzetler listesi \u00b7 S\u00fczge\u00e7 kart\u0131&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;11&quot;:{&quot;id&quot;:11,&quot;ad&quot;:&quot;lezzet-liste.ust \u00b7 Gurme Lezzetler listesi \u00b7 \u00dcst \u015ferit&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;21&quot;:{&quot;id&quot;:21,&quot;ad&quot;:&quot;mekan-bul.liste-arasi \u00b7 Mek\u00e2n Bul sonu\u00e7lar\u0131 \u00b7 Sponsorlu kart&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;35&quot;:{&quot;id&quot;:35,&quot;ad&quot;:&quot;mekan-bul.sunar-hapi \u00b7 Mek\u00e2n Bul \u00b7 \&quot;\u2026 sponsorlu\u011funda\&quot; rozeti&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;39&quot;:{&quot;id&quot;:39,&quot;ad&quot;:&quot;mekan-bul.suzgec \u00b7 Mek\u00e2n Bul \u00b7 S\u00fczge\u00e7 kart\u0131&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;20&quot;:{&quot;id&quot;:20,&quot;ad&quot;:&quot;mekan-bul.ust \u00b7 Mek\u00e2n Bul sonu\u00e7lar\u0131 \u00b7 \u00dcst \u015ferit&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;7&quot;:{&quot;id&quot;:7,&quot;ad&quot;:&quot;mekan-detay.icerik-sonu \u00b7 Mek\u00e2n detay\u0131 \u00b7 \u0130\u00e7erik sonu&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;19&quot;:{&quot;id&quot;:19,&quot;ad&quot;:&quot;mekan-detay.interaktif \u00b7 Mek\u00e2n detay\u0131 \u00b7 \u0130nteraktif kutu&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;42&quot;:{&quot;id&quot;:42,&quot;ad&quot;:&quot;mekan-detay.kapak-nokta \u00b7 Mek\u00e2n detay\u0131 \u00b7 Kapak noktas\u0131&quot;,&quot;satis&quot;:&quot;munhasir&quot;,&quot;nerede&quot;:&quot;nokta&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;6&quot;:{&quot;id&quot;:6,&quot;ad&quot;:&quot;mekan-detay.kenar.1 \u00b7 Mek\u00e2n detay\u0131 \u00b7 Kenar kutusu 1&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;5&quot;:{&quot;id&quot;:5,&quot;ad&quot;:&quot;mekan-liste.liste-arasi \u00b7 Mek\u00e2nlar listesi \u00b7 Liste aras\u0131 kart&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;31&quot;:{&quot;id&quot;:31,&quot;ad&quot;:&quot;mekan-liste.sunar-hapi \u00b7 Mek\u00e2nlar listesi \u00b7 \&quot;\u2026 sponsorlu\u011funda\&quot; rozeti&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;36&quot;:{&quot;id&quot;:36,&quot;ad&quot;:&quot;mekan-liste.suzgec \u00b7 Mek\u00e2nlar listesi \u00b7 S\u00fczge\u00e7 kart\u0131&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;4&quot;:{&quot;id&quot;:4,&quot;ad&quot;:&quot;mekan-liste.ust \u00b7 Mek\u00e2nlar listesi \u00b7 \u00dcst \u015ferit&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;41&quot;:{&quot;id&quot;:41,&quot;ad&quot;:&quot;sehir-rehberi-liste.liste-arasi \u00b7 \u015eehir Rehberleri listesi \u00b7 Liste aras\u0131 kart&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;34&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;sehir-rehberi-liste.sunar-hapi \u00b7 \u015eehir Rehberleri listesi \u00b7 \&quot;\u2026 sponsorlu\u011funda\&quot; rozeti&quot;,&quot;satis&quot;:&quot;tek_marka&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;40&quot;:{&quot;id&quot;:40,&quot;ad&quot;:&quot;sehir-rehberi-liste.ust \u00b7 \u015eehir Rehberleri listesi \u00b7 \u00dcst \u015ferit&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]},&quot;14&quot;:{&quot;id&quot;:14,&quot;ad&quot;:&quot;sehir-rehberi.kenar.1 \u00b7 \u015eehir rehberi \u00b7 Kenar kutusu 1&quot;,&quot;satis&quot;:&quot;payli&quot;,&quot;nerede&quot;:&quot;yok&quot;,&quot;kitle&quot;:[&quot;misafir&quot;,&quot;ucretsiz&quot;]}}">
+            <div class="form-bolum">
+              <h3 class="form-bolum-bas"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Rezervasyonlar</h3>
+              <div class="alan-yardim"><span>Her satır bir alanın satışıdır: hangi konumda, kime, ne kadar süre. Çakışma satır değiştikçe denetlenir; engel varsa kaydedilmez.</span></div>
+                                          <input type="hidden" name="_gruplar[]" value="rezervasyonlar">
+              <div class="tekrarli-grup" id="rk-rezervasyonlar" data-tekrarli-grup="" data-ad="rezervasyonlar" data-en-az="0" data-en-cok="43" data-oge-adi="Rezervasyon" data-birim="rezervasyon" data-sil-neden="En az 0 rezervasyon kalmalı" data-ekle-neden="En çok 43 rezervasyon olabilir">
+  <span class="alan-etiket" id="rk-rezervasyonlar-etiket">Rezervasyonlar <span class="rozet pasif" data-tekrarli-sayac="">2 rezervasyon</span></span>
+  <div class="adim-liste" role="list" aria-labelledby="rk-rezervasyonlar-etiket" data-tekrarli-liste="">
+<div class="adim-karti" role="listitem" data-tekrarli-oge="" data-tekrar-kuruldu="1">
+      <span class="adim-no" aria-hidden="true" data-tekrarli-no="">1</span>
+      <div class="adim-govde">
+        <span class="tur-rozeti"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <span data-tekrarli-baslik="">Rezervasyon 1</span></span>
+<input type="hidden" name="rezervasyonlar[0][id]" value="69" data-rz="id">
+        <div class="alan kart-izgara c2">
+          <div class="alan acilir-kap">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-alan">Alan <span class="zorunlu">*</span></label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-alan" name="rezervasyonlar[0][alan_id]" data-rz="alan" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="">Seç</option><option value="18">ana-sayfa.interaktif · Ana sayfa · İnteraktif kart</option><option value="43">ana-sayfa.rota-karti · Ana sayfa · Rota kartı sponsorluğu</option><option value="2">ana-sayfa.serit.1 · Ana sayfa · Şerit 1</option><option value="3">ana-sayfa.serit.2 · Ana sayfa · Şerit 2</option><option value="1">ana-sayfa.vitrin · Ana sayfa · Vitrin</option><option value="23">arama.liste-arasi · Arama sonuçları · Sponsorlu kart</option><option value="22">arama.ust · Arama sonuçları · Üst şerit</option><option value="26">dada-route.durak · Dada Route · Sponsorlu durak</option><option value="29">dada-route.ozet · Dada Route · Yol üstü fırsat</option><option value="27">dada-route.pin · Dada Route · Sponsorlu pin</option><option value="28" selected="">dada-route.sarj · Dada Route · Sponsorlu şarj</option><option value="25">dada-route.tanitim · Dada Route · Rota başı tanıtım</option><option value="10">etkinlik-detay.kenar.1 · Etkinlik detayı · Kenar kutusu 1</option><option value="9">etkinlik-liste.liste-arasi · Etkinlikler listesi · Liste arası kart</option><option value="32">etkinlik-liste.sunar-hapi · Etkinlikler listesi · "… sponsorluğunda" rozeti</option><option value="37">etkinlik-liste.suzgec · Etkinlikler listesi · Süzgeç kartı</option><option value="8">etkinlik-liste.ust · Etkinlikler listesi · Üst şerit</option><option value="16">genel.pencere · Tüm sayfalar · Açılır pencere</option><option value="17">genel.yapiskan-alt · Tüm sayfalar · Alt yapışkan bar</option><option value="15">genel.yapiskan-sag · Tüm sayfalar · Sağ yapışkan</option><option value="30">genel.yapiskan-sol · Tüm sayfalar · Sol yapışkan</option><option value="24">hesap.kenar.1 · Hesabım · Kenar kutusu 1</option><option value="13">lezzet-detay.kenar.1 · Gurme Lezzet detayı · Kenar kutusu 1</option><option value="12">lezzet-liste.liste-arasi · Gurme Lezzetler listesi · Liste arası kart</option><option value="33">lezzet-liste.sunar-hapi · Gurme Lezzetler listesi · "… sponsorluğunda" rozeti</option><option value="38">lezzet-liste.suzgec · Gurme Lezzetler listesi · Süzgeç kartı</option><option value="11">lezzet-liste.ust · Gurme Lezzetler listesi · Üst şerit</option><option value="21">mekan-bul.liste-arasi · Mekân Bul sonuçları · Sponsorlu kart</option><option value="35">mekan-bul.sunar-hapi · Mekân Bul · "… sponsorluğunda" rozeti</option><option value="39">mekan-bul.suzgec · Mekân Bul · Süzgeç kartı</option><option value="20">mekan-bul.ust · Mekân Bul sonuçları · Üst şerit</option><option value="7">mekan-detay.icerik-sonu · Mekân detayı · İçerik sonu</option><option value="19">mekan-detay.interaktif · Mekân detayı · İnteraktif kutu</option><option value="42">mekan-detay.kapak-nokta · Mekân detayı · Kapak noktası</option><option value="6">mekan-detay.kenar.1 · Mekân detayı · Kenar kutusu 1</option><option value="5">mekan-liste.liste-arasi · Mekânlar listesi · Liste arası kart</option><option value="31">mekan-liste.sunar-hapi · Mekânlar listesi · "… sponsorluğunda" rozeti</option><option value="36">mekan-liste.suzgec · Mekânlar listesi · Süzgeç kartı</option><option value="4">mekan-liste.ust · Mekânlar listesi · Üst şerit</option><option value="41">sehir-rehberi-liste.liste-arasi · Şehir Rehberleri listesi · Liste arası kart</option><option value="34">sehir-rehberi-liste.sunar-hapi · Şehir Rehberleri listesi · "… sponsorluğunda" rozeti</option><option value="40">sehir-rehberi-liste.ust · Şehir Rehberleri listesi · Üst şerit</option><option value="14">sehir-rehberi.kenar.1 · Şehir rehberi · Kenar kutusu 1</option></select><div class="acilir-yuzey" id="ars-rk-rezervasyonlar-0-alan" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rk-rezervasyonlar-0-alan-liste" aria-label="Alan  — seçeneklerde ara"><div id="ars-rk-rezervasyonlar-0-alan-liste" role="listbox" aria-label="Alan "></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+          </div>
+          <div class="alan acilir-kap">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-konum">Konum</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-konum" name="rezervasyonlar[0][konum]" data-rz="konum" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="global" selected="">Global (her ülke)</option><optgroup label="Türkiye"><option value="ulke:1">Türkiye (tüm ülke)</option><option value="sehir:1">İstanbul</option><option value="sehir:2">Muğla</option><option value="sehir:3">Antalya</option><option value="sehir:4">İzmir</option><option value="sehir:5">Nevşehir</option><option value="sehir:6">Ankara</option><option value="sehir:7">Bursa</option><option value="sehir:8">Aydın</option><option value="sehir:9">Balıkesir</option><option value="sehir:10">Eskişehir</option><option value="sehir:11">Gaziantep</option><option value="sehir:12">Hatay</option><option value="sehir:13">Konya</option><option value="sehir:14">Mardin</option><option value="sehir:15">Trabzon</option></optgroup></select><div class="acilir-yuzey" id="ars-rk-rezervasyonlar-0-konum" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rk-rezervasyonlar-0-konum-liste" aria-label="Konum — seçeneklerde ara"><div id="ars-rk-rezervasyonlar-0-konum-liste" role="listbox" aria-label="Konum"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+          </div>
+        </div>
+        
+        
+                        <div class="alan">
+          <span class="alan-etiket">Kitle</span>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[0][kitle][]" value="misafir" data-rz="kitle" checked=""> <span>Misafir</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[0][kitle][]" value="ucretsiz" data-rz="kitle" checked=""> <span>Ücretsiz</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[0][kitle][]" value="pro" data-rz="kitle"> <span>Pro</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[0][kitle][]" value="pro-max" data-rz="kitle"> <span>Pro Max</span></label>
+                  </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-sure">Süre</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-sure" name="rezervasyonlar[0][sure_turu]" data-rz="sure"><option value="6_ay" selected="">6 ay</option><option value="1_yil">1 yıl</option></select>
+          </div>
+          <div class="alan acilir-kap">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-bas">Başlangıç</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-bas" name="rezervasyonlar[0][baslangic]" data-rz="baslangic" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="2026-12-01">Aralık 2026</option><option value="2027-01-01">Ocak 2027</option><option value="2027-02-01">Şubat 2027</option><option value="2027-03-01">Mart 2027</option><option value="2027-04-01">Nisan 2027</option><option value="2027-05-01">Mayıs 2027</option><option value="2027-06-01">Haziran 2027</option><option value="2027-07-01">Temmuz 2027</option><option value="2027-08-01">Ağustos 2027</option><option value="2027-09-01">Eylül 2027</option><option value="2027-10-01">Ekim 2027</option><option value="2027-11-01">Kasım 2027</option><option value="2027-12-01">Aralık 2027</option><option value="2028-01-01">Ocak 2028</option><option value="2028-02-01">Şubat 2028</option><option value="2028-03-01">Mart 2028</option><option value="2028-04-01">Nisan 2028</option><option value="2028-05-01">Mayıs 2028</option><option value="2028-06-01">Haziran 2028</option><option value="2028-07-01">Temmuz 2028</option><option value="2028-08-01">Ağustos 2028</option><option value="2028-09-01">Eylül 2028</option><option value="2028-10-01">Ekim 2028</option><option value="2028-11-01">Kasım 2028</option><option value="2026-11-01" selected="">01.11.2026</option></select><div class="acilir-yuzey" id="ars-rk-rezervasyonlar-0-bas" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rk-rezervasyonlar-0-bas-liste" aria-label="Başlangıç — seçeneklerde ara"><div id="ars-rk-rezervasyonlar-0-bas-liste" role="listbox" aria-label="Başlangıç"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+          </div>
+        </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-pay">Gösterim payı</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-pay" name="rezervasyonlar[0][gosterim_payi]" data-rz="pay"><option value="25">%25</option><option value="50">%50</option><option value="75">%75</option><option value="100">%100</option></select>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-durum">Durum</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-durum" name="rezervasyonlar[0][durum]" data-rz="durum"><option value="taslak">Taslak</option><option value="opsiyon">Opsiyon</option><option value="yayinda" selected="">Yayında</option><option value="durduruldu">Durduruldu</option></select>
+          </div>
+        </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-opsiyon">Opsiyon bitişi</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-0-opsiyon" name="rezervasyonlar[0][opsiyon_bitis]" data-rz="opsiyon"><option value="">—</option><option value="2026-12-19">19.12.2026 (7 gün)</option><option value="2026-12-26">26.12.2026 (14 gün)</option><option value="2027-01-11">11.01.2027 (30 gün)</option></select>
+            <div class="alan-yardim"><span>Yalnız "Opsiyon" durumunda; günü geçen opsiyon düşer.</span></div>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-0-gerekce">Gerekçe</label>
+            <input class="alan-girdi" id="rk-rezervasyonlar-0-gerekce" type="text" name="rezervasyonlar[0][gerekce]" maxlength="190" autocomplete="off" value="" data-rz="gerekce">
+            <div class="alan-yardim"><span>Uyarı çıkan satır gerekçeyle kaydedilir.</span></div>
+          </div>
+        </div>
+        <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[0][kategori_munhasir]" value="1" data-rz="munhasir"> <span>Kategori münhasırlığı (aynı alanda aynı sektörden başka marka yok)</span></label>
+        
+        <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[0][domuz_gosterme]" value="1" data-rz="domuz"> <span>Domuz içerikli reklamı gösterme (kreatif, marka ya da hedef domuz işaretliyse bu rezervasyonla sunulmaz)</span></label>
+        <div class="alan-yardim" data-rz="denetim" aria-live="polite"><span><b>Engel:</b> Gösterim payı %115 olur, en çok %100 (Global, 01.11.2026).<br><b>Engel:</b> Marka sayısı 10 olur, en çok 2 (Global, 01.11.2026).</span></div>
+              </div>
+      <div class="adim-yan">
+        <button class="ikon-dugme tutamak" type="button" draggable="true" data-tekrarli-tutamak="" aria-label="Sırala · Rezervasyon 1 · yukarı ve aşağı ok tuşlarıyla taşınır" data-ipucu-eylem="Sırala" data-ipucu-nesne="Rezervasyon 1 · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest" data-ipucu="Sırala · Rezervasyon 1 · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
+        <button class="ikon-dugme yikici" type="button" data-tekrarli-sil="" aria-label="Sil · Rezervasyon 1" data-ipucu-eylem="Sil" data-ipucu-nesne="Rezervasyon 1" data-ipucu="Sil · Rezervasyon 1"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+      </div>
+    </div>
+<div class="adim-karti" role="listitem" data-tekrarli-oge="" data-tekrar-kuruldu="1">
+      <span class="adim-no" aria-hidden="true" data-tekrarli-no="">2</span>
+      <div class="adim-govde">
+        <span class="tur-rozeti"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <span data-tekrarli-baslik="">Rezervasyon 2</span></span>
+<input type="hidden" name="rezervasyonlar[1][id]" value="81" data-rz="id">
+        <div class="alan kart-izgara c2">
+          <div class="alan acilir-kap">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-alan">Alan <span class="zorunlu">*</span></label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-alan" name="rezervasyonlar[1][alan_id]" data-rz="alan" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="">Seç</option><option value="18">ana-sayfa.interaktif · Ana sayfa · İnteraktif kart</option><option value="43">ana-sayfa.rota-karti · Ana sayfa · Rota kartı sponsorluğu</option><option value="2">ana-sayfa.serit.1 · Ana sayfa · Şerit 1</option><option value="3">ana-sayfa.serit.2 · Ana sayfa · Şerit 2</option><option value="1">ana-sayfa.vitrin · Ana sayfa · Vitrin</option><option value="23">arama.liste-arasi · Arama sonuçları · Sponsorlu kart</option><option value="22">arama.ust · Arama sonuçları · Üst şerit</option><option value="26">dada-route.durak · Dada Route · Sponsorlu durak</option><option value="29" selected="">dada-route.ozet · Dada Route · Yol üstü fırsat</option><option value="27">dada-route.pin · Dada Route · Sponsorlu pin</option><option value="28">dada-route.sarj · Dada Route · Sponsorlu şarj</option><option value="25">dada-route.tanitim · Dada Route · Rota başı tanıtım</option><option value="10">etkinlik-detay.kenar.1 · Etkinlik detayı · Kenar kutusu 1</option><option value="9">etkinlik-liste.liste-arasi · Etkinlikler listesi · Liste arası kart</option><option value="32">etkinlik-liste.sunar-hapi · Etkinlikler listesi · "… sponsorluğunda" rozeti</option><option value="37">etkinlik-liste.suzgec · Etkinlikler listesi · Süzgeç kartı</option><option value="8">etkinlik-liste.ust · Etkinlikler listesi · Üst şerit</option><option value="16">genel.pencere · Tüm sayfalar · Açılır pencere</option><option value="17">genel.yapiskan-alt · Tüm sayfalar · Alt yapışkan bar</option><option value="15">genel.yapiskan-sag · Tüm sayfalar · Sağ yapışkan</option><option value="30">genel.yapiskan-sol · Tüm sayfalar · Sol yapışkan</option><option value="24">hesap.kenar.1 · Hesabım · Kenar kutusu 1</option><option value="13">lezzet-detay.kenar.1 · Gurme Lezzet detayı · Kenar kutusu 1</option><option value="12">lezzet-liste.liste-arasi · Gurme Lezzetler listesi · Liste arası kart</option><option value="33">lezzet-liste.sunar-hapi · Gurme Lezzetler listesi · "… sponsorluğunda" rozeti</option><option value="38">lezzet-liste.suzgec · Gurme Lezzetler listesi · Süzgeç kartı</option><option value="11">lezzet-liste.ust · Gurme Lezzetler listesi · Üst şerit</option><option value="21">mekan-bul.liste-arasi · Mekân Bul sonuçları · Sponsorlu kart</option><option value="35">mekan-bul.sunar-hapi · Mekân Bul · "… sponsorluğunda" rozeti</option><option value="39">mekan-bul.suzgec · Mekân Bul · Süzgeç kartı</option><option value="20">mekan-bul.ust · Mekân Bul sonuçları · Üst şerit</option><option value="7">mekan-detay.icerik-sonu · Mekân detayı · İçerik sonu</option><option value="19">mekan-detay.interaktif · Mekân detayı · İnteraktif kutu</option><option value="42">mekan-detay.kapak-nokta · Mekân detayı · Kapak noktası</option><option value="6">mekan-detay.kenar.1 · Mekân detayı · Kenar kutusu 1</option><option value="5">mekan-liste.liste-arasi · Mekânlar listesi · Liste arası kart</option><option value="31">mekan-liste.sunar-hapi · Mekânlar listesi · "… sponsorluğunda" rozeti</option><option value="36">mekan-liste.suzgec · Mekânlar listesi · Süzgeç kartı</option><option value="4">mekan-liste.ust · Mekânlar listesi · Üst şerit</option><option value="41">sehir-rehberi-liste.liste-arasi · Şehir Rehberleri listesi · Liste arası kart</option><option value="34">sehir-rehberi-liste.sunar-hapi · Şehir Rehberleri listesi · "… sponsorluğunda" rozeti</option><option value="40">sehir-rehberi-liste.ust · Şehir Rehberleri listesi · Üst şerit</option><option value="14">sehir-rehberi.kenar.1 · Şehir rehberi · Kenar kutusu 1</option></select><div class="acilir-yuzey" id="ars-rk-rezervasyonlar-1-alan" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rk-rezervasyonlar-1-alan-liste" aria-label="Alan  — seçeneklerde ara"><div id="ars-rk-rezervasyonlar-1-alan-liste" role="listbox" aria-label="Alan "></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+          </div>
+          <div class="alan acilir-kap">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-konum">Konum</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-konum" name="rezervasyonlar[1][konum]" data-rz="konum" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="global" selected="">Global (her ülke)</option><optgroup label="Türkiye"><option value="ulke:1">Türkiye (tüm ülke)</option><option value="sehir:1">İstanbul</option><option value="sehir:2">Muğla</option><option value="sehir:3">Antalya</option><option value="sehir:4">İzmir</option><option value="sehir:5">Nevşehir</option><option value="sehir:6">Ankara</option><option value="sehir:7">Bursa</option><option value="sehir:8">Aydın</option><option value="sehir:9">Balıkesir</option><option value="sehir:10">Eskişehir</option><option value="sehir:11">Gaziantep</option><option value="sehir:12">Hatay</option><option value="sehir:13">Konya</option><option value="sehir:14">Mardin</option><option value="sehir:15">Trabzon</option></optgroup></select><div class="acilir-yuzey" id="ars-rk-rezervasyonlar-1-konum" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rk-rezervasyonlar-1-konum-liste" aria-label="Konum — seçeneklerde ara"><div id="ars-rk-rezervasyonlar-1-konum-liste" role="listbox" aria-label="Konum"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+          </div>
+        </div>
+        
+        
+                        <div class="alan">
+          <span class="alan-etiket">Kitle</span>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[1][kitle][]" value="misafir" data-rz="kitle" checked=""> <span>Misafir</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[1][kitle][]" value="ucretsiz" data-rz="kitle" checked=""> <span>Ücretsiz</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[1][kitle][]" value="pro" data-rz="kitle"> <span>Pro</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[1][kitle][]" value="pro-max" data-rz="kitle"> <span>Pro Max</span></label>
+                  </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-sure">Süre</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-sure" name="rezervasyonlar[1][sure_turu]" data-rz="sure"><option value="6_ay" selected="">6 ay</option><option value="1_yil">1 yıl</option></select>
+          </div>
+          <div class="alan acilir-kap">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-bas">Başlangıç</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-bas" name="rezervasyonlar[1][baslangic]" data-rz="baslangic" aria-haspopup="listbox" aria-expanded="false" data-aranabilir-kuruldu=""><option value="2026-12-01">Aralık 2026</option><option value="2027-01-01">Ocak 2027</option><option value="2027-02-01">Şubat 2027</option><option value="2027-03-01">Mart 2027</option><option value="2027-04-01">Nisan 2027</option><option value="2027-05-01">Mayıs 2027</option><option value="2027-06-01">Haziran 2027</option><option value="2027-07-01">Temmuz 2027</option><option value="2027-08-01">Ağustos 2027</option><option value="2027-09-01">Eylül 2027</option><option value="2027-10-01">Ekim 2027</option><option value="2027-11-01">Kasım 2027</option><option value="2027-12-01">Aralık 2027</option><option value="2028-01-01">Ocak 2028</option><option value="2028-02-01">Şubat 2028</option><option value="2028-03-01">Mart 2028</option><option value="2028-04-01">Nisan 2028</option><option value="2028-05-01">Mayıs 2028</option><option value="2028-06-01">Haziran 2028</option><option value="2028-07-01">Temmuz 2028</option><option value="2028-08-01">Ağustos 2028</option><option value="2028-09-01">Eylül 2028</option><option value="2028-10-01">Ekim 2028</option><option value="2028-11-01">Kasım 2028</option><option value="2026-11-01" selected="">01.11.2026</option></select><div class="acilir-yuzey" id="ars-rk-rezervasyonlar-1-bas" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-rk-rezervasyonlar-1-bas-liste" aria-label="Başlangıç — seçeneklerde ara"><div id="ars-rk-rezervasyonlar-1-bas-liste" role="listbox" aria-label="Başlangıç"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
+          </div>
+        </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-pay">Gösterim payı</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-pay" name="rezervasyonlar[1][gosterim_payi]" data-rz="pay"><option value="25">%25</option><option value="50">%50</option><option value="75">%75</option><option value="100">%100</option></select>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-durum">Durum</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-durum" name="rezervasyonlar[1][durum]" data-rz="durum"><option value="taslak">Taslak</option><option value="opsiyon">Opsiyon</option><option value="yayinda" selected="">Yayında</option><option value="durduruldu">Durduruldu</option></select>
+          </div>
+        </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-opsiyon">Opsiyon bitişi</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-1-opsiyon" name="rezervasyonlar[1][opsiyon_bitis]" data-rz="opsiyon"><option value="">—</option><option value="2026-12-19">19.12.2026 (7 gün)</option><option value="2026-12-26">26.12.2026 (14 gün)</option><option value="2027-01-11">11.01.2027 (30 gün)</option></select>
+            <div class="alan-yardim"><span>Yalnız "Opsiyon" durumunda; günü geçen opsiyon düşer.</span></div>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-1-gerekce">Gerekçe</label>
+            <input class="alan-girdi" id="rk-rezervasyonlar-1-gerekce" type="text" name="rezervasyonlar[1][gerekce]" maxlength="190" autocomplete="off" value="" data-rz="gerekce">
+            <div class="alan-yardim"><span>Uyarı çıkan satır gerekçeyle kaydedilir.</span></div>
+          </div>
+        </div>
+        <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[1][kategori_munhasir]" value="1" data-rz="munhasir"> <span>Kategori münhasırlığı (aynı alanda aynı sektörden başka marka yok)</span></label>
+        
+        <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[1][domuz_gosterme]" value="1" data-rz="domuz"> <span>Domuz içerikli reklamı gösterme (kreatif, marka ya da hedef domuz işaretliyse bu rezervasyonla sunulmaz)</span></label>
+        <div class="alan-yardim" data-rz="denetim" aria-live="polite"><span><b>Engel:</b> Gösterim payı %115 olur, en çok %100 (Global, 01.11.2026).<br><b>Engel:</b> Marka sayısı 13 olur, en çok 2 (Global, 01.11.2026).</span></div>
+              </div>
+      <div class="adim-yan">
+        <button class="ikon-dugme tutamak" type="button" draggable="true" data-tekrarli-tutamak="" aria-label="Sırala · Rezervasyon 2 · yukarı ve aşağı ok tuşlarıyla taşınır" data-ipucu-eylem="Sırala" data-ipucu-nesne="Rezervasyon 2 · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest" data-ipucu="Sırala · Rezervasyon 2 · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
+        <button class="ikon-dugme yikici" type="button" data-tekrarli-sil="" aria-label="Sil · Rezervasyon 2" data-ipucu-eylem="Sil" data-ipucu-nesne="Rezervasyon 2" data-ipucu="Sil · Rezervasyon 2"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="bos-durum kart-ici" data-tekrarli-bos="" hidden="">
+    <span class="bos-ikon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+    <h3>Henüz rezervasyon yok</h3>
+        <p>Bu kampanyanın henüz rezervasyonu yok.</p>
+            <button class="dugme hayalet" type="button" data-tekrarli-ekle="">Rezervasyon ekle</button>
+      </div>
+    <div class="eylem-satiri ust" data-tekrarli-ekle-satiri="">
+    <button class="satir-ekle" type="button" data-tekrarli-ekle=""><i class="fa-solid fa-plus" aria-hidden="true"></i> Rezervasyon ekle</button>
+  </div>
+      <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>En çok 43 rezervasyon. Sıra sayfada aynen görünür. Tutamağı sürükleyerek ya da odaktayken ↑ / ↓ ile taşı.</span></div>
+    <p class="alan-hata" data-tekrarli-hata="" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+    <span class="yalniz-okuyucu" id="rk-rezervasyonlar-ekle-neden">En çok 43 rezervasyon olabilir</span>  <span class="yalniz-okuyucu" role="status" data-tekrarli-duyuru=""></span>
+    <template data-tekrarli-sablon="">
+<div class="adim-karti" role="listitem" data-tekrarli-oge="" data-tekrar-kuruldu="1">
+      <span class="adim-no" aria-hidden="true" data-tekrarli-no=""></span>
+      <div class="adim-govde">
+        <span class="tur-rozeti"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <span data-tekrarli-baslik="">Rezervasyon</span></span>
+<input type="hidden" name="rezervasyonlar[__OGE__][id]" value="" data-rz="id">
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-alan">Alan <span class="zorunlu">*</span></label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-alan" name="rezervasyonlar[__OGE__][alan_id]" data-rz="alan"><option value="">Seç</option><option value="18">ana-sayfa.interaktif · Ana sayfa · İnteraktif kart</option><option value="43">ana-sayfa.rota-karti · Ana sayfa · Rota kartı sponsorluğu</option><option value="2">ana-sayfa.serit.1 · Ana sayfa · Şerit 1</option><option value="3">ana-sayfa.serit.2 · Ana sayfa · Şerit 2</option><option value="1">ana-sayfa.vitrin · Ana sayfa · Vitrin</option><option value="23">arama.liste-arasi · Arama sonuçları · Sponsorlu kart</option><option value="22">arama.ust · Arama sonuçları · Üst şerit</option><option value="26">dada-route.durak · Dada Route · Sponsorlu durak</option><option value="29">dada-route.ozet · Dada Route · Yol üstü fırsat</option><option value="27">dada-route.pin · Dada Route · Sponsorlu pin</option><option value="28">dada-route.sarj · Dada Route · Sponsorlu şarj</option><option value="25">dada-route.tanitim · Dada Route · Rota başı tanıtım</option><option value="10">etkinlik-detay.kenar.1 · Etkinlik detayı · Kenar kutusu 1</option><option value="9">etkinlik-liste.liste-arasi · Etkinlikler listesi · Liste arası kart</option><option value="32">etkinlik-liste.sunar-hapi · Etkinlikler listesi · "… sponsorluğunda" rozeti</option><option value="37">etkinlik-liste.suzgec · Etkinlikler listesi · Süzgeç kartı</option><option value="8">etkinlik-liste.ust · Etkinlikler listesi · Üst şerit</option><option value="16">genel.pencere · Tüm sayfalar · Açılır pencere</option><option value="17">genel.yapiskan-alt · Tüm sayfalar · Alt yapışkan bar</option><option value="15">genel.yapiskan-sag · Tüm sayfalar · Sağ yapışkan</option><option value="30">genel.yapiskan-sol · Tüm sayfalar · Sol yapışkan</option><option value="24">hesap.kenar.1 · Hesabım · Kenar kutusu 1</option><option value="13">lezzet-detay.kenar.1 · Gurme Lezzet detayı · Kenar kutusu 1</option><option value="12">lezzet-liste.liste-arasi · Gurme Lezzetler listesi · Liste arası kart</option><option value="33">lezzet-liste.sunar-hapi · Gurme Lezzetler listesi · "… sponsorluğunda" rozeti</option><option value="38">lezzet-liste.suzgec · Gurme Lezzetler listesi · Süzgeç kartı</option><option value="11">lezzet-liste.ust · Gurme Lezzetler listesi · Üst şerit</option><option value="21">mekan-bul.liste-arasi · Mekân Bul sonuçları · Sponsorlu kart</option><option value="35">mekan-bul.sunar-hapi · Mekân Bul · "… sponsorluğunda" rozeti</option><option value="39">mekan-bul.suzgec · Mekân Bul · Süzgeç kartı</option><option value="20">mekan-bul.ust · Mekân Bul sonuçları · Üst şerit</option><option value="7">mekan-detay.icerik-sonu · Mekân detayı · İçerik sonu</option><option value="19">mekan-detay.interaktif · Mekân detayı · İnteraktif kutu</option><option value="42">mekan-detay.kapak-nokta · Mekân detayı · Kapak noktası</option><option value="6">mekan-detay.kenar.1 · Mekân detayı · Kenar kutusu 1</option><option value="5">mekan-liste.liste-arasi · Mekânlar listesi · Liste arası kart</option><option value="31">mekan-liste.sunar-hapi · Mekânlar listesi · "… sponsorluğunda" rozeti</option><option value="36">mekan-liste.suzgec · Mekânlar listesi · Süzgeç kartı</option><option value="4">mekan-liste.ust · Mekânlar listesi · Üst şerit</option><option value="41">sehir-rehberi-liste.liste-arasi · Şehir Rehberleri listesi · Liste arası kart</option><option value="34">sehir-rehberi-liste.sunar-hapi · Şehir Rehberleri listesi · "… sponsorluğunda" rozeti</option><option value="40">sehir-rehberi-liste.ust · Şehir Rehberleri listesi · Üst şerit</option><option value="14">sehir-rehberi.kenar.1 · Şehir rehberi · Kenar kutusu 1</option></select>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-konum">Konum</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-konum" name="rezervasyonlar[__OGE__][konum]" data-rz="konum"><option value="global" selected="">Global (her ülke)</option><optgroup label="Türkiye"><option value="ulke:1">Türkiye (tüm ülke)</option><option value="sehir:1">İstanbul</option><option value="sehir:2">Muğla</option><option value="sehir:3">Antalya</option><option value="sehir:4">İzmir</option><option value="sehir:5">Nevşehir</option><option value="sehir:6">Ankara</option><option value="sehir:7">Bursa</option><option value="sehir:8">Aydın</option><option value="sehir:9">Balıkesir</option><option value="sehir:10">Eskişehir</option><option value="sehir:11">Gaziantep</option><option value="sehir:12">Hatay</option><option value="sehir:13">Konya</option><option value="sehir:14">Mardin</option><option value="sehir:15">Trabzon</option></optgroup></select>
+          </div>
+        </div>
+        
+        
+                        <div class="alan">
+          <span class="alan-etiket">Kitle</span>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[__OGE__][kitle][]" value="misafir" data-rz="kitle" checked=""> <span>Misafir</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[__OGE__][kitle][]" value="ucretsiz" data-rz="kitle" checked=""> <span>Ücretsiz</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[__OGE__][kitle][]" value="pro" data-rz="kitle"> <span>Pro</span></label>
+                    <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[__OGE__][kitle][]" value="pro-max" data-rz="kitle"> <span>Pro Max</span></label>
+                  </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-sure">Süre</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-sure" name="rezervasyonlar[__OGE__][sure_turu]" data-rz="sure"><option value="6_ay" selected="">6 ay</option><option value="1_yil">1 yıl</option></select>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-bas">Başlangıç</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-bas" name="rezervasyonlar[__OGE__][baslangic]" data-rz="baslangic"><option value="2026-12-01" selected="">Aralık 2026</option><option value="2027-01-01">Ocak 2027</option><option value="2027-02-01">Şubat 2027</option><option value="2027-03-01">Mart 2027</option><option value="2027-04-01">Nisan 2027</option><option value="2027-05-01">Mayıs 2027</option><option value="2027-06-01">Haziran 2027</option><option value="2027-07-01">Temmuz 2027</option><option value="2027-08-01">Ağustos 2027</option><option value="2027-09-01">Eylül 2027</option><option value="2027-10-01">Ekim 2027</option><option value="2027-11-01">Kasım 2027</option><option value="2027-12-01">Aralık 2027</option><option value="2028-01-01">Ocak 2028</option><option value="2028-02-01">Şubat 2028</option><option value="2028-03-01">Mart 2028</option><option value="2028-04-01">Nisan 2028</option><option value="2028-05-01">Mayıs 2028</option><option value="2028-06-01">Haziran 2028</option><option value="2028-07-01">Temmuz 2028</option><option value="2028-08-01">Ağustos 2028</option><option value="2028-09-01">Eylül 2028</option><option value="2028-10-01">Ekim 2028</option><option value="2028-11-01">Kasım 2028</option></select>
+          </div>
+        </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-pay">Gösterim payı</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-pay" name="rezervasyonlar[__OGE__][gosterim_payi]" data-rz="pay"><option value="25">%25</option><option value="50">%50</option><option value="75">%75</option><option value="100" selected="">%100</option></select>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-durum">Durum</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-durum" name="rezervasyonlar[__OGE__][durum]" data-rz="durum"><option value="taslak" selected="">Taslak</option><option value="opsiyon">Opsiyon</option><option value="durduruldu">Durduruldu</option></select>
+          </div>
+        </div>
+        <div class="alan kart-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-opsiyon">Opsiyon bitişi</label>
+            <select class="alan-secim" id="rk-rezervasyonlar-__OGE__-opsiyon" name="rezervasyonlar[__OGE__][opsiyon_bitis]" data-rz="opsiyon"><option value="">—</option><option value="2026-12-19">19.12.2026 (7 gün)</option><option value="2026-12-26">26.12.2026 (14 gün)</option><option value="2027-01-11">11.01.2027 (30 gün)</option></select>
+            <div class="alan-yardim"><span>Yalnız "Opsiyon" durumunda; günü geçen opsiyon düşer.</span></div>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-rezervasyonlar-__OGE__-gerekce">Gerekçe</label>
+            <input class="alan-girdi" id="rk-rezervasyonlar-__OGE__-gerekce" type="text" name="rezervasyonlar[__OGE__][gerekce]" maxlength="190" autocomplete="off" value="" data-rz="gerekce">
+            <div class="alan-yardim"><span>Uyarı çıkan satır gerekçeyle kaydedilir.</span></div>
+          </div>
+        </div>
+        <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[__OGE__][kategori_munhasir]" value="1" data-rz="munhasir"> <span>Kategori münhasırlığı (aynı alanda aynı sektörden başka marka yok)</span></label>
+        
+        <label class="onay-kutusu"><input type="checkbox" name="rezervasyonlar[__OGE__][domuz_gosterme]" value="1" data-rz="domuz"> <span>Domuz içerikli reklamı gösterme (kreatif, marka ya da hedef domuz işaretliyse bu rezervasyonla sunulmaz)</span></label>
+        <div class="alan-yardim" data-rz="denetim" aria-live="polite"><span></span></div>
+              </div>
+      <div class="adim-yan">
+        <button class="ikon-dugme tutamak" type="button" draggable="true" data-tekrarli-tutamak="" aria-label="Sırala · Rezervasyon · yukarı ve aşağı ok tuşlarıyla taşınır" data-ipucu-eylem="Sırala" data-ipucu-nesne="Rezervasyon · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest" data-ipucu="Sırala · Rezervasyon · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
+        <button class="ikon-dugme yikici" type="button" data-tekrarli-sil="" aria-label="Sil · Rezervasyon" data-ipucu-eylem="Sil" data-ipucu-nesne="Rezervasyon" data-ipucu="Sil · Rezervasyon"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </template>
+  </div>
+            </div>
+            
+                        <div class="form-bolum">
+              <h3 class="form-bolum-bas"><i class="fa-solid fa-box-open" aria-hidden="true"></i>Paketler</h3>
+              <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Paket, kalemlerini tek satışta satır olarak yazar: konum, süre ve başlangıç pakete birdir, satırlar taslak doğar ve kampanyanın kararıyla ilerler. Lansman kalemi paketin ilk haftası yayınlanır. Nokta kalemlerinde o konum ve dönemde boş ilk noktalar önerilir. Satış tutarı paketin fiyatıdır (KDV hariç).</span></div>
+              <input type="hidden" name="_gruplar[]" value="paketler">              <div class="tekrarli-grup" id="rk-paketler" data-tekrarli-grup="" data-ad="paketler" data-en-az="0" data-en-cok="10" data-oge-adi="Paket satışı" data-birim="paket satışı" data-sil-neden="En az 0 paket satışı kalmalı" data-ekle-neden="En çok 10 paket satışı olabilir">
+  <span class="alan-etiket" id="rk-paketler-etiket">Paketler <span class="rozet pasif" data-tekrarli-sayac="">0 paket satışı</span></span>
+  <div class="adim-liste" role="list" aria-labelledby="rk-paketler-etiket" data-tekrarli-liste="">
+  </div>
+  <div class="bos-durum kart-ici" data-tekrarli-bos="">
+    <span class="bos-ikon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span>
+    <h3>Henüz paket satışı yok</h3>
+        <p>Bu kampanyaya henüz paket satılmadı.</p>
+            <button class="dugme hayalet" type="button" data-tekrarli-ekle="">Paket satışı ekle</button>
+      </div>
+    <div class="eylem-satiri ust" data-tekrarli-ekle-satiri="" hidden="">
+    <button class="satir-ekle" type="button" data-tekrarli-ekle=""><i class="fa-solid fa-plus" aria-hidden="true"></i> Paket satışı ekle</button>
+  </div>
+      <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>En çok 10 paket satışı. Sıra sayfada aynen görünür. Tutamağı sürükleyerek ya da odaktayken ↑ / ↓ ile taşı.</span></div>
+    <p class="alan-hata" data-tekrarli-hata="" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+    <span class="yalniz-okuyucu" id="rk-paketler-ekle-neden">En çok 10 paket satışı olabilir</span>  <span class="yalniz-okuyucu" role="status" data-tekrarli-duyuru=""></span>
+    <template data-tekrarli-sablon="">
+<div class="adim-karti" role="listitem" data-tekrarli-oge="" data-tekrar-kuruldu="1">
+      <span class="adim-no" aria-hidden="true" data-tekrarli-no=""></span>
+      <div class="adim-govde">
+        <span class="tur-rozeti"><i class="fa-solid fa-box-open" aria-hidden="true"></i> <span data-tekrarli-baslik="">Paket satışı</span></span>
+<input type="hidden" name="paketler[__OGE__][id]" value="">
+                        <div class="alan-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-paketler-__OGE__-paket">Paket <span class="zorunlu">*</span></label>
+            <select class="alan-secim" id="rk-paketler-__OGE__-paket" name="paketler[__OGE__][paket_id]"><option value="">Seç</option><option value="1">Ürün · Basic · Görünürlük</option><option value="2">Ürün · Plus · Malzeme</option><option value="3">Ürün · Premium · Kategori</option><option value="5">Ürün · Lansman eki</option><option value="6">Kanal · Basic · Sipariş</option><option value="7">Kanal · Plus · Öne çıkan</option><option value="8">Kanal · Premium · Kanal sahibi</option><option value="10">Ev ekipmanı · Basic</option><option value="11">Ev ekipmanı · Plus</option><option value="12">Ev ekipmanı · Premium</option><option value="14">Genel içerik · S</option><option value="15">Genel içerik · M</option><option value="16">Genel içerik · L</option></select>
+                      </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-paketler-__OGE__-konum">Konum</label>
+            <select class="alan-secim" id="rk-paketler-__OGE__-konum" name="paketler[__OGE__][konum]"><option value="global" selected="">Global (her ülke)</option><optgroup label="Türkiye"><option value="ulke:1">Türkiye (tüm ülke)</option><option value="sehir:1">İstanbul</option><option value="sehir:2">Muğla</option><option value="sehir:3">Antalya</option><option value="sehir:4">İzmir</option><option value="sehir:5">Nevşehir</option><option value="sehir:6">Ankara</option><option value="sehir:7">Bursa</option><option value="sehir:8">Aydın</option><option value="sehir:9">Balıkesir</option><option value="sehir:10">Eskişehir</option><option value="sehir:11">Gaziantep</option><option value="sehir:12">Hatay</option><option value="sehir:13">Konya</option><option value="sehir:14">Mardin</option><option value="sehir:15">Trabzon</option></optgroup></select>
+          </div>
+        </div>
+        <div class="alan-izgara c2">
+          <div class="alan">
+            <label class="alan-etiket" for="rk-paketler-__OGE__-sure">Süre</label>
+            <select class="alan-secim" id="rk-paketler-__OGE__-sure" name="paketler[__OGE__][sure_turu]"><option value="6_ay" selected="">6 ay</option><option value="1_yil">1 yıl</option></select>
+          </div>
+          <div class="alan">
+            <label class="alan-etiket" for="rk-paketler-__OGE__-bas">Başlangıç</label>
+            <select class="alan-secim" id="rk-paketler-__OGE__-bas" name="paketler[__OGE__][baslangic]"><option value="2026-12-01" selected="">Aralık 2026</option><option value="2027-01-01">Ocak 2027</option><option value="2027-02-01">Şubat 2027</option><option value="2027-03-01">Mart 2027</option><option value="2027-04-01">Nisan 2027</option><option value="2027-05-01">Mayıs 2027</option><option value="2027-06-01">Haziran 2027</option><option value="2027-07-01">Temmuz 2027</option><option value="2027-08-01">Ağustos 2027</option><option value="2027-09-01">Eylül 2027</option><option value="2027-10-01">Ekim 2027</option><option value="2027-11-01">Kasım 2027</option><option value="2027-12-01">Aralık 2027</option><option value="2028-01-01">Ocak 2028</option><option value="2028-02-01">Şubat 2028</option><option value="2028-03-01">Mart 2028</option><option value="2028-04-01">Nisan 2028</option><option value="2028-05-01">Mayıs 2028</option><option value="2028-06-01">Haziran 2028</option><option value="2028-07-01">Temmuz 2028</option><option value="2028-08-01">Ağustos 2028</option><option value="2028-09-01">Eylül 2028</option><option value="2028-10-01">Ekim 2028</option><option value="2028-11-01">Kasım 2028</option></select>
+          </div>
+        </div>
+                <div class="alan">
+          <label class="alan-etiket" for="rk-paketler-__OGE__-gerekce">Gerekçe</label>
+          <input class="alan-girdi" id="rk-paketler-__OGE__-gerekce" type="text" name="paketler[__OGE__][gerekce]" maxlength="190" autocomplete="off" value="">
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Uyarı çıkan satış gerekçeyle kaydedilir.</span></div>
+        </div>
+                              </div>
+      <div class="adim-yan">
+        <button class="ikon-dugme tutamak" type="button" draggable="true" data-tekrarli-tutamak="" aria-label="Sırala · Paket satışı · yukarı ve aşağı ok tuşlarıyla taşınır" data-ipucu-eylem="Sırala" data-ipucu-nesne="Paket satışı · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest" data-ipucu="Sırala · Paket satışı · tıkla bir aşağı, sürükle ya da ok tuşlarıyla serbest"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
+        <button class="ikon-dugme yikici" type="button" data-tekrarli-sil="" aria-label="Sil · Paket satışı" data-ipucu-eylem="Sil" data-ipucu-nesne="Paket satışı" data-ipucu="Sil · Paket satışı"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </template>
+  </div>
+            </div>
+                      </div>
+          
+          <div class="kart-alt form-eylem cubuk-sabit">
+            <a class="dugme hayalet" href="../../../">İptal</a>
+            <button class="dugme hayalet" type="submit" form="rkKarar" name="karar" value="onaya-gonder">Onaya gönder</button>        <button class="dugme birincil" type="submit" form="rkForm">Kampanyayı kaydet</button>
+          </div>
+        </div>
+
+                <aside class="form-yan">
+          <div class="kart panel">
+            <div class="kart-bas"><h2 class="kart-baslik"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>Onay</h2></div>
+            <div class="kart-govde">
+            <div class="alan">
+              <label class="alan-etiket" for="rkDurum">Durum</label>
+              <select class="alan-secim" id="rkDurum" name="durum"><option value="yayinda" selected="">Yayında</option><option value="planlandi">Planlandı</option><option value="onay_bekliyor">Onay bekliyor</option><option value="durduruldu">Durduruldu</option><option value="reddedildi">Reddedildi</option><option value="tamamlandi">Tamamlandı</option><option value="taslak">Taslak</option></select>
+            </div>
+              <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Onay yetkisi olmayan kullanıcı yalnız "Onaya gönder" görür. Onay kararı loglanır. Durum’dan “Yayında” seçmek kampanyayı “Onay bekliyor”a çeker; yayına alma “Onayla” kararıdır.</span></p>
+              
+                                          <div class="uyari-kutu tehlike" role="status" id="rkYayinDurumu"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span><b>Reklam sunumu kapalı.</b> Ana şalter kapalı: sitede hiçbir reklam basılmaz, yayındaki kampanyalar yöneticiye de görünmez ve “Sitede önizle” çalışmaz. Ayarlar › Özellik anahtarları › Reklam sunumu (ana şalter).</span></div>
+                                          
+                                          <div class="eylem-satiri">
+                <button class="dugme hayalet" type="submit" form="rkKarar" name="karar" value="reddet">Reddet</button>
+                <button class="dugme hayalet" type="submit" form="rkKarar" name="karar" value="onayla">Onayla</button>
+              </div>
+                                          <div class="eylem-satiri">
+                <button class="dugme hayalet" type="submit" form="rkKarar" name="karar" value="durdur"><i class="fa-solid fa-pause" aria-hidden="true"></i> Durdur</button>
+              </div>
+                          </div>
+          </div>
+          <div class="kart panel">
+            <div class="kart-bas"><h2 class="kart-baslik"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Performans</h2></div>
+            <div class="kart-govde">
+                            <p class="kart-metin">Bu kampanyanın henüz gösterimi yok.</p>              <p class="kart-metin"><span class="rozet pasif"><i class="fa-solid fa-flask" aria-hidden="true"></i> Demo</span> Bu kampanyanın sayıları gerçek toplamlara girmez.</p>              <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Gösterim, reklamın en az yarısı bir saniye ekranda kaldığında sayılır.</span></p>
+            </div>
+          </div>
+        </aside>
+              </form>
+        
+    <form id="rkKarar" method="post" action="../karar/" hidden=""><input type="hidden"  autocomplete="off"></form>
+      </div>
+    </main>
+    <script src="../../../../../panel/panel.js?v=8525c2aa0738"></script>
+    <script src="../../../../../vendor/tinymce/7.3.0/tinymce.min.js?v=19433a7fb75b"></script>
+    <script src="../../../../../vendor/flatpickr/4.6.13/flatpickr.min.js?v=1eeab1cb7794"></script>
+    <script src="../../../../../vendor/flatpickr/4.6.13/l10n/tr.js?v=d14f62d02aa4"></script>
+    <script src="../../../../../kanon/admin-editor-tr.js?v=df29684849a3"></script>
+    <script src="../../../../../kanon/admin-ikon-kutuphane.js?v=891e48f93dc0"></script>
+    <script src="../../../../../kanon/admin-veri.js?v=b2a9b3ced3e4"></script>
+    <script>window.DM_DILLER = [{"kod":"tr","ad":"T\u00fcrk\u00e7e","varsayilan":true,"yedek":true},{"kod":"en","ad":"\u0130ngilizce","varsayilan":false,"yedek":false},{"kod":"de","ad":"Almanca","varsayilan":false,"yedek":false},{"kod":"ru","ad":"Rus\u00e7a","varsayilan":false,"yedek":false},{"kod":"es","ad":"\u0130spanyolca","varsayilan":false,"yedek":false}];</script>
+    <script src="../../../../../kanon/admin-kit.js?v=3b2efb5fc838"></script>
+    <script src="../../../../../kanon/admin-editor.js?v=4412b802f8ee"></script>
+    <script src="../../../../../kanon/admin-tarih.js?v=d26ba373b033"></script>
+    <script src="../../../../../panel/gourmet-ek.js?v=07ccfde1d3bc"></script>
+    <script src="../../../../../panel/menu-gruplari.js?v=38da23fad450"></script>
+    
+
+<div class="flatpickr-calendar animate" tabindex="-1"><div class="flatpickr-months"><span class="flatpickr-prev-month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></span><div class="flatpickr-month"><div class="flatpickr-current-month"><select class="flatpickr-monthDropdown-months" aria-label="Month" tabindex="-1"><option class="flatpickr-monthDropdown-month" value="0" tabindex="-1">Ocak</option><option class="flatpickr-monthDropdown-month" value="1" tabindex="-1">Şubat</option><option class="flatpickr-monthDropdown-month" value="2" tabindex="-1">Mart</option><option class="flatpickr-monthDropdown-month" value="3" tabindex="-1">Nisan</option><option class="flatpickr-monthDropdown-month" value="4" tabindex="-1">Mayıs</option><option class="flatpickr-monthDropdown-month" value="5" tabindex="-1">Haziran</option><option class="flatpickr-monthDropdown-month" value="6" tabindex="-1">Temmuz</option><option class="flatpickr-monthDropdown-month" value="7" tabindex="-1">Ağustos</option><option class="flatpickr-monthDropdown-month" value="8" tabindex="-1">Eylül</option><option class="flatpickr-monthDropdown-month" value="9" tabindex="-1">Ekim</option><option class="flatpickr-monthDropdown-month" value="10" tabindex="-1">Kasım</option><option class="flatpickr-monthDropdown-month" value="11" tabindex="-1">Aralık</option></select><div class="numInputWrapper"><input class="numInput cur-year" type="number" tabindex="-1" aria-label="Year"><span class="arrowUp"></span><span class="arrowDown"></span></div></div></div><span class="flatpickr-next-month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span></div><div class="flatpickr-innerContainer"><div class="flatpickr-rContainer"><div class="flatpickr-weekdays"><div class="flatpickr-weekdaycontainer">
+      <span class="flatpickr-weekday">
+        Pzt</span><span class="flatpickr-weekday">Sal</span><span class="flatpickr-weekday">Çar</span><span class="flatpickr-weekday">Per</span><span class="flatpickr-weekday">Cum</span><span class="flatpickr-weekday">Cmt</span><span class="flatpickr-weekday">Paz
+      </span>
+      </div></div><div class="flatpickr-days" tabindex="-1"><div class="dayContainer"><span class="flatpickr-day prevMonthDay" aria-label="Ekim 26, 2026" tabindex="-1">26</span><span class="flatpickr-day prevMonthDay" aria-label="Ekim 27, 2026" tabindex="-1">27</span><span class="flatpickr-day prevMonthDay" aria-label="Ekim 28, 2026" tabindex="-1">28</span><span class="flatpickr-day prevMonthDay" aria-label="Ekim 29, 2026" tabindex="-1">29</span><span class="flatpickr-day prevMonthDay" aria-label="Ekim 30, 2026" tabindex="-1">30</span><span class="flatpickr-day prevMonthDay" aria-label="Ekim 31, 2026" tabindex="-1">31</span><span class="flatpickr-day selected" aria-label="Kasım 1, 2026" tabindex="-1">1</span><span class="flatpickr-day" aria-label="Kasım 2, 2026" tabindex="-1">2</span><span class="flatpickr-day" aria-label="Kasım 3, 2026" tabindex="-1">3</span><span class="flatpickr-day" aria-label="Kasım 4, 2026" tabindex="-1">4</span><span class="flatpickr-day" aria-label="Kasım 5, 2026" tabindex="-1">5</span><span class="flatpickr-day" aria-label="Kasım 6, 2026" tabindex="-1">6</span><span class="flatpickr-day" aria-label="Kasım 7, 2026" tabindex="-1">7</span><span class="flatpickr-day" aria-label="Kasım 8, 2026" tabindex="-1">8</span><span class="flatpickr-day" aria-label="Kasım 9, 2026" tabindex="-1">9</span><span class="flatpickr-day" aria-label="Kasım 10, 2026" tabindex="-1">10</span><span class="flatpickr-day" aria-label="Kasım 11, 2026" tabindex="-1">11</span><span class="flatpickr-day" aria-label="Kasım 12, 2026" tabindex="-1">12</span><span class="flatpickr-day" aria-label="Kasım 13, 2026" tabindex="-1">13</span><span class="flatpickr-day" aria-label="Kasım 14, 2026" tabindex="-1">14</span><span class="flatpickr-day" aria-label="Kasım 15, 2026" tabindex="-1">15</span><span class="flatpickr-day" aria-label="Kasım 16, 2026" tabindex="-1">16</span><span class="flatpickr-day" aria-label="Kasım 17, 2026" tabindex="-1">17</span><span class="flatpickr-day" aria-label="Kasım 18, 2026" tabindex="-1">18</span><span class="flatpickr-day" aria-label="Kasım 19, 2026" tabindex="-1">19</span><span class="flatpickr-day" aria-label="Kasım 20, 2026" tabindex="-1">20</span><span class="flatpickr-day" aria-label="Kasım 21, 2026" tabindex="-1">21</span><span class="flatpickr-day" aria-label="Kasım 22, 2026" tabindex="-1">22</span><span class="flatpickr-day" aria-label="Kasım 23, 2026" tabindex="-1">23</span><span class="flatpickr-day" aria-label="Kasım 24, 2026" tabindex="-1">24</span><span class="flatpickr-day" aria-label="Kasım 25, 2026" tabindex="-1">25</span><span class="flatpickr-day" aria-label="Kasım 26, 2026" tabindex="-1">26</span><span class="flatpickr-day" aria-label="Kasım 27, 2026" tabindex="-1">27</span><span class="flatpickr-day" aria-label="Kasım 28, 2026" tabindex="-1">28</span><span class="flatpickr-day" aria-label="Kasım 29, 2026" tabindex="-1">29</span><span class="flatpickr-day" aria-label="Kasım 30, 2026" tabindex="-1">30</span><span class="flatpickr-day nextMonthDay" aria-label="Aralık 1, 2026" tabindex="-1">1</span><span class="flatpickr-day nextMonthDay" aria-label="Aralık 2, 2026" tabindex="-1">2</span><span class="flatpickr-day nextMonthDay" aria-label="Aralık 3, 2026" tabindex="-1">3</span><span class="flatpickr-day nextMonthDay" aria-label="Aralık 4, 2026" tabindex="-1">4</span><span class="flatpickr-day nextMonthDay" aria-label="Aralık 5, 2026" tabindex="-1">5</span><span class="flatpickr-day nextMonthDay" aria-label="Aralık 6, 2026" tabindex="-1">6</span></div></div></div></div><div class="fp-kit-ayak"><button type="button" class="dugme hayalet kucuk">Bugün</button><button type="button" class="dugme hayalet kucuk">Temizle</button></div></div><div class="flatpickr-calendar animate" tabindex="-1"><div class="flatpickr-months"><span class="flatpickr-prev-month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></span><div class="flatpickr-month"><div class="flatpickr-current-month"><select class="flatpickr-monthDropdown-months" aria-label="Month" tabindex="-1"><option class="flatpickr-monthDropdown-month" value="0" tabindex="-1">Ocak</option><option class="flatpickr-monthDropdown-month" value="1" tabindex="-1">Şubat</option><option class="flatpickr-monthDropdown-month" value="2" tabindex="-1">Mart</option><option class="flatpickr-monthDropdown-month" value="3" tabindex="-1">Nisan</option><option class="flatpickr-monthDropdown-month" value="4" tabindex="-1">Mayıs</option><option class="flatpickr-monthDropdown-month" value="5" tabindex="-1">Haziran</option><option class="flatpickr-monthDropdown-month" value="6" tabindex="-1">Temmuz</option><option class="flatpickr-monthDropdown-month" value="7" tabindex="-1">Ağustos</option><option class="flatpickr-monthDropdown-month" value="8" tabindex="-1">Eylül</option><option class="flatpickr-monthDropdown-month" value="9" tabindex="-1">Ekim</option><option class="flatpickr-monthDropdown-month" value="10" tabindex="-1">Kasım</option><option class="flatpickr-monthDropdown-month" value="11" tabindex="-1">Aralık</option></select><div class="numInputWrapper"><input class="numInput cur-year" type="number" tabindex="-1" aria-label="Year"><span class="arrowUp"></span><span class="arrowDown"></span></div></div></div><span class="flatpickr-next-month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span></div><div class="flatpickr-innerContainer"><div class="flatpickr-rContainer"><div class="flatpickr-weekdays"><div class="flatpickr-weekdaycontainer">
+      <span class="flatpickr-weekday">
+        Pzt</span><span class="flatpickr-weekday">Sal</span><span class="flatpickr-weekday">Çar</span><span class="flatpickr-weekday">Per</span><span class="flatpickr-weekday">Cum</span><span class="flatpickr-weekday">Cmt</span><span class="flatpickr-weekday">Paz
+      </span>
+      </div></div><div class="flatpickr-days" tabindex="-1"><div class="dayContainer"><span class="flatpickr-day prevMonthDay" aria-label="Mart 29, 2027" tabindex="-1">29</span><span class="flatpickr-day prevMonthDay" aria-label="Mart 30, 2027" tabindex="-1">30</span><span class="flatpickr-day prevMonthDay" aria-label="Mart 31, 2027" tabindex="-1">31</span><span class="flatpickr-day" aria-label="Nisan 1, 2027" tabindex="-1">1</span><span class="flatpickr-day" aria-label="Nisan 2, 2027" tabindex="-1">2</span><span class="flatpickr-day" aria-label="Nisan 3, 2027" tabindex="-1">3</span><span class="flatpickr-day" aria-label="Nisan 4, 2027" tabindex="-1">4</span><span class="flatpickr-day" aria-label="Nisan 5, 2027" tabindex="-1">5</span><span class="flatpickr-day" aria-label="Nisan 6, 2027" tabindex="-1">6</span><span class="flatpickr-day" aria-label="Nisan 7, 2027" tabindex="-1">7</span><span class="flatpickr-day" aria-label="Nisan 8, 2027" tabindex="-1">8</span><span class="flatpickr-day" aria-label="Nisan 9, 2027" tabindex="-1">9</span><span class="flatpickr-day" aria-label="Nisan 10, 2027" tabindex="-1">10</span><span class="flatpickr-day" aria-label="Nisan 11, 2027" tabindex="-1">11</span><span class="flatpickr-day" aria-label="Nisan 12, 2027" tabindex="-1">12</span><span class="flatpickr-day" aria-label="Nisan 13, 2027" tabindex="-1">13</span><span class="flatpickr-day" aria-label="Nisan 14, 2027" tabindex="-1">14</span><span class="flatpickr-day" aria-label="Nisan 15, 2027" tabindex="-1">15</span><span class="flatpickr-day" aria-label="Nisan 16, 2027" tabindex="-1">16</span><span class="flatpickr-day" aria-label="Nisan 17, 2027" tabindex="-1">17</span><span class="flatpickr-day" aria-label="Nisan 18, 2027" tabindex="-1">18</span><span class="flatpickr-day" aria-label="Nisan 19, 2027" tabindex="-1">19</span><span class="flatpickr-day" aria-label="Nisan 20, 2027" tabindex="-1">20</span><span class="flatpickr-day" aria-label="Nisan 21, 2027" tabindex="-1">21</span><span class="flatpickr-day" aria-label="Nisan 22, 2027" tabindex="-1">22</span><span class="flatpickr-day" aria-label="Nisan 23, 2027" tabindex="-1">23</span><span class="flatpickr-day" aria-label="Nisan 24, 2027" tabindex="-1">24</span><span class="flatpickr-day" aria-label="Nisan 25, 2027" tabindex="-1">25</span><span class="flatpickr-day" aria-label="Nisan 26, 2027" tabindex="-1">26</span><span class="flatpickr-day" aria-label="Nisan 27, 2027" tabindex="-1">27</span><span class="flatpickr-day" aria-label="Nisan 28, 2027" tabindex="-1">28</span><span class="flatpickr-day" aria-label="Nisan 29, 2027" tabindex="-1">29</span><span class="flatpickr-day selected" aria-label="Nisan 30, 2027" tabindex="-1">30</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 1, 2027" tabindex="-1">1</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 2, 2027" tabindex="-1">2</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 3, 2027" tabindex="-1">3</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 4, 2027" tabindex="-1">4</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 5, 2027" tabindex="-1">5</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 6, 2027" tabindex="-1">6</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 7, 2027" tabindex="-1">7</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 8, 2027" tabindex="-1">8</span><span class="flatpickr-day nextMonthDay" aria-label="Mayıs 9, 2027" tabindex="-1">9</span></div></div></div></div><div class="fp-kit-ayak"><button type="button" class="dugme hayalet kucuk">Bugün</button><button type="button" class="dugme hayalet kucuk">Temizle</button></div></div></body></html>

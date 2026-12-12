@@ -1,0 +1,36 @@
+/* Ana sayfa Dada Gastro bölümü (Görev 40, 18 Kas) — TÜRETME, vendor değil.
+   Kaynak: Gastro'nun canlı `/alan/diet-bolum.css`i (bu ağaçta bayt bayt `gourmet-prototip/g/alan/diet-bolum.css`). Kurallar ve seçici
+   biçimi birebir aynı; yalnız `diet-` → `gastro-` ve renkler Gastro'nun kanon değerleri (dadagastro.com /kanon/markalar/gastro.css):
+   #009A44 → #DC3D17 (--marka) · #00602b → #84250E (--marka-koyu-2, %59,9 siyah karışımı; Diet'in koyusu da %62) ·
+   zemin gradyanı Diet'teki oranla (%11 → %5 marka/beyaz): #E3F4EA → #FBEAE6, #F2FAF5 → #FDF5F3. Görseller Gastro'nun kendi sayfa
+   kapakları (tarifler · bugün ne pişirsem · dolapta ne var · ana sayfa Mutfak Sırları bandı), 960×540'a ortadan kırpıldı.
+   Gastro'da bu dosyanın karşılığı YOK (Diet'te Gastro bloğu Diet Görev 60'ta açılıyor); orada biterse renk/oranlar onunla
+   karşılaştırılmalı. Bu dosyaya Gourmet'e özgü kural EKLEME ve diet-bolum.css'ten AYRIŞTIRMA: iki bölüm aynı kalıp, fark yalnız
+   marka değerleri — ayrışırsa ana sayfadaki iki köprü kartı farklı boyda/biçimde basılır. */
+.gastro-bolum { background: linear-gradient(180deg, #FBEAE6 0%, #FDF5F3 100%); }
+.gastro-bolum__etiket { display: inline-flex; align-items: center; gap: 10px; color: #DC3D17; line-height: 1; }
+.gastro-bolum__etiket::before { background: #DC3D17; }
+/* Logo boyu (revize 19 Kas m.4) — Diet'teki `height: 18px` buraya birebir taşınınca iki logo eşit görünmüyordu: Diet işaretinin
+   viewBox'ı yalnız kelimeyi sarar (290,422 birim, "Dada" 286,6), Gastro'nunki "g" kuyruğunu da (348,042 birim, "Dada" yine 286,6).
+   Ölçüldü (Playwright, 1440 ve 390): 18 px'te "Dada" Diet'te 17,82 px, Gastro'da 14,82 px. Aynı ölçek = aynı birim/px: Gastro boyu
+   18 × 348,042 / 290,422 ≈ 21,57 px; kuyruk payı (3,57 px) negatif alt boşlukla geri alınır, etiket satırı Diet'teki gibi 18 px kalır.
+   Geri 18 px'e çekme (Gastro yeniden küçük görünür); svg viewBox'ını kırpma (donör path'i birebir kalmalı). */
+.gastro-bolum__logo { display: block; flex: none; width: auto; height: calc(18px * 348.042 / 290.422); margin-bottom: calc(18px - 18px * 348.042 / 290.422); color: #DC3D17; }
+.gastro-bolum__logo path { fill: currentColor; }
+.gastro-bolum .see-all { background: #DC3D17; border-color: #DC3D17; color: #fff; }
+.gastro-bolum .see-all:hover { background: #fff; border-color: #DC3D17; color: #84250E; }
+.gastro-kart { position: relative; display: flex; flex-direction: column; }
+.gastro-kart .r-media { background-size: cover; background-position: center; }
+.gastro-kart .r-chip { color: #84250E; }
+.gastro-kart .r-body h4 { min-height: 0; margin-bottom: 0; }
+.gastro-kart__bag { color: inherit; text-decoration: none; }
+.gastro-kart__bag::after { content: ""; position: absolute; inset: 0; }
+.gastro-kart:hover .gastro-kart__bag { color: #DC3D17; }
+.gastro-kart__bag:focus-visible { outline: 3px solid #DC3D17; outline-offset: 2px; }
+.gastro-kart__metin { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-3, #6F655D); }
+.gastro-kart__alt { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; border-top: 1px solid #E8E2D8; font-size: 14px; font-weight: 700; color: #DC3D17; }
+.gastro-kart__metin + .gastro-kart__alt { margin-top: 14px; }
+.gastro-kart--tarifler .r-media { background-image: url(../img/kopru/gastro-tarifler.webp); }
+.gastro-kart--ne-pisirsem .r-media { background-image: url(../img/kopru/gastro-ne-pisirsem.webp); }
+.gastro-kart--dolapta-ne-var .r-media { background-image: url(../img/kopru/gastro-dolapta-ne-var.webp); }
+.gastro-kart--mutfak-sirlari .r-media { background-image: url(../img/kopru/gastro-mutfak-sirlari.webp); }

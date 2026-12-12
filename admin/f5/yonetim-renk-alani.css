@@ -1,0 +1,12 @@
+/* Ortak renk alanı (KARARLAR Ek 3 G2) · `x-yonetim.renk-alani`. Kutu tarayıcının renk seçicisidir (`input type="color"`);
+   ölçüsü veren formunun eski örnek kutusundan (`.rv-renk-ornek`) taşındı: 38×38, kanonun köşe, çizgi ve zemin jetonları.
+   Metin alanı geçersizken kutu boş görünür (`data-renk-bos`), eski örnek kutusunun boş hâli gibi. */
+.renk-alani { display: flex; align-items: center; gap: var(--bosluk-8); }
+.renk-alani .alan-girdi { flex: 1; min-width: 0; }
+.renk-alani-kutu { flex: none; width: 38px; height: 38px; padding: 0; border-radius: var(--yuvarlak-md); border: 1px solid var(--cizgi); background: var(--zemin); cursor: pointer; overflow: hidden; -webkit-appearance: none; appearance: none; }
+.renk-alani-kutu:disabled { cursor: default; }
+.renk-alani-kutu::-webkit-color-swatch-wrapper { padding: 0; }
+.renk-alani-kutu::-webkit-color-swatch { border: 0; border-radius: 0; }
+.renk-alani-kutu::-moz-color-swatch { border: 0; border-radius: 0; }
+.renk-alani-kutu[data-renk-bos]::-webkit-color-swatch { background: var(--zemin) !important; }
+.renk-alani-kutu[data-renk-bos]::-moz-color-swatch { background: var(--zemin) !important; }

@@ -1,0 +1,6 @@
+/* kaynak: DadaGastro@905288b7b2:public/f5/yonetim-reklam-veren.css (`.kisi-avatar.rv-logo`: liste logo hücresi beyaz zeminde, kırpılmaz)
+   · uyarlama: Görev 32b sim C-1C-RK-01 — Gourmet'in ortak listesi logoyu satır önizlemesinde (`.tarif-onizleme`, `background-size:cover`,
+   fotoğraf için) basıyordu, kenarlar kesiliyordu ("G HEF", "AD"). Aynı kutu logo satırında Gastro'nun hücresi gibi; yalnız koyu zemin
+   logosu olan markada kutu koyu (logo koyu zemin için tasarlanmış). */
+.yetkili .tarif-onizleme.rv-logo { box-sizing: border-box; padding: 4px; background-color: var(--kagit); background-origin: content-box; background-size: contain; border: 1px solid var(--cizgi); }
+.yetkili .tarif-onizleme.rv-logo-koyu { background-color: var(--murekkep); border-color: var(--murekkep); }

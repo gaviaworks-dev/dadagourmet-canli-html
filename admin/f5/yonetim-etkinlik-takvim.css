@@ -1,0 +1,27 @@
+/* kaynak: DadaDiet@117fc2607:public/f5/diyetisyen-takvim.css (takvim ızgarası: `.takvim-izgara`, `th small`, `th.bugun`,
+   `.takvim-gun`, `.takvim-oge`, `.bitti`, `.takvim-gezinti`, `.takvim-aciklama`, 860px altında yatay kaydırma) · uyarlama:
+   ay = Diet hafta bloğunun tekrarı; Diet'in randevu durum tonları (`dolu`, `sonuc`, `onay`, `bos`, `kapali`) alınmadı, yayın
+   durumu kanon `.rozet`. Tek sapma `.takvim-oge > span` (Diet `.takvim-oge span`): rozet bir `span`, Diet'in kuralı onu
+   blok yapıp kanon biçimini bozardı. Yeni renk, yeni sınıf yok. */
+.tablo.takvim-izgara { table-layout: fixed; width: 100%; }
+.takvim-kap .tablo.panel.takvim-izgara :is(th, td) { text-align: left; } /* kanon `.tablo.panel :last-child` sağa yaslar; takvimde son gün sütunu da sola */
+.takvim-izgara tbody tr:last-child th { border-bottom: 0; }
+.takvim-izgara thead th { vertical-align: bottom; }
+.takvim-izgara th small { display: block; font-weight: var(--agirlik-orta); color: var(--metin-ikincil); }
+.takvim-izgara th.bugun { color: var(--aksan-koyu); }
+.takvim-izgara td { vertical-align: top; padding: var(--kit-atom); }
+.takvim-gun { display: flex; flex-direction: column; gap: var(--kit-atom); min-height: 40px; }
+.takvim-oge { display: block; padding: 6px 8px; border: 1px solid var(--cizgi); border-radius: var(--yuvarlak-sm); background: var(--kagit);
+  color: var(--murekkep); font-size: var(--yazi-12); line-height: 1.35; text-decoration: none; }
+.takvim-oge b { display: block; font-weight: var(--agirlik-kalin); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.takvim-oge > span { display: block; color: var(--metin-ikincil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.takvim-oge:hover, a.takvim-oge:focus-visible { border-color: var(--aksan); }
+.takvim-oge.bitti { opacity: .72; }
+.takvim-gezinti { display: flex; align-items: center; gap: var(--kit-atom); flex-wrap: wrap; }
+.takvim-aciklama { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kit-atom); margin: 0; padding: 0 var(--bosluk-22) var(--bosluk-14); list-style: none; }
+/* Hücre dolgusu: kanon `.tablo.panel td` dolgusu yedi sütunda çipi daraltıyordu (Diet, Beyar revize T4). */
+.takvim-kap .tablo.panel.takvim-izgara td { padding: 4px; }
+@media (max-width: 860px) {
+  .takvim-kap { overflow-x: auto; }
+  .takvim-izgara.haftalik { min-width: 760px; }
+}

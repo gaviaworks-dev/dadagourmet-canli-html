@@ -1,0 +1,6 @@
+/* ══ ARAMA — YEREL ÖRTME KATMANI (donörde yok) ══════════════════════════════════════════
+   B-101 (canlı sim 21 Kas): boşluksuz uzun sorgu (ör. 500 × "a") başlıktaki `.sorgu` ve boş
+   durumdaki `#fsEmptyQ` içinde satır kırmadan sağdan taşıyordu (1440 ve 390). Kelime içinden
+   kırmaya izin verilir; sıradan sorgularda kelime sınırında kırılma aynen kalır. `gourmet-ekran.css`
+   kanondur — bu kuralı oraya taşıma (sahte vendor). */
+#fsTitle .sorgu, #fsEmptyQ { overflow-wrap: anywhere; }

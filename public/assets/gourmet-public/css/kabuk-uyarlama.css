@@ -1,0 +1,88 @@
+/* Prototip kabuğunun panel uyarlaması (12 Kas) — DONÖRDE YOK, yalnız panelin kendi eklediği kabuk öğeleri.
+   Görüş Bildir ve Mekân Öner pencereleri (`site/_kabuk/katman`) her sayfada honeypot (`.hp-field`) basar; prototipte honeypot
+   yok, gizleme kuralı yalnız gourmet zincirinin gourmet-sapma.css'inde geliyordu ve gourmet olmayan sayfalarda (iletişim,
+   Mekânlar, yasal…) "Website" alanı pencere açılınca çıplak görünüyordu. Kural site-overrides.css satır 54'ten bayt bayt. */
+.hp-field{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+
+/* Görev 30 ek (16 Kas, f01 390 ölçümü) — etkinlik/keşif kartı özeti 2 satırda kalır. Prototipin `.disc-card p`si 2 satıra kırpılır
+   (-webkit-line-clamp) ama `flex-grow:1` taşır; rayda kartlar en uzun karta eşitlenince (ör. "Bilet / Rezervasyon" düğmesi 390'da
+   ikinci satıra inen kart, 97 px alt) öbür kartların özeti 42 → 95 px uzuyor ve kırpılan üçüncü satır görünüyordu. Donörde böyle kart
+   olmadığı için fark yalnız veride çıkıyor. Özet en çok iki satır boyunda; artan boşluk özetin altına (meta ve alt bant yerinde kalır). */
+.disc-card .disc-card-link > p{max-height:2lh;margin-bottom:auto}
+/* Görev 38 sahiplenme ekranı (`site/mekanlar/sahiplen`, Beyar EK 20:15 türetme) ve İletişim (`site/iletisim`, aynı kusur): `con-top` koyu hero'sunun lead'i. İletişim
+   zincirinde `.con-intro .lead` koyu gri (--slate-2) ve iki yana yaslı; koyu fonda okunmuyor. Değerler aynı koyu hero kalıbının
+   Hakkımızda lead'inden bayt bayt (`.lst-hero .lead`: rgb(231,237,241) + gölge, sola yaslı). Yalnız `data-lead="acik"` taşıyan intro. */
+.con-intro[data-lead="acik"] .lead{color:rgb(231,237,241);text-shadow:rgba(0,0,0,.3) 0 1px 14px}.con-intro[data-lead="acik"] .lead p{text-align:left;-webkit-hyphens:manual;hyphens:manual}
+/* Görev 38 sahiplenme formunun özet/uyarı satırı (EK 20:37): iletişim zincirinde `.form-errors` biçimsiz geliyor (ikon metne yapışık,
+   üst/alt boşluk yok). Değerler yerel iletişim katmanının (`iletisim-uyarlama.css`) `.form-errors` kuralından; yalnız bu ekranda. */
+#sahiplenme .form-errors{display:flex;align-items:center;gap:10px;color:#c43d20;background:#fff3f0;border:1px solid #c43d2033;border-radius:var(--radius-md);padding:12px 14px;margin:6px 0 20px;line-height:1.5}
+#sahiplenme .form-errors i{flex:none}
+
+/* Patron revizesi P1 (20 Kas) — hero "Mekân Öner" / "İşletme Ekle" düğmeleri altlarındaki açıklamalarla AYNI sütunda
+   (Mekânlar `/mekanlar` hero'su; aynı `.ke-cta` + `.ke-cta-split` kalıbını taşıyan her sayfada). Ölçüldü (canlı r140, 1440):
+   İşletme Ekle düğmesi x=283, açıklaması x=457; 390'da açıklamalar alt alta, düğmeler yan yana. İki satır aynı iki sütunlu
+   ızgarayı paylaşır: düğme ve açıklaması aynı sol kenarda; açıklama satırının mevcut ölçüsü (max 620, aralık 30) korunur. */
+.ke-cta:has(+ .ke-cta-split),.ke-cta + .ke-cta-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;max-width:620px}
+.ke-cta:has(+ .ke-cta-split) > .btn{justify-self:start}
+.ke-cta + .ke-cta-split > span{flex:none}
+@media (max-width:640px){.ke-cta:has(+ .ke-cta-split),.ke-cta + .ke-cta-split{column-gap:14px}.ke-cta:has(+ .ke-cta-split) > .btn{padding-inline:14px}}
+
+/* Patron revizesi P4 (20 Kas) — ikonlu çiplerde ikon ile yazı arası TEK kural. Ölçüldü (canlı r140): etkinlik detayı "Kimler
+   Katılabilir?" `.chip` 0 px (ikon ve metin bitişik, aralarında boşluk karakteri yok), Gurme Lezzetler `.chip` 6 px (boşluk
+   karakteri), etkinlik listesi 8 px, menü listesi 7 px. İlk çocuğu Font Awesome ikonu olan her `.chip` satır içi esnek kutu ve
+   6 px aralık alır; metnin başındaki boşluk karakteri esnek kutuda düşer, aralık her yerde aynı kalır. */
+.chip:has(> :is(i,span)[class*="fa-"]:first-child):not([hidden]){display:inline-flex;align-items:center;gap:6px}
+
+/* Patron P15 (21 Kas) — bölüm başlığı üstündeki küçük etiketlerde soldaki 26 px çizgi kalktı; ikon + metin kalır. Çizginin
+   kaynakları (.eyebrow / .ust-etiket / .art-cat ::before) public CSS'lerde `content:none` yapıldı; `.ust-etiket` tabanı ayrıca
+   yönetim/işletme paneliyle ortak `g/kanon/bilesenler.css`te — o dosyaya dokunulmadı, public kabukta burada kapatılır. */
+.ust-etiket::before{content:none}
+
+/* Hesap Ayarları standardı (21 Kas EK 12:44) — Profil kartının 9. alanı (profil + kapak fotoğrafı düğmeleri), e-posta doğrulama
+   rozeti ve çekirdeğin altındaki Keşif Tercihlerim özet kartı. Yalnız /hesabim/ayarlar'da var olan sınıflar. */
+.hs-foto-dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+label[for="hsEmail"] .rozet{margin-left:6px;vertical-align:middle;font-size:11px}
+.hs-kesif-ozet{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px}
+.hs-kesif-ozet li{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}
+.hs-kesif-ozet li i{width:18px;text-align:center;color:var(--aksan,currentColor)}
+.hs-kesif-ozet li b{margin-left:auto;font-weight:600;white-space:nowrap}
+/* Ortak telefon bileşeninin (public/ortak/telefon) Gourmet renkleri — bileşen dosyası değişmez, değişkenler burada. */
+.dt-tel{--dt-tel-vurgu:var(--aksan,#7b2d8e);--dt-tel-cizgi:var(--cizgi,rgba(0,0,0,.16));--dt-tel-zemin:var(--kagit,#fff);--dt-tel-soluk:var(--murekkep-soluk,rgba(0,0,0,.56));--dt-tel-yuvarlak:var(--yuvarlak-md,10px)}
+.dt-tel .dt-tel-girdi.alan-girdi{flex:1 1 160px;width:auto}
+/* Patron G-10 (Beyar 18:30): Mekân/Etkinlik Öner penceresinin "Fotoğraf ekle" kutusu klavyeyle odaklanır; odak halkası sitenin kanonu
+   (`--odak-kalinlik` / `--odak-renk`, gourmet-ekran.css; yüklenmeyen sayfada aynı değerler). */
+.mo-up:focus-visible{outline:var(--odak-kalinlik,3px) solid var(--odak-renk,#742982);outline-offset:var(--odak-ofset,2px)}
+
+/* Yüzen düğme × çerez bandı (21 Kas, kabuk-koprusu.js `cerezOrtu`): bant açıkken yüzen düğmeler çekilir — prototip.css'teki
+   `dg-harita-ortusu`/`dg-reklam-ortusu` kuralının aynısı, ayrı sınıf (tek sahip). Yeni görsel stil yok. */
+:is(.to-top,.yg-fab,#dadaMentor,.feedback-tab).dg-cerez-ortusu{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* B-804 (lead kararı 21 Kas, (b')): Mekân Öner penceresi (`#moModal`, her sayfada) form taslağı notunu (`js/shared/form-taslak.js`)
+   sitenin kanon bilgi notuyla gösterir. Kanon `.bilgi-notu` yalnız bazı zincirlerde yüklü (kanon/bilesenler.css); kurallar oradan
+   BAYT BAYT, yalnız pencereye kapsanmış — yeni stil yok, mevcut kanon görünümünün eksik sayfalara taşınması. */
+#moModal .bilgi-notu{
+  display:flex; gap:var(--bosluk-14); align-items:flex-start;
+  background:var(--aksan-yikama);
+  border:var(--cizgi-1) solid var(--aksan-cizgi);
+  border-radius:var(--yuvarlak-lg);
+  padding:var(--bosluk-20) var(--bosluk-22);
+  margin-top:var(--bosluk-34);
+}
+#moModal .bilgi-notu[hidden]{ display:none; }
+#moModal .bilgi-notu>i{ color:var(--aksan-koyu); font-size:var(--yazi-18); margin-top:2px; flex:none; }
+#moModal .bilgi-notu p{
+  font-size:var(--yazi-14); color:var(--murekkep-yumusak);
+  font-weight:var(--agirlik-govde); line-height:var(--satir-not); margin:0;
+  max-width:none;
+  text-align:left; text-align-last:auto;
+}
+/* Yerleşim: kanonun ilk-çocuk (`.kap>.bilgi-notu:first-child`) ve ardıl (`.bilgi-notu:has(+ *)`) kuralları, aynı değerlerle pencereye kapsanmış —
+   not formun ilk çocuğu; üstte pencere gövdesinin kendi dolgusu yeter, altta ilk alanla kanon nefesi. */
+#moModal .bilgi-notu:first-child{ margin-top:0; }
+#moModal .bilgi-notu:has(+ *){ margin-bottom:var(--bolum-nefes-sik); }
+
+/* KARAR 11:36 (Beyar): Mentor kapalı düğmesi Gastro'nun aynısı — r172.68'in 641–1527 px kompakt kuralı kaldırıldı (geniş hap 148×56). */
+
+
+/* KARAR 13:52 (22 Kas): altbilgi sosyal simgeleri (`.foot-soc`, Gastro kalıbı). Telefonda (≤640) prototipin altbilgisi ortalı
+   (prototip.css "Telefon altbilgisi ortalı", E1 12 Kas: marka, açıklama, mağaza düğmeleri) — simge sırası da aynı eksende ortalanır. */
+@media(max-width:640px){.footer .foot-soc{justify-content:center}}

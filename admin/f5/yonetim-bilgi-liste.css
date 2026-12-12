@@ -1,0 +1,41 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Bilgi modülleri · Mutfak Ansiklopedisi ve Mutfak Sözlüğü listelerinin ekleri.
+   Tarif listesinin (`yonetim-tarifler.css`) kalıbı; kanon dosyaları değişmez,
+   ölçüler kanonun jetonlarından.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Arama kutusu menü açıkken kaybolmaz ─────────────────────────────────
+   Kanon K22 geniş ekranda şeridi tek satırda tutar ve sığdırma yükünü arama
+   kutusuna verir; kutu okunur genişlikte kalır. */
+@media (min-width:1100px){
+  .yetkili [data-bilgi-liste] .suzgec-cubuk > .panel-arama{ min-width:240px; }
+}
+
+/* Tetik seçili değerin adını taşır; uzun ad şeridi taşırmaz, tamamı `title`da. */
+.yetkili [data-bilgi-liste] .suzgec-dugme [data-rol="etiket"]{
+  max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+/* Kitin adres notu ("… süzgeciyle açıldı · 12 kayıt") burada ikinci bir sonuç
+   söylerdi: liste sunucuda süzülür ve süzgeç şeritte görünür. */
+.yetkili [data-bilgi-liste] .suzgec-adres-notu{ display:none; }
+
+/* Sonuç sayısı — kanonun `.suzgec-sayac b` görünümü. */
+.yetkili [data-bilgi-liste] .suzgec-sayac strong{
+  color:var(--murekkep); font-weight:var(--agirlik-ekstra);
+}
+
+/* ── Satır: önizleme, ad ve ikinci satır ────────────────────────────────────
+   Kare önizleme, görsel ortalanıp kaplanır; görsel adresi `data-gorsel`de ve
+   arka planı sayfa betiği kurar. Görseli olmayan satırda sade yer tutucu. */
+.yetkili .bilgi-hucre{ display:flex; align-items:center; gap:var(--kit-satir); min-width:0; }
+.yetkili .bilgi-onizleme{
+  flex:none; width:40px; height:40px;
+  display:grid; place-items:center;
+  border-radius:var(--yuvarlak-md);
+  background-color:var(--zemin-2);
+  background-position:center; background-size:cover; background-repeat:no-repeat;
+  color:var(--metin-ucuncul); font-size:var(--yazi-14);
+}
+.yetkili .bilgi-ad{ display:flex; flex-direction:column; min-width:0; }
+.yetkili .bilgi-ad small{ color:var(--metin-ikincil); font-style:italic; }

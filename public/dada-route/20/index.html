@@ -1,0 +1,664 @@
+<!DOCTYPE html><html lang="tr" data-t5b-a-footer="1" data-t5b-lead-modal="0" data-kok="/"><head><meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    
+            <title>TEST-Rota İzmir Aydın Antalya 16.53 — Dada Route — Dada Gourmet</title>
+    
+        <meta name="description" content="Nereden nereye gittiğini seç; rotana en az sapmayla ulaşabileceğin Dada Gourmet duraklarını keşfet.">
+    <link rel="canonical" href="./">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Dada Gourmet">
+    <meta property="og:title" content="TEST-Rota İzmir Aydın Antalya 16.53 — Dada Route — Dada Gourmet">
+    <meta property="og:description" content="Nereden nereye gittiğini seç; rotana en az sapmayla ulaşabileceğin Dada Gourmet duraklarını keşfet.">
+        <meta property="og:url" content="./">
+    <meta property="og:locale" content="tr_TR">
+    <meta name="twitter:card" content="summary">
+    <link rel="shortcut icon" type="image/x-icon" href="../../assets/gourmet-public/favicon.ico">
+    <link rel="stylesheet" href="../../assets/gourmet-public/fontawesome/css/all.min.css?v=0e6f4b498e1d">
+    
+    
+    <link rel="stylesheet" href="../../kanon/tokenlar.css?v=fb3b665f089b">
+    <link rel="stylesheet" href="../../kanon/markalar/gourmet.css?v=d8bbc88ef373">
+    <link rel="stylesheet" href="../../assets/gourmet-public/vendor/leaflet-unpkg-1.9.4/leaflet.css?v=a78371028241">
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/dada-route.css?v=209bc276db99">
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/dada-route-sarj.css?v=564aec3cc810">
+    
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/dada-route-secici-uyarlama.css?v=cd879a73d7a3">
+    
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/dada-route-tarih-uyarlama.css?v=c4aa74b3f5bf">
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/shared/scroll-affordance.css?v=cbf1cd2fb19e">
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/shared/dada-autocomplete.css?v=34ed901f092c">
+                <style>/* GOURMET KELİME MARKASI · gömülü — bu sayfa harici stil yüklemiyor */
+
+/* === DADAGOURMET KELİME MARKASI — vektör (gourmet-logo.mjs) ===
+   Kanon §27b karşılığı. Ölçü OPTİK EŞİTLİK ile: FIT kutusu ÷ 0.8406
+   — "gourmet"in 'g' ineni kutuya giriyor, aynı kutuda harfler küçük kalıyordu.
+   Renk KAPTAN gelir; SVG currentColor taşır. */
+.gourmet-word-mark{height:28.55px;width:auto;display:block;flex:0 0 auto;color:var(--tomato-deep)}
+/* işaret düştü: kutu ve aradaki boşluk da kalkar */
+.brand,.dg-brand,.drawer-brand,.foot-lockup{gap:0}
+/* dip · koyu marka zemini — kaynağın kendi kuralı (.fl-word .bd/.sf → #fff) */
+.site-foot .gourmet-word-mark,.foot-lockup .gourmet-word-mark{color:#fff;height:33.31px}
+/* çekmece: kaynak kelimeyi küçültüyordu (23px → 18px); kanon oranı 19 ÷ 0.8406 */
+.drawer-brand .gourmet-word-mark{height:22.6px}
+.drawer-brand{display:flex;align-items:center}
+/* kopuk mod (header.yg-top) — kaynak orada kelimeyi 17px basıyordu;
+   aynı oran korunarak kanon kutusuna çevrildi: 17/23 × header */
+.yg-brand .gourmet-word-mark{height:21.1px}
+.yg-brand .dg-brand{display:flex;align-items:center}
+
+/* ── LOGO RENGİ · SAYDAM HEADER → BEYAZ ───────────────────────────────
+   Kaynağın kendi davranışı, metin sürümünde ölçüldü:
+     .header.at-top .dg-word .bd,.header.at-top .dg-word .sf{color:#fff}
+   Vektörde karşılığı tek satır. */
+.header.at-top .gourmet-word-mark{color:#fff}
+
+/* ── İSTİSNA · GİRİŞ VE KAYIT: HER ZAMAN RENKLİ ───────────────────────
+   Beyar kuralı 2026-09-04, dört markada geçerli. Emsal deneme/fit-giris.html:
+   orada at-top→beyaz kuralı hiç yok, marka rengi saydam header'da da durur.
+   Burada kabuk CSS'i ORTAK olduğu için kural silinemez; gövdeye basılan
+   dg-auth sınıfıyla geri alınır (yalnız giriş ailesi bu sınıfı taşır). */
+body.dg-auth .header.at-top .gourmet-word-mark{color:var(--tomato-deep)}
+</style>
+    
+    <link rel="stylesheet" href="../../assets/gourmet-prototip/css/gourmet-sapma.css?v=f9812426fe49">
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/konum.css?v=69a4960b7996">
+    <link rel="stylesheet" href="../../assets/gourmet-prototip/css/prototip.css?v=d45cc8e26b7e">
+
+    
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/site-overrides.css?v=35852b78a197">
+    
+    <link rel="stylesheet" href="../../assets/gourmet-public/css/dada-route-revize-uyarlama.css?v=9f834463352b">
+    
+        
+    <script src="../../assets/gourmet-public/js/shared/hata-iletisi.js?v=009f5941393f"></script>
+    <script id="browser-logger-active">
+(function() {
+    const ENDPOINT = '/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body>
+
+<!-- ===== MİNİMAL HEADER (kopuk mod) ===== -->
+<header class="yg-top">
+  <div class="yg-brand">
+    <a class="dg-brand yg-kilit" href="../../" aria-label="Dada Gourmet Route · Keşfet">
+      <span class="dg-word"><svg class="gourmet-word-mark" viewBox="948.855 1817.809 1982.461 348.812" role="img" aria-label="Dada Gourmet" xmlns="http://www.w3.org/2000/svg"><title>Dada Gourmet</title><path fill-rule="nonzero" fill="currentColor" d="M 1054.648438 1965.539062 C 1076.578125 1965.539062 1091.199219 1982.464844 1091.199219 2002.46875 C 1091.199219 2022.859375 1076.578125 2039.398438 1054.648438 2039.398438 C 1032.722656 2039.398438 1018.101562 2022.859375 1018.101562 2002.46875 C 1018.101562 1982.464844 1032.722656 1965.539062 1054.648438 1965.539062 M 1054.648438 2104.414062 C 1116.203125 2104.414062 1160.445312 2061.710938 1160.445312 2002.851562 L 1160.445312 1817.808594 L 1091.199219 1817.808594 L 1091.199219 1911.292969 C 1079.265625 1904.753906 1065.039062 1900.523438 1050.800781 1900.523438 C 989.636719 1900.523438 948.855469 1941.300781 948.855469 2002.851562 C 948.855469 2058.632812 994.636719 2104.414062 1054.648438 2104.414062  M 1268.167969 1965.152344 C 1290.101562 1965.152344 1304.722656 1982.078125 1304.722656 2002.46875 C 1304.722656 2022.472656 1290.101562 2039.402344 1268.167969 2039.402344 C 1246.242188 2039.402344 1231.625 2022.472656 1231.625 2002.46875 C 1231.625 1982.078125 1246.242188 1965.152344 1268.167969 1965.152344 M 1256.628906 2104.414062 C 1278.945312 2104.414062 1296.257812 2097.105469 1308.566406 2084.410156 L 1308.566406 2098.644531 L 1373.96875 2098.644531 L 1373.96875 2002.082031 C 1373.96875 1943.222656 1329.726562 1900.136719 1268.167969 1900.136719 C 1208.160156 1900.136719 1162.378906 1946.300781 1162.378906 2002.082031 C 1162.378906 2058.25 1200.464844 2104.414062 1256.628906 2104.414062  M 1481.691406 1965.539062 C 1503.625 1965.539062 1518.242188 1982.464844 1518.242188 2002.46875 C 1518.242188 2022.859375 1503.625 2039.398438 1481.691406 2039.398438 C 1459.765625 2039.398438 1445.148438 2022.859375 1445.148438 2002.46875 C 1445.148438 1982.464844 1459.765625 1965.539062 1481.691406 1965.539062 M 1481.691406 2104.414062 C 1543.246094 2104.414062 1587.492188 2061.710938 1587.492188 2002.851562 L 1587.492188 1817.808594 L 1518.242188 1817.808594 L 1518.242188 1911.292969 C 1506.316406 1904.753906 1492.085938 1900.523438 1477.847656 1900.523438 C 1416.679688 1900.523438 1375.902344 1941.300781 1375.902344 2002.851562 C 1375.902344 2058.632812 1421.683594 2104.414062 1481.691406 2104.414062  M 1695.214844 1965.152344 C 1717.148438 1965.152344 1731.769531 1982.078125 1731.769531 2002.46875 C 1731.769531 2022.472656 1717.148438 2039.402344 1695.214844 2039.402344 C 1673.292969 2039.402344 1658.667969 2022.472656 1658.667969 2002.46875 C 1658.667969 1982.078125 1673.292969 1965.152344 1695.214844 1965.152344 M 1683.675781 2104.414062 C 1705.988281 2104.414062 1723.304688 2097.105469 1735.613281 2084.410156 L 1735.613281 2098.644531 L 1801.011719 2098.644531 L 1801.011719 2002.082031 C 1801.011719 1943.222656 1756.769531 1900.136719 1695.214844 1900.136719 C 1635.207031 1900.136719 1589.425781 1946.300781 1589.425781 2002.082031 C 1589.425781 2058.25 1627.507812 2104.414062 1683.675781 2104.414062  M 1920.078125 2084.046875 C 1937.285156 2084.046875 1951.984375 2078.105469 1963.867188 2066.21875 C 1975.753906 2054.023438 1981.695312 2039.320312 1981.695312 2022.117188 C 1981.695312 2004.914062 1975.753906 1990.214844 1963.867188 1978.328125 C 1951.984375 1966.128906 1937.285156 1960.1875 1920.078125 1960.1875 C 1902.875 1960.1875 1888.175781 1966.128906 1876.292969 1978.328125 C 1864.40625 1990.214844 1858.464844 2004.914062 1858.464844 2022.117188 C 1858.464844 2039.320312 1864.40625 2054.023438 1876.292969 2066.21875 C 1888.175781 2078.105469 1902.875 2084.046875 1920.078125 2084.046875 M 1981.695312 1943.925781 L 2002.339844 1943.925781 L 2002.339844 2094.058594 C 2002.339844 2116.574219 1994.519531 2134.40625 1979.195312 2147.226562 C 1963.867188 2160.054688 1945.414062 2166.621094 1923.832031 2166.621094 C 1887.238281 2166.621094 1862.53125 2153.796875 1849.707031 2128.460938 L 1867.847656 2118.140625 C 1877.230469 2137.21875 1895.996094 2146.601562 1923.832031 2146.601562 C 1959.800781 2146.601562 1981.695312 2126.273438 1981.695312 2094.058594 L 1981.695312 2069.660156 C 1967.308594 2092.492188 1946.355469 2104.066406 1918.515625 2104.066406 C 1896.308594 2104.066406 1877.230469 2096.246094 1861.277344 2080.292969 C 1845.640625 2064.34375 1837.820312 2044.949219 1837.820312 2022.117188 C 1837.820312 1999.285156 1845.640625 1979.894531 1861.277344 1963.941406 C 1877.230469 1947.992188 1896.308594 1940.171875 1918.515625 1940.171875 C 1946.355469 1940.171875 1967.308594 1951.746094 1981.695312 1974.574219 Z M 1981.695312 1943.925781  M 2101.804688 2084.046875 C 2119.007812 2084.046875 2133.710938 2078.105469 2145.59375 2066.21875 C 2157.480469 2054.023438 2163.425781 2039.320312 2163.425781 2022.117188 C 2163.425781 2004.914062 2157.480469 1990.214844 2145.59375 1978.328125 C 2133.710938 1966.128906 2119.007812 1960.1875 2101.804688 1960.1875 C 2084.605469 1960.1875 2069.902344 1966.128906 2058.015625 1978.328125 C 2046.132812 1990.214844 2040.1875 2004.914062 2040.1875 2022.117188 C 2040.1875 2039.320312 2046.132812 2054.023438 2058.015625 2066.21875 C 2069.902344 2078.105469 2084.605469 2084.046875 2101.804688 2084.046875 M 2101.804688 2104.066406 C 2078.972656 2104.066406 2059.269531 2096.246094 2043.316406 2080.605469 C 2027.367188 2064.65625 2019.546875 2045.261719 2019.546875 2022.117188 C 2019.546875 1998.972656 2027.367188 1979.582031 2043.316406 1963.941406 C 2059.269531 1947.992188 2078.972656 1940.171875 2101.804688 1940.171875 C 2124.640625 1940.171875 2144.03125 1947.992188 2159.980469 1963.941406 C 2175.933594 1979.582031 2184.066406 1998.972656 2184.066406 2022.117188 C 2184.066406 2045.261719 2175.933594 2064.65625 2159.980469 2080.605469 C 2144.03125 2096.246094 2124.640625 2104.066406 2101.804688 2104.066406  M 2311.371094 1943.925781 L 2332.015625 1943.925781 L 2332.015625 2100.3125 L 2311.371094 2100.3125 L 2311.371094 2075.917969 C 2299.796875 2094.683594 2282.28125 2104.066406 2258.824219 2104.066406 C 2220.980469 2104.066406 2197.519531 2079.042969 2197.519531 2039.945312 L 2197.519531 1943.925781 L 2218.164062 1943.925781 L 2218.164062 2039.945312 C 2218.164062 2067.785156 2233.488281 2084.046875 2260.699219 2084.046875 C 2290.726562 2084.046875 2311.371094 2065.59375 2311.371094 2025.871094 Z M 2311.371094 1943.925781  M 2379.25 1969.886719 C 2388.945312 1950.804688 2405.207031 1941.421875 2428.667969 1941.421875 L 2428.667969 1961.4375 C 2400.203125 1961.4375 2379.25 1977.390625 2379.25 2013.359375 L 2379.25 2100.3125 L 2358.605469 2100.3125 L 2358.605469 1943.925781 L 2379.25 1943.925781 Z M 2379.25 1969.886719  M 2664.816406 2002.726562 L 2664.816406 2100.3125 L 2644.171875 2100.3125 L 2644.171875 2002.726562 C 2644.171875 1975.511719 2628.847656 1960.1875 2606.011719 1960.1875 C 2580.054688 1960.1875 2562.539062 1977.078125 2562.539062 2013.671875 L 2562.539062 2100.3125 L 2541.894531 2100.3125 L 2541.894531 2002.726562 C 2541.894531 1975.203125 2527.820312 1960.1875 2505.300781 1960.1875 C 2480.277344 1960.1875 2460.257812 1977.390625 2460.257812 2013.671875 L 2460.257812 2100.3125 L 2439.617188 2100.3125 L 2439.617188 1943.925781 L 2460.257812 1943.925781 L 2460.257812 1966.757812 C 2471.519531 1948.929688 2487.472656 1940.171875 2508.113281 1940.171875 C 2530.636719 1940.171875 2546.585938 1949.554688 2555.65625 1968.632812 C 2566.917969 1949.554688 2583.808594 1940.171875 2606.328125 1940.171875 C 2641.355469 1940.171875 2664.816406 1964.253906 2664.816406 2002.726562  M 2699.542969 2012.421875 L 2816.207031 2012.421875 C 2814.015625 1995.847656 2807.761719 1983.023438 2797.125 1973.949219 C 2786.492188 1964.878906 2773.980469 1960.1875 2759.90625 1960.1875 C 2727.378906 1960.1875 2703.609375 1981.457031 2699.542969 2012.421875 M 2815.894531 1964.878906 C 2830.28125 1981.144531 2837.476562 2000.535156 2837.476562 2022.742188 C 2837.476562 2024.933594 2837.164062 2028.375 2836.851562 2032.4375 L 2699.542969 2032.4375 C 2703.609375 2064.03125 2728.316406 2084.046875 2761.785156 2084.046875 C 2785.554688 2084.046875 2803.382812 2073.414062 2812.140625 2057.460938 L 2830.28125 2068.097656 C 2816.519531 2090.304688 2791.808594 2104.066406 2761.472656 2104.066406 C 2736.761719 2104.066406 2716.746094 2096.246094 2701.417969 2080.921875 C 2686.089844 2065.59375 2678.269531 2045.890625 2678.269531 2022.117188 C 2678.269531 1998.660156 2685.78125 1979.269531 2701.105469 1963.628906 C 2716.429688 1947.992188 2735.824219 1940.171875 2759.90625 1940.171875 C 2783.050781 1940.171875 2801.820312 1948.304688 2815.894531 1964.878906  M 2931.316406 1963.941406 L 2886.273438 1963.941406 L 2886.273438 2058.710938 C 2886.273438 2085.609375 2901.289062 2083.421875 2931.316406 2082.171875 L 2931.316406 2100.3125 C 2887.527344 2106.882812 2865.628906 2094.996094 2865.628906 2058.710938 L 2865.628906 1963.941406 L 2832.789062 1963.941406 L 2832.789062 1943.925781 L 2865.628906 1943.925781 L 2865.628906 1906.390625 L 2886.273438 1900.136719 L 2886.273438 1943.925781 L 2931.316406 1943.925781 Z M 2931.316406 1963.941406 "></path></svg><span class="yg-kilit-alt" aria-hidden="true"><i class="fa-solid fa-route" aria-hidden="true"></i> Route</span></span></a>
+    
+        <span class="yg-sep"></span>
+    <b class="yg-title" title="TEST-Rota İzmir Aydın Antalya 16.53">TEST-Rota İzmir Aydın Antalya 16.53</b>
+      </div>
+    
+    
+  <a class="yg-close" href="../../" aria-label="Kapat ve ana sayfaya dön">
+    <i class="fa-solid fa-xmark"></i> Kapat
+  </a>
+</header>
+
+<!-- ===== SPLIT: SOL PANEL + TAM-EKRAN HARİTA ===== -->
+<div class="yg-app" style="--locb: 224px; --dashh: 220px;">
+
+  <!-- SOL PANEL (Dock) · mobilde alttan çekilen bottom-sheet -->
+  <aside class="yg-panel">
+    <div class="yg-sheet-grip" role="button" tabindex="0"></div>
+    <!-- PEEK özet chip — yalnız mobil + peek -->
+    <button class="yg-sheet-ctx" id="ygSheetCtx" type="button">
+      <span class="yg-sheet-ctx-txt">
+        <span class="yg-sheet-ctx-main" id="ygSheetCtxMain">İzmir → Antalya</span>
+        <span class="yg-sheet-ctx-sub" id="ygSheetCtxSub">364 km · 10 mekân</span>
+      </span>
+      <span class="yg-sheet-ctx-cta">Listeyi Gör</span>
+      <i class="fa-solid fa-chevron-up yg-sheet-ctx-go" aria-hidden="true"></i>
+    </button>
+
+    <div class="yg-viewtoggle" id="ygViewToggle" role="group" aria-label="Görünüm">
+      <button type="button" data-v="map"><i class="fa-solid fa-map-location-dot"></i> Haritayı Gör</button>
+      <button type="button" data-v="list" class="is-active"><i class="fa-solid fa-list-ul"></i> Listeyi Gör</button>
+    </div>
+
+    <div class="yg-tabs" role="tablist">
+      <button class="yg-tab is-active" id="tabRoute" role="tab" aria-selected="true">
+        <i class="fa-solid fa-route"></i> Rota Kur
+      </button>
+      <button class="yg-tab" id="tabSaved" role="tab" aria-selected="false">
+        <i class="fa-solid fa-bookmark"></i> Güzergâhlarım <span class="yg-tab-cnt" id="savedCnt" hidden="">0</span>
+      </button>
+    </div>
+
+    <div class="yg-views">
+
+      <!-- VIEW A: ROTA KUR -->
+      <section class="yg-view is-active rm-durak-katli" id="viewRoute" role="tabpanel" aria-labelledby="tabRoute">
+
+        <div class="yg-intro">
+          <h1 class="yg-h1">TEST-Rota İzmir Aydın Antalya 16.53</h1>
+          
+          <p class="yg-lede">Nereden nereye gittiğini seç; rotana en az sapmayla ulaşabileceğin Dada Gourmet duraklarını keşfet.</p>
+        </div>
+
+        <div class="yg-demo" id="ygDemo">
+          <div class="yg-demo-h"><i class="fa-solid fa-flask" aria-hidden="true"></i> Demo sürümü</div>
+          <p class="yg-demo-note" id="ygDemoNote">Rota düz çizgi tahmini (rota sağlayıcısı kapalı) ile çiziliyor. Bu sürümde: sapma süreleri gerçek yol ağı yerine tahmin · ücretli yol bilgisi yok · feribot bilgisi yok · trafik bilgisi yok.</p>
+        </div>
+
+        <div class="yg-pilots-block">
+          <span class="yg-eyebrow">Pilot güzergâhlar</span>
+          <div class="yg-pilots has-scroll-r" id="ygPilots" data-scroll-fade="" data-sf-wired="1"><button class="yg-pilot" type="button" data-p="0">İstanbul – Ankara</button><button class="yg-pilot" type="button" data-p="1">İstanbul – Trabzon</button><button class="yg-pilot" type="button" data-p="2">İstanbul – Batman</button><button class="yg-pilot" type="button" data-p="3">İstanbul – Antalya</button><button class="yg-pilot" type="button" data-p="4">İstanbul – Gaziantep</button><button class="yg-pilot" type="button" data-p="5">İstanbul – Bursa</button></div>
+        </div>
+
+        <div class="yg-sec-head">
+          <span class="yg-eyebrow">Güzergâh</span>
+          
+          <div class="yg-sec-actions has-scroll-r" data-scroll-fade="" data-sf-wired="1">
+            <button class="yg-newroute" id="ygNewRoute" type="button"><i class="fa-solid fa-rotate-left"></i> Yeni Rota Oluştur</button>
+            <button class="yg-newroute" id="ygUseLocation" type="button" title="Konumumu kullan">
+              <i class="fa-solid fa-location-crosshairs"></i> Konumumu kullan
+            </button>
+            <button class="yg-reverse" id="ygReverse" type="button" disabled="" title="Başlangıç ve Varışı Değiştir">
+              <i class="fa-solid fa-arrow-right-arrow-left"></i> Başlangıç ve Varışı Değiştir
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="rm-durak-ozet" aria-controls="ygRouteStops" aria-expanded="false" aria-label="Güzergâh durakları: İzmir, Aydın, Antalya. Durakları düzenlemek için aç"><i class="fa-solid fa-route" aria-hidden="true"></i><span class="rm-durak-metin">İzmir → Aydın → Antalya</span><span class="rm-durak-ek"></span><i class="fa-solid fa-chevron-down rm-durak-ok" aria-hidden="true"></i></button><div class="yg-route" id="ygRouteStops">
+          <!-- TEK TİP DURAK LİSTESİ (1, 2, 3… seçim sırasına göre) -->
+          <ul class="yg-stop-list" id="ygStopList"><li class="yg-stop" draggable="true" data-i="0"><span class="yg-marker station" aria-hidden="true">1</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="0" autocomplete="off" placeholder="Nereden? İl veya ilçe" aria-label="Nereden?" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-2rysutv"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-2rysutv" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır"><i class="fa-solid fa-trash-can"></i></button></div></li><li class="yg-stop is-mid" draggable="true" data-i="1"><span class="yg-marker station" aria-hidden="true">2</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="1" autocomplete="off" placeholder="Ara durak — il veya ilçe" aria-label="1. ara durak" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-yit79rf"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-yit79rf" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır"><i class="fa-solid fa-trash-can"></i></button></div><div class="yg-stop-wait"><label><i class="fa-regular fa-clock"></i> Tahmini bekleme<select class="yg-wait-sel" data-i="1"><option value="15">15 dk</option><option value="30">30 dk</option><option value="45" selected="">45 dk</option><option value="60">60 dk</option><option value="90">90 dk</option></select></label><span class="yg-stop-add-t">Rotaya +45 dk</span></div></li><li class="yg-stop" draggable="true" data-i="2"><span class="yg-marker station" aria-hidden="true">3</span><div class="yg-stop-body"><div class="yg-field"><input type="text" class="yg-stop-input" data-i="2" autocomplete="off" placeholder="Nereye? İl veya ilçe" aria-label="Nereye?" data-dada-ac-bound="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dada-ac-3vdhx4w"><button class="yg-stop-clear" type="button" tabindex="-1" aria-label="Seçimi temizle"><i class="fa-solid fa-xmark"></i></button><div class="ac-panel" hidden="" id="dada-ac-3vdhx4w" role="listbox"></div></div><span class="yg-grip" aria-hidden="true" title="Sürükle"><i class="fa-solid fa-grip-vertical"></i></span><button class="yg-stop-x" type="button" aria-label="Durağı kaldır" title="Durağı kaldır"><i class="fa-solid fa-trash-can"></i></button></div></li></ul>
+
+          <!-- §3 + durak ekle (en fazla 3 ara durak) -->
+          <div class="yg-add-row">
+            <span class="yg-add-dot" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+            <button class="yg-add" id="ygStopAdd" type="button" title=""><i class="fa-solid fa-plus"></i> Ara Durak Ekle</button>
+          </div>
+        </div>
+
+        <div class="yg-summary" id="ygSummary">
+          <div class="yg-divider"></div>
+          <div class="yg-sum-card">
+            <div class="yg-sum-figs"><b id="ygKm">364</b><span id="ygKmUnit">km</span></div>
+            <div class="yg-sum-grid" id="ygSumGrid"><div class="yg-sum-row acc"><span class="yg-sum-k"><i class="fa-solid fa-triangle-exclamation"></i> Rota kaynağı</span><span class="yg-sum-v">Yaklaşık — düz çizgi tahmini (rota sağlayıcısı kapalı)</span></div><div class="yg-sum-row"><span class="yg-sum-k"><i class="fa-solid fa-clock"></i> Tahmini yolculuk süresi</span><span class="yg-sum-v">6sa 37dk</span></div><div class="yg-sum-row"><span class="yg-sum-k"><i class="fa-solid fa-flag-checkered"></i> Tahmini varış saati</span><span class="yg-sum-v">03:54</span></div><div class="yg-sum-row"><span class="yg-sum-k"><i class="fa-solid fa-route"></i> Seçilen rota türü</span><span class="yg-sum-v">En Hızlı</span></div><div class="yg-sum-row"><span class="yg-sum-k"><i class="fa-solid fa-city"></i> Rotadaki şehirler</span><span class="yg-sum-v">İzmir · Aydın · Denizli · Burdur · Antalya</span></div><div class="yg-sum-row"><span class="yg-sum-k"><i class="fa-solid fa-utensils"></i> Rotadaki mekân sayısı</span><span class="yg-sum-v">10</span></div><div class="yg-sum-row acc"><span class="yg-sum-k"><i class="fa-solid fa-location-dot"></i> Seçilen gastronomi durağı</span><span class="yg-sum-v">1 mekân</span></div><div class="yg-sum-row acc"><span class="yg-sum-k"><i class="fa-solid fa-hourglass-half"></i> Duraklarla birlikte toplam süre</span><span class="yg-sum-v">8sa 11dk</span></div><div class="yg-sum-row acc"><span class="yg-sum-k"><i class="fa-solid fa-plus"></i> Yolculuğa eklenen süre</span><span class="yg-sum-v">1sa 34dk</span></div><div class="yg-sum-row acc"><span class="yg-sum-k"><i class="fa-solid fa-plus"></i> Eklenen toplam mesafe</span><span class="yg-sum-v">4 km</span></div></div>
+            <div class="yg-sum-note" id="ygNote"><i class="fa-solid fa-utensils"></i><span><b>10</b> mekân bu rotada (7 yol üstü, 3 yola yakın) — aşağıdaki kadranda.</span></div>
+          </div>
+        </div>
+
+        
+        
+        <section class="yg-iller" id="ygIller" aria-label="İl kartları"><div class="yg-katman-bas"><button type="button" class="yg-iller-bas" id="ygIllerBas"><span class="yg-eyebrow">Geçtiğin şehirler</span><span class="yg-iller-ozet" id="ygIllerOzet">5 il · 0 tescilli ürün</span></button></div><div class="yg-fl-chips yg-il-secici has-scroll-r" id="ygIlSecici" role="tablist" aria-label="Geçtiğin şehirler, rota sırasıyla" data-scroll-fade="" data-sf-wired="1"><button type="button" role="tab" class="yg-fl-chip yg-il-sec" data-il-sec="İzmir" aria-selected="false" aria-controls="ygIlKart" tabindex="-1" disabled="" title="Bu ilde tescilli ürün kaydı yok">İzmir <span class="yg-sv-kn">0</span></button><button type="button" role="tab" class="yg-fl-chip yg-il-sec" data-il-sec="Aydın" aria-selected="false" aria-controls="ygIlKart" tabindex="-1" disabled="" title="Bu ilde tescilli ürün kaydı yok">Aydın <span class="yg-sv-kn">0</span></button><button type="button" role="tab" class="yg-fl-chip yg-il-sec" data-il-sec="Denizli" aria-selected="false" aria-controls="ygIlKart" tabindex="-1" disabled="" title="Bu ilde tescilli ürün kaydı yok">Denizli <span class="yg-sv-kn">0</span></button><button type="button" role="tab" class="yg-fl-chip yg-il-sec" data-il-sec="Burdur" aria-selected="false" aria-controls="ygIlKart" tabindex="-1" disabled="" title="Bu ilde tescilli ürün kaydı yok">Burdur <span class="yg-sv-kn">0</span></button><button type="button" role="tab" class="yg-fl-chip yg-il-sec" data-il-sec="Antalya" aria-selected="false" aria-controls="ygIlKart" tabindex="-1" disabled="" title="Bu ilde tescilli ürün kaydı yok">Antalya <span class="yg-sv-kn">0</span></button></div><div class="yg-il-liste" id="ygIlKart" role="tabpanel"></div></section>
+
+        
+        <section class="yg-aktar" id="ygAktar" aria-label="Navigasyona aktar"><div class="yg-katman-bas"><span class="yg-eyebrow">Navigasyona Aktar</span><span class="yg-aktar-sayi" id="ygAktarSayi">4 nokta · 2 ara durak</span></div><div class="yg-aktar-liste" id="ygAktarListe"><a class="yg-aktar-bag" href="https://www.google.com/maps/dir/?api=1&amp;origin=38.42900%2C27.13420&amp;destination=36.88710%2C30.70320&amp;waypoints=37.84700%2C27.84540%7C36.88116%2C30.66334&amp;travelmode=driving" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google" aria-hidden="true"></i><span><b>Google Maps</b></span><i class="fa-solid fa-arrow-up-right-from-square yg-aktar-ok" aria-hidden="true"></i></a><a class="yg-aktar-bag" href="https://maps.apple.com/directions?source=38.42900%2C27.13420&amp;destination=36.88710%2C30.70320&amp;waypoint=37.84700%2C27.84540&amp;waypoint=36.88116%2C30.66334&amp;mode=driving" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-apple" aria-hidden="true"></i><span><b>Apple Maps</b></span><i class="fa-solid fa-arrow-up-right-from-square yg-aktar-ok" aria-hidden="true"></i></a><a class="yg-aktar-bag" href="https://yandex.com.tr/maps/?rtext=38.42900,27.13420~37.84700,27.84540~36.88116,30.66334~36.88710,30.70320&amp;rtt=auto" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-yandex" aria-hidden="true"></i><span><b>Yandex</b></span><i class="fa-solid fa-arrow-up-right-from-square yg-aktar-ok" aria-hidden="true"></i></a><button type="button" class="yg-aktar-bag" data-tek-bag="/dada-route/20?rota=%5B%5B%22%C4%B0zmir%22%2C38.429%2C27.1342%5D%2C%5B%22Ayd%C4%B1n%22%2C37.847%2C27.8454%5D%2C%5B%227%20Mehmet%20Restaurant%22%2C36.88116%2C30.66334%2C%7B%22m%22%3A156%7D%5D%2C%5B%22Antalya%22%2C36.8871%2C30.7032%5D%5D"><i class="fa-solid fa-link" aria-hidden="true"></i><span><b>Tek rota bağlantısı</b><small>4 nokta, üç navigasyon uygulaması</small></span></button></div><p class="yg-aktar-not" id="ygAktarNot">Apple Maps çok durağı iOS 18.4 ve macOS 15.4 sonrasında açar. Yandex uygulaması yalnız kalkış ve varışı alabilir.</p></section>
+        
+        
+        <section class="yg-katman" aria-labelledby="ygKgArac"><div class="yg-katman-bas"><span class="yg-eyebrow" id="ygKgArac">Yakıt · Şarj</span></div><div class="yg-katman-grup" role="group" aria-labelledby="ygKgArac"><div class="sekmeler esit yg-arac" role="group" aria-labelledby="ygKgArac"><button type="button" class="sekme" data-arac="yakit" aria-pressed="false" aria-controls="ygYakit"><i class="fa-solid fa-gas-pump" aria-hidden="true"></i>Yakıtlı</button><button type="button" class="sekme" data-arac="elektrikli" aria-pressed="false" aria-controls="ygSarjKart"><i class="fa-solid fa-bolt" aria-hidden="true"></i>Elektrikli</button></div><section class="yg-sarj yg-yakit" id="ygYakit" aria-label="Yakıt istasyonları" hidden=""><div id="ygYakitBody"><div class="yg-sarj-filters" id="ygYakitSuzgec" role="group" aria-label="Yakıt markası" hidden=""><label>Marka <div class="vt-dd"><button type="button" class="fk-select vt-dd-btn" id="ygDd1" aria-haspopup="listbox" aria-expanded="false" aria-controls="ygDdL1" aria-label="Yakıt markası: Tüm markalar"><span class="vt-dd-metin">Tüm markalar</span></button><div class="vt-dd-menu" id="ygDdL1" role="listbox" tabindex="-1" hidden="" aria-label="Yakıt markası"><div id="ygDdO1-0" role="option" class="vt-dd-opt" aria-selected="true">Tüm markalar</div><div class="vt-dd-devam" aria-hidden="true"><span class="vt-dd-ok" title="Aşağıda devamı var"></span></div></div><select id="ygYakitMarka" aria-label="Yakıt markası" hidden="" tabindex="-1"><option value="">Tüm markalar</option></select></div></label></div><p id="ygYakitStatus" class="yg-sarj-status" role="status" aria-live="polite">Rotanı çizince yakıt istasyonları burada görünecek.</p><div id="ygYakitDetail" class="yg-sarj-detail" role="region" aria-label="Seçilen yakıt istasyonu" hidden=""></div><ol id="ygYakitList" class="yg-sarj-list"></ol><p class="yg-aktar-not yg-kaynak-not" id="ygYakitKaynak">Kaynak: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap katkıcıları</a> · ODbL 1.0</p></div></section>
+        <section class="yg-sarj" id="ygSarjKart" aria-label="Şarj durakları" hidden="">
+          <div id="ygSarjBody">
+            
+            <div class="yg-sarj-filters" role="group" aria-label="Şarj türü">
+              <label>Tür <div class="vt-dd"><button type="button" class="fk-select vt-dd-btn" id="ygDd2" aria-haspopup="listbox" aria-expanded="false" aria-controls="ygDdL2" aria-label="Şarj türü: Tümü"><span class="vt-dd-metin">Tümü</span></button><div class="vt-dd-menu" id="ygDdL2" role="listbox" tabindex="-1" hidden="" aria-label="Şarj türü"><div id="ygDdO2-0" role="option" class="vt-dd-opt" aria-selected="true">Tümü</div><div id="ygDdO2-1" role="option" class="vt-dd-opt" aria-selected="false">DC hızlı</div><div id="ygDdO2-2" role="option" class="vt-dd-opt" aria-selected="false">AC</div><div class="vt-dd-devam" aria-hidden="true"><span class="vt-dd-ok" title="Aşağıda devamı var"></span></div></div><select id="ygSarjTur" aria-label="Şarj türü" hidden="" tabindex="-1"><option value="tum">Tümü</option><option value="DC">DC hızlı</option><option value="AC">AC</option></select></div></label>
+              <label>En az <div class="vt-dd"><button type="button" class="fk-select vt-dd-btn" id="ygDd3" aria-haspopup="listbox" aria-expanded="false" aria-controls="ygDdL3" aria-label="En az şarj gücü: Tüm güçler"><span class="vt-dd-metin">Tüm güçler</span></button><div class="vt-dd-menu" id="ygDdL3" role="listbox" tabindex="-1" hidden="" aria-label="En az şarj gücü"><div id="ygDdO3-0" role="option" class="vt-dd-opt" aria-selected="true">Tüm güçler</div><div id="ygDdO3-1" role="option" class="vt-dd-opt" aria-selected="false">50 kW</div><div id="ygDdO3-2" role="option" class="vt-dd-opt" aria-selected="false">150 kW</div><div class="vt-dd-devam" aria-hidden="true"><span class="vt-dd-ok" title="Aşağıda devamı var"></span></div></div><select id="ygSarjKw" aria-label="En az şarj gücü" hidden="" tabindex="-1"><option value="0">Tüm güçler</option><option value="50">50 kW</option><option value="150">150 kW</option></select></div></label>
+            </div>
+            <p id="ygSarjStatus" class="yg-sarj-status" role="status" aria-live="polite">Rotanı çizince şarj durakları burada görünecek.</p>
+            <div id="ygSarjDetail" class="yg-sarj-detail" role="region" aria-label="Seçilen şarj istasyonu" hidden=""></div>
+            <ol id="ygSarjList" class="yg-sarj-list"></ol>
+            
+            <p class="yg-aktar-not yg-kaynak-not">Kaynak: <a href="https://openchargemap.org" target="_blank" rel="noopener noreferrer">Open Charge Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+          </div>
+        </section></div></section>
+
+        <!-- MOBİL browse keşfi -->
+        <button class="yg-browse-cta" id="ygBrowseCta" type="button" hidden="">
+          <span class="yg-browse-cta-l"><i class="fa-solid fa-utensils"></i> <span><b id="ygBrowseCnt">0</b> mekân bu rotada</span></span>
+          <span class="yg-browse-cta-go">Haritada gör <i class="fa-solid fa-arrow-right"></i></span>
+        </button>
+
+        <div class="yg-alts" id="ygAlts" hidden="">
+          <div class="yg-alts-h">Alternatif rotalar</div>
+          <div id="ygAltList"></div>
+        </div>
+
+        <div class="yg-corr yg-tol-kaydirici" id="ygCorr" style="--tol-n: 3; --tol-i: 2;">
+          <div class="yg-corr-top">
+            <span class="yg-corr-h">Sapma toleransı</span>
+          <span class="yg-tol-deger-kap"><span class="yg-tol-ayrac" aria-hidden="true">·</span><b class="yg-tol-deger" id="ygTolDeger">10 dk</b></span></div>
+          <div class="yg-tol-chips" id="ygTolChips" data-scroll-fade="" data-sf-wired="1"><button class="yg-tol-chip" type="button" data-tol="tam">Tam Yol Üstü</button><button class="yg-tol-chip" type="button" data-tol="dk5">En Fazla 5 Dakika Sapma</button><button class="yg-tol-chip is-active" type="button" data-tol="dk10">En Fazla 10 Dakika Sapma</button><button class="yg-tol-chip" type="button" data-tol="dk20">En Fazla 20 Dakika Sapma</button><button class="yg-tol-chip" type="button" data-tol="ozel">Özel Mesafe Seç</button></div><div class="yg-tol-kutu"><div class="yg-tol-ray" id="ygTolRay"><input type="range" id="ygTolRange" min="0" max="3" step="1" value="0" aria-label="Sapma toleransı" aria-valuetext="10 dakika sapma"></div><button type="button" class="yg-tol-ozel" id="ygTolOzel" aria-pressed="false" aria-controls="ygTolCustom"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i><span>Özel km</span></button><div class="yg-tol-duraklar" aria-hidden="true"><span data-i="0" style="--i:0">Tam yol üstü</span><span data-i="1" style="--i:1">5</span><span data-i="2" style="--i:2" class="is-on">10</span><span data-i="3" style="--i:3">20 dk</span></div></div>
+          <div class="yg-tol-custom" id="ygTolCustom" hidden="">
+            <div class="yg-corr-top">
+              <span class="yg-corr-h">Rotadan en fazla uzaklık</span>
+              <span class="yg-corr-val" id="ygCorrVal">12 km</span>
+            </div>
+            <input type="range" id="ygCorrSlider" min="2" max="30" step="1" value="12" aria-label="Rotadan en fazla uzaklık (km)" style="--dolu: 0.35714285714285715; --thumb: var(--yellow);">
+          </div>
+          <div class="yg-corr-counts">
+            <div class="yg-cc on"><b id="ygCntOn">7</b><span>Yol üstü</span></div>
+            <div class="yg-cc near"><b id="ygCntNear">3</b><span>Yola yakın</span></div>
+          </div>
+        </div>
+
+        <div class="yg-quick" id="ygQuickWrap">
+          <div class="yg-quick-h">Hızlı filtreler</div>
+          <div class="yg-fl-chips has-scroll-r" id="ygQuickFilters" data-scroll-fade="" data-sf-wired="1"><button class="yg-fl-chip is-active" type="button" data-f="all">Tümü</button><button class="yg-fl-chip" type="button" data-f="tam">Tam Yol Üstü</button><button class="yg-fl-chip" type="button" data-f="dk5">5 Dakikaya Kadar Sapma</button><button class="yg-fl-chip" type="button" data-f="dk10">10 Dakikaya Kadar Sapma</button><button class="yg-fl-chip" type="button" data-f="dk20">20 Dakikaya Kadar Sapma</button><button class="yg-fl-chip" type="button" data-f="acik">Şu An Açık</button><button class="yg-fl-chip" type="button" data-f="kahvalti" hidden="">Kahvaltı</button><button class="yg-fl-chip" type="button" data-f="ogle">Öğle Yemeği</button><button class="yg-fl-chip" type="button" data-f="aksam">Akşam Yemeği</button><button class="yg-fl-chip" type="button" data-f="kahve" hidden="">Kahve</button><button class="yg-fl-chip" type="button" data-f="tatli" hidden="">Tatlı</button><button class="yg-fl-chip" type="button" data-f="yoresel">Yöresel Lezzet</button><button class="yg-fl-chip" type="button" data-f="hizli" hidden="">Hızlı Mola</button><button class="yg-fl-chip" type="button" data-f="aile" hidden="">Aileye Uygun</button></div>
+        </div>
+
+        <!-- GÜZERGÂHIMDAKİ MEKÂNLAR (seçili mekân koleksiyonu; durak DEĞİL) -->
+        <div class="yg-mine is-loaded" id="ygMine">
+          <div class="yg-mine-head">
+            <span class="yg-mine-h">Güzergâhımdaki mekânlar</span>
+            <span class="yg-mine-cnt" id="ygMineCnt">1</span>
+          </div>
+          <div class="yg-mine-sub" id="ygMineSub"><b>Bu güzergâh</b> için eklediğin mekânlar — satıra dokun: ziyaret işaretle</div>
+          <div class="yg-mine-empty" id="ygMineEmpty" hidden="">
+            <i class="fa-solid fa-utensils"></i>
+            <span>Henüz mekân eklemedin. Aşağıdaki kadrandan bir mekâna dokun, Güzergâha Ekle ile buraya taşı.</span>
+          </div>
+          <ul class="yg-mine-list" id="ygMineList"><li class="yg-mine-card" data-i="0" role="button" tabindex="0" aria-pressed="false" title="Ziyaret ettim"><span class="yg-mine-media" style="background-image:url('../../medya/828')"></span><span class="yg-mine-info"><span class="yg-mine-name">7 Mehmet Restaurant</span><span class="yg-mine-loc">Muratpaşa · Antalya</span></span><button class="yg-mine-x" type="button" aria-label="Mekânı çıkar"><i class="fa-solid fa-xmark"></i></button></li></ul>
+        </div>
+
+        <div class="yg-plan" id="ygPlan">
+          <div class="yg-divider"></div>
+          <div class="yg-plan-h"><i class="fa-solid fa-list-ol" aria-hidden="true"></i> Güzergâh Planım</div>
+          <ul class="yg-plan-list" id="ygPlanList"><li class="yg-pl-row" data-i="0"><span class="yg-pl-no">1</span><div class="yg-pl-main"><span class="yg-pl-name">7 Mehmet Restaurant</span><span class="yg-pl-loc">Antalya</span><span class="yg-pl-facts"><span><i class="fa-solid fa-arrows-left-right"></i> Rotadan 2 km · yolculuğa yaklaşık 4 dakika ekler</span><span><i class="fa-solid fa-flag-checkered"></i> Tahmini varış 03:01</span><span class="yg-pl-unverified"><i class="fa-regular fa-circle-question"></i> Çalışma saati doğrulanmadı</span></span><label class="yg-pl-stay"><i class="fa-regular fa-clock"></i> Önerilen mola<select class="yg-pl-stay-sel" data-i="0"><option value="15">15 dk</option><option value="30">30 dk</option><option value="45" selected="">45 dk</option><option value="60">60 dk</option><option value="90">90 dk</option></select></label></div><div class="yg-pl-acts"><button class="yg-pl-up" type="button" aria-label="Yukarı taşı" disabled=""><i class="fa-solid fa-chevron-up"></i></button><button class="yg-pl-down" type="button" aria-label="Aşağı taşı" disabled=""><i class="fa-solid fa-chevron-down"></i></button><button class="yg-pl-x" type="button" aria-label="Rotadan çıkar"><i class="fa-solid fa-xmark"></i></button></div></li></ul>
+          <div class="yg-plan-foot" id="ygPlanFoot"><div class="yg-pl-sum"><div><span>Normal yolculuk</span><b>6sa 37dk</b></div><div><span>Duraklarla birlikte</span><b>8sa 11dk</b></div><div><span>Eklenen süre</span><b>1sa 34dk</b></div><div><span>Eklenen mesafe</span><b>4 km</b></div></div><div class="yg-pl-cta"><button class="yg-pl-share" type="button"><i class="fa-solid fa-share-nodes"></i> Paylaş</button><button class="yg-pl-maps" type="button"><i class="fa-solid fa-diamond-turn-right"></i> Harita Uygulamasında Aç</button></div></div>
+        </div>
+
+                <!-- GÜZERGÂHIMI KAYDET -->
+        <div class="yg-save" id="ygSave">
+          <div class="yg-divider"></div>
+          <div class="yg-save-ctx" id="ygSaveCtx" hidden="">
+            <i class="fa-solid fa-route" aria-hidden="true"></i>
+            <span>Yüklü güzergâh: <b id="ygSaveCtxName">—</b></span>
+          </div>
+          <label class="yg-save-lbl" for="ygSaveName">Güzergâh adı</label>
+          <div class="yg-save-field">
+            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            <input type="text" id="ygSaveName" class="yg-save-name" maxlength="64" autocomplete="off" aria-label="Güzergâh adı" placeholder="Kalkış → Varış">
+          </div>
+          <button class="yg-save-btn" id="ygSaveBtn" type="button"><i class="fa-regular fa-bookmark" id="ygSaveBtnIco"></i> <span id="ygSaveBtnTxt">Güzergâhımı Kaydet</span></button>
+        </div>
+        
+        <div class="yg-empty" id="ygStart" hidden="">
+          <div class="yg-empty-ico"><i class="fa-solid fa-map-location-dot"></i></div>
+          <h3>Bu rotada henüz durak yok.</h3>
+          <p>Rotana durak eklendiğinde kalkış, varış ve aradaki duraklar burada ve haritada görünür.</p>
+          <p class="yg-empty-sub">Kalkış ve varış noktanı seçtiğinde rota mesafesi, tahmini süre ve yol üstü mekânlar burada görünecek.</p>
+        </div>
+      </section>
+
+      <!-- VIEW B: TÜM ROTA MEKÂNLARI ("Tümünü Gör" push view) -->
+      <section class="yg-view" id="viewAll" role="tabpanel" hidden="">
+        <div class="yg-all-head">
+          <div class="yg-bc">
+            <button class="yg-bc-back" id="ygAllBack" type="button"><i class="fa-solid fa-chevron-left"></i> Geri</button>
+            <span class="yg-bc-cur">Tüm Mekânlar</span>
+          </div>
+          <div class="yg-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="ygAllSearch" autocomplete="off" placeholder="Mekân ara…" aria-label="Mekân ara">
+          </div>
+          <div class="yg-fl-chips" id="ygAllChips" data-scroll-fade="" data-sf-wired="1"><button class="yg-fl-chip is-active" type="button" data-f="all">Tümü</button><button class="yg-fl-chip" type="button" data-f="tam">Tam Yol Üstü</button><button class="yg-fl-chip" type="button" data-f="dk5">5 Dakikaya Kadar Sapma</button><button class="yg-fl-chip" type="button" data-f="dk10">10 Dakikaya Kadar Sapma</button><button class="yg-fl-chip" type="button" data-f="dk20">20 Dakikaya Kadar Sapma</button><button class="yg-fl-chip" type="button" data-f="acik">Şu An Açık</button><button class="yg-fl-chip" type="button" data-f="ogle">Öğle Yemeği</button><button class="yg-fl-chip" type="button" data-f="aksam">Akşam Yemeği</button><button class="yg-fl-chip" type="button" data-f="yoresel">Yöresel Lezzet</button><button class="yg-fl-chip is-bos" type="button" data-f="kahvalti">Kahvaltı</button><button class="yg-fl-chip is-bos" type="button" data-f="kahve">Kahve</button><button class="yg-fl-chip is-bos" type="button" data-f="tatli">Tatlı</button><button class="yg-fl-chip is-bos" type="button" data-f="hizli">Hızlı Mola</button><button class="yg-fl-chip is-bos" type="button" data-f="aile">Aileye Uygun</button></div>
+          <div class="yg-fl-count" id="ygAllCount">0 mekân</div>
+        </div>
+        <div class="yg-all-body">
+          <div class="yg-fl-empty" id="ygAllEmpty" hidden=""></div>
+          <ul class="yg-fl-list" id="ygAllList"></ul>
+        </div>
+      </section>
+
+      <!-- VIEW C: GÜZERGÂHLARIM (§12) -->
+      <section class="yg-view" id="viewSaved" role="tabpanel" aria-labelledby="tabSaved" hidden="">
+        <div class="yg-sec-head yg-saved-head" id="ygSavedHead" hidden="">
+          <span class="yg-eyebrow">Kayıtlı</span>
+          <span class="yg-saved-total"><b id="ygSavedTotal">0</b> güzergâh</span>
+        </div>
+        <div class="yg-fl-chips yg-saved-tabs" id="ygSavedTabs" hidden="" data-scroll-fade="" data-sf-wired="1"></div>
+        <ul class="yg-saved-list" id="ygSavedList"></ul>
+        
+        <div class="yg-empty" id="ygSavedEmpty">
+                        <div class="yg-gate-ico"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></div>
+              <h3>Güzergâhların hesabına bağlı</h3>
+              <p>Misafir olarak kurduğun bir rota yalnız bu cihazda saklanır. Hesabına kaydetmek, her cihazdan erişmek ve ziyaretlerini takip etmek için giriş yap.</p>
+              <div class="yg-gate-acts">
+                  <a class="yg-gate-primary" href="../../giris/?donus=%2Fdada-route%2F20"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</a>
+                  <a class="yg-gate-secondary" href="../../kayit/"><i class="fa-solid fa-user-plus"></i> Ücretsiz Üye Ol</a>
+              </div>
+              <div class="yg-empty-cta"><button id="ygGoBuild" type="button"><i class="fa-solid fa-route"></i> İlk rotanı kur</button></div>
+                  </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- HARİTA -->
+  <div class="yg-map-wrap">
+    <div id="routeMap" data-auth="0" data-login-url="/giris?donus=%2Fdada-route%2F20" data-register-url="/kayit" data-suggest-url="/mekanlar" data-csrf="dXnLhvouvlXbYw88hIeYdLCyEWJXqQfEW5vI4IuO" data-boot="{&quot;provider&quot;:{&quot;ad&quot;:&quot;düz çizgi tahmini (rota sağlayıcısı kapalı)&quot;,&quot;kapali&quot;:true,&quot;surucu&quot;:&quot;straight&quot;,&quot;demo&quot;:true,&quot;yetenek&quot;:{&quot;ucretliYol&quot;:false,&quot;feribot&quot;:false,&quot;trafik&quot;:false,&quot;routeMatrix&quot;:false,&quot;calismaSaati&quot;:true}},&quot;maxAraDurak&quot;:3,&quot;varsayilanMolaDk&quot;:45,&quot;sapmaHiziKmS&quot;:55,&quot;tamYolUstuKm&quot;:1,&quot;varsayilanTolerans&quot;:&quot;dk10&quot;,&quot;tolerans&quot;:[{&quot;id&quot;:&quot;tam&quot;,&quot;ad&quot;:&quot;Tam Yol Üstü&quot;,&quot;dk&quot;:0},{&quot;id&quot;:&quot;dk5&quot;,&quot;ad&quot;:&quot;En Fazla 5 Dakika Sapma&quot;,&quot;dk&quot;:5},{&quot;id&quot;:&quot;dk10&quot;,&quot;ad&quot;:&quot;En Fazla 10 Dakika Sapma&quot;,&quot;dk&quot;:10},{&quot;id&quot;:&quot;dk20&quot;,&quot;ad&quot;:&quot;En Fazla 20 Dakika Sapma&quot;,&quot;dk&quot;:20},{&quot;id&quot;:&quot;ozel&quot;,&quot;ad&quot;:&quot;Özel Mesafe Seç&quot;,&quot;dk&quot;:null,&quot;km&quot;:{&quot;min&quot;:2,&quot;max&quot;:30,&quot;default&quot;:12}}],&quot;ozelKm&quot;:{&quot;min&quot;:2,&quot;max&quot;:30,&quot;default&quot;:12},&quot;siralamaAgirliklari&quot;:{&quot;detour&quot;:0.3,&quot;quality&quot;:0.2,&quot;open_now&quot;:0.15,&quot;user_rating&quot;:0.1,&quot;editor&quot;:0.1,&quot;meal_fit&quot;:0.05,&quot;freshness&quot;:0.05,&quot;preference&quot;:0.05},&quot;filtreler&quot;:[{&quot;id&quot;:&quot;all&quot;,&quot;ad&quot;:&quot;Tümü&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;all&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;tam&quot;,&quot;ad&quot;:&quot;Tam Yol Üstü&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;on&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk5&quot;,&quot;ad&quot;:&quot;5 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;5&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk10&quot;,&quot;ad&quot;:&quot;10 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;10&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;dk20&quot;,&quot;ad&quot;:&quot;20 Dakikaya Kadar Sapma&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;detour_tier&quot;,&quot;deger&quot;:&quot;20&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;acik&quot;,&quot;ad&quot;:&quot;Şu An Açık&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;open_now&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;kahvalti&quot;,&quot;ad&quot;:&quot;Kahvaltı&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;kahvalti&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;ogle&quot;,&quot;ad&quot;:&quot;Öğle Yemeği&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;ogle&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;aksam&quot;,&quot;ad&quot;:&quot;Akşam Yemeği&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;aksam&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;kahve&quot;,&quot;ad&quot;:&quot;Kahve&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;kahve&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;tatli&quot;,&quot;ad&quot;:&quot;Tatlı&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;tatli&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;yoresel&quot;,&quot;ad&quot;:&quot;Yöresel Lezzet&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;local&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;hizli&quot;,&quot;ad&quot;:&quot;Hızlı Mola&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;meal&quot;,&quot;deger&quot;:&quot;hizli&quot;,&quot;gerekli&quot;:null},{&quot;id&quot;:&quot;aile&quot;,&quot;ad&quot;:&quot;Aileye Uygun&quot;,&quot;ikon&quot;:null,&quot;kural&quot;:&quot;family&quot;,&quot;deger&quot;:null,&quot;gerekli&quot;:null}],&quot;pilotGuzergahlar&quot;:[{&quot;ad&quot;:&quot;İstanbul – Ankara&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:6,&quot;ad&quot;:&quot;Ankara&quot;,&quot;alt&quot;:&quot;İç Anadolu&quot;,&quot;lat&quot;:39.9207,&quot;lng&quot;:32.854,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Trabzon&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:61,&quot;ad&quot;:&quot;Trabzon&quot;,&quot;alt&quot;:&quot;Karadeniz&quot;,&quot;lat&quot;:41.0034,&quot;lng&quot;:39.7241,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Batman&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:72,&quot;ad&quot;:&quot;Batman&quot;,&quot;alt&quot;:&quot;Güneydoğu Anadolu&quot;,&quot;lat&quot;:37.8795,&quot;lng&quot;:41.1241,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Antalya&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:7,&quot;ad&quot;:&quot;Antalya&quot;,&quot;alt&quot;:&quot;Akdeniz&quot;,&quot;lat&quot;:36.8871,&quot;lng&quot;:30.7032,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Gaziantep&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:27,&quot;ad&quot;:&quot;Gaziantep&quot;,&quot;alt&quot;:&quot;Güneydoğu Anadolu&quot;,&quot;lat&quot;:37.0626,&quot;lng&quot;:37.3795,&quot;tur&quot;:&quot;city&quot;}},{&quot;ad&quot;:&quot;İstanbul – Bursa&quot;,&quot;from&quot;:{&quot;id&quot;:34,&quot;ad&quot;:&quot;İstanbul&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:41.0112,&quot;lng&quot;:28.9781,&quot;tur&quot;:&quot;city&quot;},&quot;to&quot;:{&quot;id&quot;:16,&quot;ad&quot;:&quot;Bursa&quot;,&quot;alt&quot;:&quot;Marmara&quot;,&quot;lat&quot;:40.1885,&quot;lng&quot;:29.0608,&quot;tur&quot;:&quot;city&quot;}}],&quot;auth&quot;:false,&quot;uclar&quot;:{&quot;yerler&quot;:&quot;\/dada-route\/yerler&quot;,&quot;enYakin&quot;:&quot;\/dada-route\/en-yakin&quot;,&quot;rota&quot;:&quot;\/dada-route\/rota&quot;,&quot;mekanlar&quot;:&quot;\/dada-route\/mekanlar&quot;,&quot;sarj&quot;:&quot;\/dada-route\/sarj&quot;,&quot;yakit&quot;:&quot;\/dada-route\/yakit&quot;,&quot;guzergahlar&quot;:&quot;\/dada-route\/guzergahlarim&quot;,&quot;giris&quot;:&quot;\/giris?donus=%2Fdada-route%2F20&quot;,&quot;kayit&quot;:&quot;\/kayit&quot;,&quot;mekanOner&quot;:&quot;\/mekanlar&quot;,&quot;mekanKaydet&quot;:&quot;\/dada-route\/mekanlar\/__SLUG__\/kaydet&quot;,&quot;mekanHata&quot;:&quot;\/mekan\/__SLUG__\/bilgi-hatasi&quot;,&quot;durakOlayi&quot;:&quot;\/dada-route\/durak-olayi&quot;,&quot;ibadethane&quot;:&quot;\/dada-route\/ibadethane&quot;}}" data-shared="{&quot;ad&quot;:&quot;TEST-Rota İzmir Aydın Antalya 16.53&quot;,&quot;kalkis&quot;:{&quot;ad&quot;:&quot;İzmir&quot;,&quot;il&quot;:&quot;İzmir&quot;,&quot;lat&quot;:38.429,&quot;lng&quot;:27.1342},&quot;varis&quot;:{&quot;ad&quot;:&quot;Antalya&quot;,&quot;il&quot;:&quot;Antalya&quot;,&quot;lat&quot;:36.8871,&quot;lng&quot;:30.7032},&quot;tolerans_dk&quot;:10,&quot;mesafe_m&quot;:474700,&quot;sure_sn&quot;:20340,&quot;duraklar&quot;:[{&quot;rol&quot;:&quot;waypoint&quot;,&quot;mekan_id&quot;:null,&quot;sarj_noktasi_id&quot;:null,&quot;yakit_istasyonu_id&quot;:null,&quot;ad&quot;:&quot;Aydın&quot;,&quot;il&quot;:&quot;Aydın&quot;,&quot;lat&quot;:37.847,&quot;lng&quot;:27.8454,&quot;mola_dk&quot;:null,&quot;sapma_dk&quot;:null,&quot;sapma_km&quot;:null},{&quot;rol&quot;:&quot;venue&quot;,&quot;mekan_id&quot;:156,&quot;sarj_noktasi_id&quot;:null,&quot;yakit_istasyonu_id&quot;:null,&quot;ad&quot;:&quot;7 Mehmet Restaurant&quot;,&quot;il&quot;:&quot;Antalya&quot;,&quot;lat&quot;:36.881158,&quot;lng&quot;:30.663344,&quot;mola_dk&quot;:null,&quot;sapma_dk&quot;:1,&quot;sapma_km&quot;:0.44,&quot;konum&quot;:&quot;Muratpaşa · Antalya&quot;,&quot;img&quot;:&quot;\/medya\/828?w=800&quot;}]}" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" tabindex="0"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(0px, 0px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 17; transform: translate3d(-1042px, -1733px, 0px) scale(4);"></div><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 19; transform: translate3d(0px, 0px, 0px) scale(1);"><img alt="" src="https://c.tile.openstreetmap.org/8/147/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(514px, 203px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/147/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(514px, 459px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/146/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(258px, 203px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/148/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(770px, 203px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/146/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(258px, 459px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/148/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(770px, 459px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/147/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(514px, -53px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/147/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(514px, 715px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/146/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(258px, -53px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/148/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(770px, -53px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/146/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(258px, 715px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/148/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(770px, 715px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/145/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(2px, 203px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/149/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1026px, 203px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/145/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(2px, 459px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/149/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1026px, 459px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/145/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(2px, -53px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/149/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1026px, -53px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/145/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(2px, 715px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/149/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1026px, 715px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/144/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-254px, 203px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/8/150/98.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1282px, 203px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/144/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-254px, 459px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/8/150/99.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1282px, 459px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/144/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-254px, -53px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/150/97.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1282px, -53px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/144/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-254px, 715px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/8/150/100.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1282px, 715px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"><svg pointer-events="none" class="leaflet-zoom-animated" width="1728" height="1080" viewBox="-144 -90 1728 1080" style="transform: translate3d(-144px, -90px, 0px);"><g><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="0.95" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M590 295L719 429L1239 649"></path><path class="leaflet-interactive" stroke="#742982" stroke-opacity="1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M590 295L719 429L1239 649"></path></g></svg></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"><div class="leaflet-marker-icon yg-pin stop leaflet-zoom-animated leaflet-interactive" title="Durak: İzmir" tabindex="0" role="button" style="margin-left: -14px; margin-top: -14px; width: 28px; height: 28px; transform: translate3d(590px, 295px, 0px); z-index: 295;"><span class="yg-pin-b">1</span></div><div class="leaflet-marker-icon yg-pin stop leaflet-zoom-animated leaflet-interactive" title="Durak: Aydın" tabindex="0" role="button" style="margin-left: -14px; margin-top: -14px; width: 28px; height: 28px; transform: translate3d(719px, 429px, 0px); z-index: 429;"><span class="yg-pin-b">2</span></div><div class="leaflet-marker-icon yg-pin stop leaflet-zoom-animated leaflet-interactive" title="Durak: Antalya" tabindex="0" role="button" style="margin-left: -14px; margin-top: -14px; width: 28px; height: 28px; transform: translate3d(1239px, 649px, 0px); z-index: 649;"><span class="yg-pin-b">3</span></div><div class="leaflet-marker-icon yg-il-harita leaflet-zoom-animated leaflet-interactive" style="margin-left: 0px; margin-top: 0px; width: 0px; height: 0px; transform: translate3d(590px, 295px, 0px); z-index: 1195;"><button type="button" class="yg-il-harita-rozet" data-il-on="İzmir" data-yer="sag"><i class="fa-solid fa-certificate" aria-hidden="true"></i>İzmir</button></div><div class="leaflet-marker-icon yg-il-harita leaflet-zoom-animated leaflet-interactive" style="margin-left: 0px; margin-top: 0px; width: 0px; height: 0px; transform: translate3d(719px, 429px, 0px); z-index: 1329;"><button type="button" class="yg-il-harita-rozet" data-il-on="Aydın" data-yer="sag"><i class="fa-solid fa-certificate" aria-hidden="true"></i>Aydın</button></div><div class="leaflet-marker-icon yg-il-harita leaflet-zoom-animated leaflet-interactive" style="margin-left: 0px; margin-top: 0px; width: 0px; height: 0px; transform: translate3d(947px, 444px, 0px); z-index: 1344;"><button type="button" class="yg-il-harita-rozet" data-il-on="Denizli" data-yer="ust"><i class="fa-solid fa-certificate" aria-hidden="true"></i>Denizli</button></div><div class="leaflet-marker-icon yg-il-harita leaflet-zoom-animated leaflet-interactive" style="margin-left: 0px; margin-top: 0px; width: 0px; height: 0px; transform: translate3d(1163px, 459px, 0px); z-index: 1359;"><button type="button" class="yg-il-harita-rozet" data-il-on="Burdur" data-yer="ust"><i class="fa-solid fa-certificate" aria-hidden="true"></i>Burdur</button></div><div class="leaflet-marker-icon yg-il-harita leaflet-zoom-animated leaflet-interactive" style="margin-left: 0px; margin-top: 0px; width: 0px; height: 0px; transform: translate3d(1239px, 649px, 0px); z-index: 1549;"><button type="button" class="yg-il-harita-rozet" data-il-on="Antalya" data-yer="sag"><i class="fa-solid fa-certificate" aria-hidden="true"></i>Antalya</button></div><div class="leaflet-marker-icon yg-vcluster leaflet-zoom-animated leaflet-interactive" title="2 mekân" tabindex="0" role="button" style="margin-left: -22px; margin-top: -22px; width: 44px; height: 44px; transform: translate3d(586px, 291px, 0px); z-index: 291;"><span class="vc">2</span></div><div class="leaflet-marker-icon yg-vcluster leaflet-zoom-animated leaflet-interactive" title="5 mekân" tabindex="0" role="button" style="margin-left: -22px; margin-top: -22px; width: 44px; height: 44px; transform: translate3d(1258px, 627px, 0px); z-index: 627;"><span class="vc">5</span></div><div class="leaflet-marker-icon yg-vpin sel leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -15px; margin-top: -15px; width: 30px; height: 30px; transform: translate3d(1210px, 627px, 0px); z-index: 627;"><span class="vp"><i class="fa-solid fa-location-dot"></i></span></div><div class="leaflet-marker-icon yg-vcluster leaflet-zoom-animated leaflet-interactive" title="2 mekân" tabindex="0" role="button" style="margin-left: -22px; margin-top: -22px; width: 44px; height: 44px; transform: translate3d(1258px, 675px, 0px); z-index: 675;"><span class="vc">2</span></div></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated" style="transform: translate3d(37838.5px, 25334.5px, 0px) scale(128);"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-top leaflet-right"></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><button type="button" class="rm-atif leaflet-control" aria-label="Harita kaynaklarını göster" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> © OpenStreetMap</div></div></div></div>
+  </div>
+
+  <!-- ALT YATAY KADRAN — HIZLI VİTRİN -->
+  <div class="yg-dash yg-dash--katmanli" id="ygDash">
+    <button class="yg-dash-handle" id="ygDashHandle" type="button" aria-expanded="true" aria-controls="ygDashScroll" aria-label="Mekân panelini gizle"><i class="fa-solid fa-chevron-down" id="ygDashHandleIco"></i><span class="yg-dash-handle-lbl">Yol üstü mekânlar</span></button>
+    <div class="yg-dash-head">
+      <span class="yg-dash-title"><i class="fa-solid fa-utensils"></i> <span id="ygDashTitleTxt">Bu rota için öneriler</span> <span class="yg-dash-cnt" id="ygDashCount">10</span></span><div class="yg-serit-kap" data-scroll-fade="" data-sf-wired="1"><div class="yg-dash-sekmeler" id="ygSerit" role="tablist" aria-label="Yol üstü şeridi"><button type="button" role="tab" class="yg-serit-sekme" data-serit="mekan" aria-selected="true" aria-controls="ygDashScroll"><i class="fa-solid fa-utensils" aria-hidden="true"></i>Mekânlar <span class="yg-dash-cnt">10</span></button><button type="button" role="tab" class="yg-serit-sekme" data-serit="ihtiyac" aria-selected="false" aria-controls="ygDashKatman"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>Yol İhtiyaçları</button></div><div class="yg-ih-sekmeler" id="ygIhSekme" role="tablist" aria-label="İhtiyaç grupları" hidden=""><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="ibadet" aria-selected="true" aria-controls="ygDashKatman" tabindex="0" title="İbadethane" disabled=""><i class="fa-solid fa-place-of-worship" aria-hidden="true"></i><span class="yg-ih-ad">İbadethane</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="cami" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Cami" disabled=""><i class="fa-solid fa-mosque" aria-hidden="true"></i><span class="yg-ih-ad">Cami</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="mescit" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Mescit" disabled=""><i class="fa-solid fa-mosque" aria-hidden="true"></i><span class="yg-ih-ad">Mescit</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="kilise" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Kilise" disabled=""><i class="fa-solid fa-church" aria-hidden="true"></i><span class="yg-ih-ad">Kilise</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="sinagog" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Sinagog" disabled=""><i class="fa-solid fa-synagogue" aria-hidden="true"></i><span class="yg-ih-ad">Sinagog</span> <span class="yg-ih-sayi"></span></button><button type="button" role="tab" class="yg-ih-sekme" data-ih-grup="cemevi" aria-selected="false" aria-controls="ygDashKatman" tabindex="-1" title="Cemevi" disabled=""><i class="fa-solid fa-place-of-worship" aria-hidden="true"></i><span class="yg-ih-ad">Cemevi</span> <span class="yg-ih-sayi"></span></button></div></div><a class="yg-ih-ornek yg-ih-atif" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden="">© OpenStreetMap</a>
+      <button class="yg-dash-all" id="ygDashAll" type="button">Tümünü Gör <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="yg-dash-scroll" id="ygDashScroll"><button class="yg-dcard" type="button" data-i="0" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/539')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Scappi</span><span class="yd-loc">Konak · İzmir</span></span><span class="yd-rota" title="Rotadan 10 m · yolculuğa süre eklemez"><span class="yd-tag on">Tam yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 10 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Süre eklemez</span><span class="yd-detour">Rotadan 10 m · yolculuğa süre eklemez</span></span></span></button><button class="yg-dcard" type="button" data-i="1" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/535')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Pagos Rooftop</span><span class="yd-loc">Konak · İzmir</span></span><span class="yd-rota" title="Rotadan 480 m · yolculuğa yaklaşık 1 dakika ekler"><span class="yd-tag on">Tam yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 480 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +1 dk</span><span class="yd-detour">Rotadan 480 m · yolculuğa yaklaşık 1 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="2" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/1383')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Cava Restaurant</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 520 m · yolculuğa yaklaşık 1 dakika ekler"><span class="yd-tag on">Yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 520 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +1 dk</span><span class="yd-detour">Rotadan 520 m · yolculuğa yaklaşık 1 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="3" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/589')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Ayar Meyhanesi</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 600 m · yolculuğa yaklaşık 1 dakika ekler"><span class="yd-tag on">Yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 600 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +1 dk</span><span class="yd-detour">Rotadan 600 m · yolculuğa yaklaşık 1 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="4" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/570')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Kaleiçi Steak Gastro Bar</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 620 m · yolculuğa yaklaşık 1 dakika ekler"><span class="yd-tag on">Yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 620 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +1 dk</span><span class="yd-detour">Rotadan 620 m · yolculuğa yaklaşık 1 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="5" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/519')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Seraser Fine Dining Restaurant</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 300 m · yolculuğa yaklaşık 1 dakika ekler"><span class="yd-tag on">Tam yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 300 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +1 dk</span><span class="yd-detour">Rotadan 300 m · yolculuğa yaklaşık 1 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="6" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/511')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Sauvignon Restaurant</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 630 m · yolculuğa yaklaşık 1 dakika ekler"><span class="yd-tag on">Yol üstü</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 630 m</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +1 dk</span><span class="yd-detour">Rotadan 630 m · yolculuğa yaklaşık 1 dakika ekler</span></span></span></button><button class="yg-dcard sel" type="button" data-i="7" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/828')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">7 Mehmet Restaurant</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 2 km · yolculuğa yaklaşık 4 dakika ekler"><span class="yd-tag near">Yola yakın</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 2 km</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +4 dk</span><span class="yd-detour">Rotadan 2 km · yolculuğa yaklaşık 4 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="8" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/831')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Asmani Restaurant</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 3,2 km · yolculuğa yaklaşık 7 dakika ekler"><span class="yd-tag near">Yola yakın</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 3,2 km</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +7 dk</span><span class="yd-detour">Rotadan 3,2 km · yolculuğa yaklaşık 7 dakika ekler</span></span></span></button><button class="yg-dcard" type="button" data-i="9" data-rk="1"><span class="yd-media" style="background-image:url('../../medya/876')"></span><span class="yd-body"><span class="yd-ust"><span class="yd-name">Göz Balık Lara</span><span class="yd-loc">Muratpaşa · Antalya</span></span><span class="yd-rota" title="Rotadan 4,3 km · yolculuğa yaklaşık 9 dakika ekler"><span class="yd-tag near">Yola yakın</span><span class="yd-olcu" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i>Rotadan 4,3 km</span><span class="yd-olcu" aria-hidden="true"><i class="fa-regular fa-clock"></i>Yaklaşık +9 dk</span><span class="yd-detour">Rotadan 4,3 km · yolculuğa yaklaşık 9 dakika ekler</span></span></span></button></div><div class="yg-dash-scroll yg-dash-katman" id="ygDashKatman" role="tabpanel" aria-label="Yol İhtiyaçları · İbadethane" data-scroll-fade="" hidden="" data-sf-wired="1"><p class="yg-kl-bos">Yol ihtiyaçları yükleniyor…</p></div>
+  </div>
+
+  <div class="yg-detail" id="ygDetail" hidden="">
+    <div class="yg-detail-media" id="ygDetailMedia">
+      <button class="yg-detail-x" id="ygDetailClose" type="button" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      <span class="yg-detail-badge" id="ygDetailBadge" hidden=""><i class="fa-solid fa-award"></i> Editör Önerisi</span>
+    </div>
+    <div class="yg-detail-body">
+      <h4 class="yg-detail-name" id="ygDetailName">—</h4>
+      <div class="yg-detail-loc"><i class="fa-solid fa-location-dot"></i> <span id="ygDetailLoc">—</span></div>
+      <div class="yg-detail-meta">
+        <span class="yg-detail-tag" id="ygDetailTag">—</span>
+        <span class="yg-detail-star" id="ygDetailStar" hidden=""><i class="fa-solid fa-star"></i> <span id="ygDetailStarVal">—</span></span>
+      </div>
+      <div class="yg-detail-detour" id="ygDetailDetour"></div>
+      <div class="yg-detail-verify" id="ygDetailVerify"></div>
+      <button class="yg-detail-add" id="ygDetailAdd" type="button"><i class="fa-solid fa-plus"></i> <span id="ygDetailAddTxt">Güzergâha Ekle</span></button>
+      <button class="yg-detail-stop" id="ygDetailStop" type="button"><i class="fa-solid fa-map-pin"></i> Bu Mekânı Durak Yap</button>
+      <button class="yg-detail-visit" id="ygDetailVisit" type="button" hidden=""><i class="fa-regular fa-circle-check"></i> <span id="ygDetailVisitTxt">Ziyaret ettim</span></button>
+      <a class="yg-detail-more" id="ygDetailMore" href="../../mekanlar/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" id="ygDetailMoreIco"></i> <span id="ygDetailMoreTxt">Mekânı İncele</span></a>
+      <div class="yg-detail-sec">
+        <button class="yg-detail-sbtn" id="ygDetailSave" type="button" aria-pressed="false"><i class="fa-solid fa-bookmark"></i> Kaydet</button>
+        <button class="yg-detail-sbtn" id="ygDetailShare" type="button"><i class="fa-solid fa-share-nodes"></i> Paylaş</button>
+        <button class="yg-detail-sbtn" id="ygDetailReport" type="button" aria-label="Hata bildir" title="Hata bildir"><i class="fa-solid fa-flag"></i> Hata</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KONUM BUL — sağ-alt FAB (§2 "Mevcut Konumumu Kullan") -->
+  <button class="yg-locate" id="ygLocate" type="button" aria-label="Mevcut Konumumu Kullan" title="Mevcut Konumumu Kullan">
+    <i class="fa-solid fa-location-crosshairs"></i>
+  </button>
+
+  <!-- en yakın şehir promptu (otomatik doldurmaz, kullanıcı basar) -->
+  <div class="yg-geo-prompt" id="ygGeoPrompt" hidden="">
+    <span class="yg-geo-prompt-ico" aria-hidden="true"><i class="fa-solid fa-location-arrow"></i></span>
+    <div class="yg-geo-prompt-main">
+      <span class="yg-geo-prompt-lbl">Sana en yakın</span>
+      <span class="yg-geo-prompt-city" id="ygGeoCity">—</span>
+    </div>
+    <button class="yg-geo-start" id="ygGeoStart" type="button"><i class="fa-solid fa-flag-checkered"></i> Buradan başla</button>
+    <button class="yg-geo-x" id="ygGeoClose" type="button" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- kibar hata/bilgi toast'ı -->
+  <div class="yg-toast-wrap" id="ygToastWrap" aria-live="polite"></div>
+
+  <div class="yg-gate" id="ygSaveGate" hidden="">
+    <div class="yg-gate-card" role="dialog" aria-modal="true" aria-labelledby="ygGateH">
+      <button class="yg-gate-x" type="button" data-gate="kapat" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      <div class="yg-gate-ico"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></div>
+      <h2 id="ygGateH">Rotanı kaybetme.</h2>
+      <p>Rotanı daha sonra tekrar kullanmak için hesabına kaydet.</p>
+      <div class="yg-gate-acts">
+        <a class="yg-gate-primary" href="../../giris/?donus=%2Fdada-route%2F20"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap ve Kaydet</a>
+        
+        <a class="yg-gate-secondary" href="../../kayit/?donus=%2Fdada-route%2F20"><i class="fa-solid fa-user-plus"></i> Ücretsiz Üye Ol</a>
+        <button class="yg-gate-ghost" type="button" data-gate="devam">Kaydetmeden Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="yg-gate" id="ygReport" hidden="">
+    <div class="yg-gate-card" role="dialog" aria-modal="true" aria-labelledby="ygReportH">
+      <button class="yg-gate-x" type="button" data-rep="kapat" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      <div class="yg-gate-ico"><i class="fa-solid fa-flag" aria-hidden="true"></i></div>
+      <h2 id="ygReportH">Yanlış bilgi bildir</h2>
+      <p><b id="ygReportName">—</b> hakkında ne yanlış?</p>
+      <div class="yg-gate-acts yg-rep-acts">
+        <button type="button" data-rep-tip="konum"><i class="fa-solid fa-location-dot"></i> Konum yanlış</button>
+        <button type="button" data-rep-tip="saat"><i class="fa-solid fa-clock"></i> Çalışma saati yanlış</button>
+        <button type="button" data-rep-tip="kapali"><i class="fa-solid fa-door-closed"></i> İşletme kapanmış</button>
+        <button type="button" data-rep-tip="diger"><i class="fa-solid fa-comment-dots"></i> Diğer</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+
+<script src="../../assets/gourmet-public/vendor/leaflet-unpkg-1.9.4/leaflet.js?v=db49d009c841"></script>
+<script src="../../assets/gourmet-public/js/shared/dada-autocomplete.js?v=3972439a6422"></script>
+<script src="../../assets/gourmet-public/js/shared/scroll-affordance.js?v=297cd83e6c36"></script>
+
+<script src="../../assets/gourmet-public/js/rota-telefon-alt-sayfa.js?v=437d3fb53da5"></script><div style="position: fixed; left: 0px; bottom: 0px; width: 0px; visibility: hidden; pointer-events: none; height: env(safe-area-inset-bottom,0px);"></div>
+
+<script src="../../assets/gourmet-public/js/dada-route-tarih.js?v=4dab3825665a"></script>
+
+<script src="../../assets/gourmet-public/js/dada-route.js?v=0db2fee8f461"></script>
+
+<script src="../../assets/gourmet-public/js/rota-katman-panel.js?v=a96379aa5f1a"></script>
+
+<script src="../../assets/gourmet-public/js/dada-route-secici.js?v=a3d7fbaa9103"></script>
+
+
+
+
+</body></html>

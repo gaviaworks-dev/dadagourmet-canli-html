@@ -1,0 +1,64 @@
+/* Dada Route süzgeç seçicileri (Görev 36, Beyar 16 Kas) — Yakıt "Marka" ve Şarj "En az" seçicisi sitenin kanon açılır listesi.
+   Kaynak: /marka-is-birlikleri künyesindeki "Müsaitlik" seçicisi (`button.fk-select.vt-dd-btn` + `.vt-dd-menu`). Kurallar iki
+   dosyadan BİREBİR: `.fk-select` → gourmet-form-kit.css (49-66), `.vt-dd*` → /reklam/satis-vitrini.css. Betiği:
+   js/dada-route-secici.js. Prototipin Dada Route sayfasında bu seçici çıplak <select> (dadagourmet-prototip dada-route/index.html
+   `#ygSarjKw`; yakıt kartı prototipte yok), donör o değil.
+
+   SAPMALAR (ne · neden · kapatmaya kalkarsan ne bozulur):
+   1. Her kural `.yg-sarj-filters` önekli. Vendor `dada-route-sarj.css` `.yg-sarj-filters button` (0,1,1) ile süzgeç düğmesi
+      boyuyor; öneksiz `.fk-select` (0,1,0) ona yenilir, seçici 34 px'lik "Tümü/DC/AC" çipine döner. İki kaynak dosya da bu
+      sayfaya bağlanamaz: form kiti küresel `.btn`, vitrin `.btn[disabled]`/`.mac`/`.rv-hero` taşıyor.
+   2. Dada Route'ta tanımsız belirteçler (--ink, --ctl-h, --sp-3/4/7) burada: değerler form kitinin `:root`undan; --ink
+      Dada Route'un mürekkebi (--slate, #211E16 = gourmet.css --ink). Yoksa çerçeve ve dolgu `var()` geçersiz kalıp sıfıra düşer.
+   3. Yükseklik satırın çip yüksekliği (34 px, ≤860 px 44 px: dada-route-sarj.css) ve dikey dolgu 0; yazı boyu satırın 13 px'i.
+      Künyedeki 48 px / 16 px bu kartta "Tümü/DC/AC" çiplerinin yanında satırı kırıyor.
+   4. Liste genişliği en az 168 px (vitrin `.vt-spec .fk-select{min-width:168px}`); `.vt-dd` vitrindeki `.vt-spec .vt-dd` gibi
+      satır içi. "Devamı var" chevron'u `::before` (betik fa düğümü basmaz, bkz. betiğin başlığı). */
+.yg-sarj-filters{--ink:var(--slate);--ctl-h:34px;--sp-3:12px;--sp-4:16px;--sp-7:48px}
+@media(max-width:860px){.yg-sarj-filters{--ctl-h:44px}}
+
+/* gourmet-form-kit.css — .fk-select */
+.yg-sarj-filters .fk-select {
+  width: 100%; min-height: var(--ctl-h);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  font-weight: 500; transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.yg-sarj-filters .fk-select:hover { border-color: color-mix(in srgb, var(--ink) 18%, var(--line)); }
+.yg-sarj-filters .fk-select:focus {
+  outline: none; border-color: var(--tomato);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tomato) 16%, transparent);
+}
+.yg-sarj-filters .fk-select {
+  appearance: none; -webkit-appearance: none; padding-right: var(--sp-7);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237E7E7E' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right var(--sp-4) center;
+}
+
+/* /reklam/satis-vitrini.css — .vt-dd */
+.yg-sarj-filters .vt-dd{position:relative;display:block;min-width:0}
+.yg-sarj-filters .vt-dd-btn{display:flex;align-items:center;width:100%;text-align:left;cursor:pointer;font:inherit}
+.yg-sarj-filters .vt-dd-metin{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yg-sarj-filters .vt-dd.acik .vt-dd-btn{border-color:var(--tomato)}
+.yg-sarj-filters .vt-dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:var(--vt-dd-azami,320px);overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--sh-md);padding:6px;outline:none;scroll-padding-bottom:44px}
+.yg-sarj-filters .vt-dd-menu::-webkit-scrollbar{width:10px}
+.yg-sarj-filters .vt-dd-menu::-webkit-scrollbar-track{background:transparent;margin:8px 0}
+.yg-sarj-filters .vt-dd-menu::-webkit-scrollbar-thumb{background:#cfc8bd;border-radius:999px;border:3px solid #fff}
+@supports (-moz-appearance:none){.yg-sarj-filters .vt-dd-menu{scrollbar-width:thin;scrollbar-color:#cfc8bd transparent}}
+.yg-sarj-filters .vt-dd-devam{display:none}
+.yg-sarj-filters .vt-dd.devam .vt-dd-devam{position:sticky;bottom:-6px;display:flex;align-items:flex-end;justify-content:center;height:50px;margin:-44px -6px -6px;padding-bottom:7px;background:linear-gradient(rgba(255,255,255,0),#fff 72%);pointer-events:none}
+.yg-sarj-filters .vt-dd-ok{pointer-events:auto;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;box-shadow:var(--sh-sm);color:var(--tomato-dark);font-size:11px;cursor:pointer}
+.yg-sarj-filters .vt-dd-ok:hover{background:var(--tomato-tint)}
+.yg-sarj-filters .vt-dd.yukari .vt-dd-menu{top:auto;bottom:calc(100% + 6px)}
+.yg-sarj-filters .vt-dd-menu[hidden]{display:none}
+.yg-sarj-filters .vt-dd-opt{display:flex;align-items:center;gap:10px;min-height:40px;padding:9px 11px;border-radius:var(--radius-sm);color:var(--ink);font-size:14.5px;font-weight:500;line-height:1.3;cursor:pointer}
+.yg-sarj-filters .vt-dd-opt.etkin{background:var(--tomato-tint);color:var(--tomato-dark)}
+.yg-sarj-filters .vt-dd-opt[aria-selected="true"]{color:var(--tomato-dark);font-weight:700}
+.yg-sarj-filters .vt-dd-opt[aria-selected="true"]::after{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;margin-left:auto;font-size:11px}
+@media (pointer:coarse){.yg-sarj-filters .vt-dd-opt{min-height:44px}}
+
+/* Dada Route yerleşimi (sapma 3-4) */
+.yg-sarj-filters .vt-dd{display:inline-block;min-width:168px}
+.yg-sarj-filters .fk-select.vt-dd-btn{padding-top:0;padding-bottom:0;font-size:13px}
+.yg-sarj-filters .vt-dd-ok::before{content:"\f078";font-family:"Font Awesome 6 Free";font-weight:900}

@@ -1,0 +1,32 @@
+.pg-basin-medya .seo-prose p,
+.pg-basin-medya .val-card p,
+.pg-basin-medya .bridge-card p,
+.pg-basin-medya .kunye-note {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: break-word;
+}
+
+.pg-basin-medya .kunye-note a {
+    color: var(--tomato);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.pg-basin-medya .lst-top {
+    background-image: linear-gradient(90deg, rgba(28, 25, 18, .93), rgba(33, 30, 22, .72));
+}
+
+.pg-basin-medya .statband {
+    background-image: linear-gradient(90deg, rgba(28, 25, 18, .92), rgba(33, 30, 22, .82));
+}
+
+.pg-basin-medya .sec-tone-a {
+    background: var(--bg-white);
+}
+
+.pg-basin-medya .sec-tone-b {
+    background: var(--bg-cream);
+}

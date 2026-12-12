@@ -1,0 +1,74 @@
+/* Görev 40 köprü bölümleri — BİLİNÇLİ SAPMA (tek kural). Yalnız ana sayfadan, diet-bolum.css ve gastro-bolum.css'ten SONRA yüklenir.
+   (1) Fark: ≤640 px'te `.diet-bolum .see-all` / `.gastro-bolum .see-all` düğmesine yatay iç boşluk (16 px) geri verilir; düğme
+       masaüstündeki gibi marka renginde DOLGULU kalır (Beyar referansı: "sağ üstte markanın renginde Tümünü Gör düğmesi").
+   (2) Neden: kanon (portal / gourmet.css `@media(max-width:640px)`) mobilde `.see-all`e `padding:0` veriyor; donörün diet-bolum.css'i
+       zemini her genişlikte boyadığı için metni kenarlara yapışık, dolgusuz bir hap çıkıyor. Ölçüldü 18 Kas @390: dadagastro.com'da da
+       aynı kusur (see-all 95×21, padding 0, zemin #009A44). Dikey boşluğu Gourmet'in 44 px dokunma kuralı (`:is(.see-all, …)`
+       padding-block) zaten veriyor; burada yalnız yatay boşluk eklenir.
+   (3) Kapatmaya kalkarsan: bu dosyayı silmek ya da kuralı diet-bolum.css'e taşımak YANLIŞ — o dosya vendor (bayt bayt Gastro,
+       sha256 AnasayfaKopruBolumuTest'te), ona kural eklemek sahte vendor olur; silmek mobilde kenara yapışık hapı geri getirir.
+       Zemini saydam yapıp metin bağlantısına çevirmek de yanlış: düğme marka renginde kalmalı. Gastro kendi tarafında düzeltirse kalkar. */
+@media (max-width: 640px) {
+  .diet-bolum .see-all,
+  .gastro-bolum .see-all { padding-inline: 16px; }
+}
+
+/* Önerilen rota kartı v2 (Beyar 22 Kas): solda kalkış, sağda varış, ortada saydam Türkiye haritası üstünde güzergâh. Cam zemin (.gm-hero-ticket) aynı. */
+.gt-map{position:relative;margin:2px 0 6px}
+.gt-map svg{display:block;width:100%;height:auto;overflow:visible}
+.gt-map .gt-ulke{fill:rgba(255,255,255,.045);stroke:rgba(214,190,222,.32);stroke-width:.7;stroke-linejoin:round}
+.gt-map .gt-yol-golge{fill:none;stroke:rgba(199,169,205,.18);stroke-width:5;stroke-linecap:round}
+.gt-map .gt-yol{fill:none;stroke:url(#gtYolRenk);stroke-width:2;stroke-linecap:round;stroke-dasharray:5 5;animation:gtYolAk 1.4s linear infinite}
+.gt-map .gt-uc{fill:#1e1422;stroke:#d9c2df;stroke-width:2}
+.gt-map .gt-uc-varis{fill:var(--tomato,#742982);stroke:#fff;stroke-width:2}
+.gt-map .gt-uc-hale{fill:rgba(199,169,205,.22);animation:gtHale 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.gt-ends{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.gt-end{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gt-end-varis{text-align:right;align-items:flex-end}
+.gt-end .gt-role{font-size:10px}
+.gt-end b{font-size:17px;color:#fff;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gt-ends .gt-ok{flex:1;height:1px;margin-bottom:9px;background:linear-gradient(90deg,rgba(186,148,192,.15),rgba(186,148,192,.55),rgba(186,148,192,.15))}
+@keyframes gtYolAk{to{stroke-dashoffset:-20}}
+@keyframes gtHale{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+.gm-hero-ticket [data-rota-alan]{transition:opacity .35s ease}
+.gm-hero-ticket .gt-map svg [data-rota-ciz]{transition:opacity .35s ease}
+.gm-hero-ticket.gt-rota-gecis [data-rota-alan="ad"],.gm-hero-ticket.gt-rota-gecis [data-rota-alan="kalkis"],.gm-hero-ticket.gt-rota-gecis [data-rota-alan="varis"],.gm-hero-ticket.gt-rota-gecis [data-rota-ciz]{opacity:0}
+@media (prefers-reduced-motion: reduce){.gt-map .gt-yol,.gt-map .gt-uc-hale{animation:none}.gm-hero-ticket [data-rota-alan],.gm-hero-ticket [data-rota-ciz]{transition:none}}
+/* Varış ili haritada kendi yerinde vurgulu, il adı wordmark (Beyar 22 Kas). */
+.gt-map .gt-il-kalkis{fill:rgba(217,194,223,.13);stroke:rgba(217,194,223,.8);stroke-width:.7;stroke-dasharray:1.6 1.2;stroke-linejoin:round}
+.gt-map .gt-il-sekil{fill:rgba(179,107,196,.34);stroke:rgba(236,214,242,.75);stroke-width:.8;stroke-linejoin:round}
+.gt-map .gt-il-ad{fill:rgba(240,228,244,.85);font-size:7.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;paint-order:stroke;stroke:rgba(28,18,32,.55);stroke-width:2px}
+.gt-map .gt-il[hidden]{display:none}
+/* Kart yatay dikdörtgen: sağ kenar sabit, sola genişler (masaüstü). */
+@media (min-width: 1025px){
+  .gm-hero-ticket{max-width:520px;margin-left:auto}
+  /* Kart sol sütunla aynı yükseklikte: üstü "DADA GOURMET" satırıyla, altı madde satırıyla hizalı; harita aradaki boşluğa sığar. */
+  .gm-hero-grid{align-items:stretch}
+  .gm-hero-grid > .gm-hero-inner{align-self:center}
+  .gm-hero-grid > .gm-hero-ticket{align-self:stretch;display:flex;flex-direction:column}
+  .gm-hero-ticket .gt-map{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
+  .gm-hero-ticket .gt-map svg{width:100%;height:100%;max-height:100%}
+}
+
+/* Sponsorlu rota kartı (Beyar 22 Kas, varyant A; yalnız reklam sunulduğunda `.sp`): üst kenarda gümüş → marka ışık çizgisi, sağ üstte
+   "İş birliğiyle | logo" kilidi, marka tonunda rota + şarj molası işaretleri, EV satırı, koyu marka çerçeveli CTA. `--sp` panelden. */
+.gm-hero-ticket.sp{overflow:hidden}
+.gm-hero-ticket.sp::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 4%,color-mix(in srgb,var(--sp) 20%,transparent) 20%,var(--sp) 55%,#e6edf1 72%,transparent 96%)}
+.sp .sp-logo{display:inline-block;filter:brightness(0) invert(1);height:20px;width:auto;vertical-align:middle}
+.sp .sp-kilit{display:flex;align-items:center;gap:10px;padding:6px 0 6px 2px;flex-shrink:0}
+.sp .sp-kilit small{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:rgba(230,237,241,.62);font-weight:600;line-height:1.25;text-align:right}
+.sp .sp-kilit i{width:1px;height:26px;background:linear-gradient(180deg,transparent,rgba(230,237,241,.55),transparent)}
+.sp .gt-map .gt-yol{stroke:url(#spYol)}
+.sp .gt-map .gt-uc-varis{fill:color-mix(in srgb,var(--sp) 18%,#0b1a1f);stroke:var(--sp)}
+.sp .gt-map .gt-uc-hale{fill:color-mix(in srgb,var(--sp) 22%,transparent)}
+.sp .sp-sarj circle{fill:#0d1c21;stroke:var(--sp);stroke-width:1.4}
+.sp .sp-sarj path{fill:var(--sp)}
+.sp .sp-ev{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;margin:10px 0 0;font-size:12.5px;line-height:1.4;color:rgba(230,237,241,.78)}
+.sp .sp-ev b{color:#fff;font-weight:700}
+.sp .sp-ev .fa-bolt{color:var(--sp)}
+.sp .gt-cta{background:linear-gradient(135deg,#17262c,#0d171b);border:1px solid color-mix(in srgb,var(--sp) 60%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(10,40,48,.35);color:#eef6f8;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:8px}
+.sp .gt-cta .sp-logo{height:15px;margin-top:-1px}
+.sp .gt-cta .sp-ok{color:var(--sp);transition:transform .2s ease}
+.sp .gt-cta:hover .sp-ok{transform:translateX(3px)}
+.sp .gt-cta:hover{border-color:var(--sp)}
+@media (max-width:480px){.sp .sp-kilit small{display:none}}

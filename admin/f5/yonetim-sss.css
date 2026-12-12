@@ -1,0 +1,13 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   S.S.S. LİSTESİ · konu grup başlığı (G6 c, plan S10)
+   "Tüm sorular" konu başlıklı gruplarda basılır: kanonun `.tablo-grup`
+   satırı (`bilesenler.css`, sola yaslı versal başlık). Panel tablosunun
+   son sütun kuralı (`.tablo.panel th:last-child` · sağa yaslı, 0,3,1) tek
+   hücreli grup satırını da yakalıyor ve başlığı sağa itiyordu (390'da
+   yatay kaydırılan tablonun dışında kalıyordu). Kanona dokunulmaz; kural
+   yalnız bu tablonun grup satırına geri yazılır.
+   ═══════════════════════════════════════════════════════════════════════ */
+.yetkili #ssTablo .tablo-grup th{
+  text-align:left;
+  padding-right:var(--bosluk-16);
+}

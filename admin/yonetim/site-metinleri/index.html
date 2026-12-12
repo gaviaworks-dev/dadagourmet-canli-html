@@ -1,0 +1,1630 @@
+<!DOCTYPE html><html lang="tr" class="kit-ipucu-js"><head><meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
+    <title>Site Metinleri · Dada Gourmet Yönetim</title>
+    <meta name="description" content="Dada Gourmet yönetim paneli">
+    <link rel="stylesheet" href="../../assets/gourmet-admin/fontawesome/css/all.min.css?v=0e6f4b498e1d">
+    <link rel="stylesheet" href="../../kanon/tokenlar.css?v=fb3b665f089b">
+    <link rel="stylesheet" href="../../kanon/markalar/gourmet.css?v=d8bbc88ef373">
+    <link rel="stylesheet" href="../../kanon/bilesenler.css?v=e94a751ed66c">
+    <link rel="stylesheet" href="../../vendor/flatpickr/4.6.13/flatpickr.min.css?v=1b34a42552c9">
+    <link rel="stylesheet" href="../../kanon/admin.css?v=2850d2d501e6">
+    <link rel="stylesheet" href="../../panel/gourmet-ek.css?v=10af1992d422">
+    <link rel="stylesheet" href="../../panel/menu-gruplari.css?v=4aff7e21731e">
+    <meta name="yonetim-bildirim" content="[]">
+<script src="../../f5/yonetim-bildirim.js?v=1816d39efe30" defer=""></script>
+        <link rel="stylesheet" href="../../f5/yonetim-sayfa-form.css?v=a7fbaa92df50">
+<script id="browser-logger-active">
+(function() {
+    const ENDPOINT = '/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body class="yetkili" data-marka="gourmet" data-panel="yonetim" style="--kit-cubuk-h: 69px;">
+    <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
+    <aside class="panel-ray" aria-label="Marka rayı">
+  <a class="panel-ray-ikon" data-eko="fit" aria-label="DadaFit" aria-disabled="true" data-ipucu="Panele geç · DadaFit" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaFit"><i class="fa-solid fa-dumbbell"></i></a>
+  <a class="panel-ray-ikon" data-eko="gastro" aria-label="DadaGastro" aria-disabled="true" data-ipucu="Panele geç · DadaGastro" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGastro"><i class="fa-solid fa-utensils"></i></a>
+  <a class="panel-ray-ikon" data-eko="diet" aria-label="DadaDiet" aria-disabled="true" data-ipucu="Panele geç · DadaDiet" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaDiet"><i class="fa-solid fa-heart-pulse"></i></a>
+  <a class="panel-ray-ikon aktif" href="../" data-eko="gourmet" aria-label="DadaGourmet" data-ipucu="Panele geç · DadaGourmet" aria-current="true" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGourmet"><i class="fa-solid fa-map-location-dot"></i></a>
+  <div class="panel-ray-alt">
+    <a class="panel-ray-imza" href="https://gaviaworks.com" target="_blank" rel="noopener" aria-label="Gavia Works — gaviaworks.com" data-ipucu="Yeni sekmede aç · Gavia Works" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Gavia Works">
+      <span class="yalniz-okuyucu">Gavia Works</span>
+    </a>
+  </div>
+</aside>
+    <nav class="panel-menu" id="panelMenu" aria-label="Modüller">
+  <div class="panel-menu-bas">
+    <a class="panel-marka" href="../" aria-label="Dada Gourmet yönetim paneli">
+      <span class="yalniz-okuyucu">Dada Gourmet · Yönetim paneli</span>
+    </a>
+  </div>
+  <button type="button" class="panel-katla" aria-pressed="false" aria-label="Menüyü daralt" data-ipucu-eylem="Daralt" data-ipucu-nesne="Menü" data-ipucu="Daralt · Menü"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+  <div class="panel-menu-govde">
+
+    <div class="panel-menu-bolum">01 Genel</div>
+    <a class="panel-menu-link" href="../" data-ipucu="Git · Genel Bakış" data-ipucu-eylem="Git" data-ipucu-nesne="Genel Bakış"><i class="fa-solid fa-gauge-high"></i>Genel Bakış</a>
+    <a class="panel-menu-link" href="../sayfalar/" data-ipucu="Git · Sayfalar &amp; SEO" data-ipucu-eylem="Git" data-ipucu-nesne="Sayfalar &amp; SEO"><i class="fa-solid fa-file-lines"></i>Sayfalar &amp; SEO</a>
+    <a class="panel-menu-link" href="../taksonomi/" data-ipucu="Git · Taksonomi" data-ipucu-eylem="Git" data-ipucu-nesne="Taksonomi"><i class="fa-solid fa-tags"></i>Taksonomi</a>
+    <a class="panel-menu-link" href="../konumlar/" data-ipucu="Git · Konum Sözlüğü" data-ipucu-eylem="Git" data-ipucu-nesne="Konum Sözlüğü"><i class="fa-solid fa-map-pin"></i>Konum Sözlüğü</a>
+    <a class="panel-menu-link" href="../arama-yonetimi/" data-ipucu="Git · Arama Yönetimi" data-ipucu-eylem="Git" data-ipucu-nesne="Arama Yönetimi"><i class="fa-solid fa-magnifying-glass"></i>Arama Yönetimi</a>
+
+    <div class="panel-menu-bolum">Marka modülleri</div>
+    <div class="menu-grup" data-menu-grup="mekan">
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
+    <a class="panel-menu-link" href="../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
+    <a class="panel-menu-link" href="../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
+    <a class="panel-menu-link" href="../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
+    <a class="panel-menu-link" href="../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
+    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../lezzetler/" data-ipucu="Git · Gurme Lezzetler" data-ipucu-eylem="Git" data-ipucu-nesne="Gurme Lezzetler"><i class="fa-solid fa-bowl-food"></i>Gurme Lezzetler</a>
+    <a class="panel-menu-link" href="../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
+    <a class="panel-menu-link" href="../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
+    <div class="menu-grup" data-menu-grup="topluluk">
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
+    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
+    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
+    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+      </div>
+    </div>
+
+    <div class="panel-menu-bolum">02 Operasyon</div>
+    <a class="panel-menu-link" href="../uyeler/" data-ipucu="Git · Üyeler" data-ipucu-eylem="Git" data-ipucu-nesne="Üyeler"><i class="fa-solid fa-users"></i>Üyeler</a>
+    <div class="menu-grup" data-menu-grup="satis-odemeler">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-odemeler" aria-expanded="false"><i class="fa-solid fa-cash-register" aria-hidden="true"></i><span class="menu-grup-ad">Satış &amp; Ödemeler</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-odemeler" data-baslik="Satış &amp; Ödemeler" hidden="">
+    <a class="panel-menu-link" href="../ticaret/alimlar/" data-ipucu="Git · Paket Alımları" data-ipucu-eylem="Git" data-ipucu-nesne="Paket Alımları"><i class="fa-solid fa-credit-card"></i>Paket Alımları</a>
+    <a class="panel-menu-link" href="../odemeler/" data-ipucu="Git · Ödemeler" data-ipucu-eylem="Git" data-ipucu-nesne="Ödemeler"><i class="fa-solid fa-money-bill-transfer"></i>Ödemeler</a>
+    <a class="panel-menu-link" href="../iade-talepleri/" data-ipucu="Git · İade Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="İade Talepleri"><i class="fa-solid fa-rotate-left"></i>İade Talepleri</a>
+    <a class="panel-menu-link" href="../faturalar/" data-ipucu="Git · Faturalar" data-ipucu-eylem="Git" data-ipucu-nesne="Faturalar"><i class="fa-solid fa-file-invoice"></i>Faturalar</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="destek">
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
+    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
+    <a class="panel-menu-link" href="../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="icerik-denetimi">
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
+    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
+    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
+    <a class="panel-menu-link" href="../log/" data-ipucu="Git · Log Kayıtları" data-ipucu-eylem="Git" data-ipucu-nesne="Log Kayıtları"><i class="fa-solid fa-list-check"></i>Log Kayıtları</a>
+
+    <div class="panel-menu-bolum">03 Yapılandırma</div>
+    <a class="panel-menu-link" href="../menu/" data-ipucu="Git · Menü &amp; Navigasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Menü &amp; Navigasyon"><i class="fa-solid fa-bars"></i>Menü &amp; Navigasyon</a>
+    <a class="panel-menu-link aktif" aria-current="page" href="./" data-ipucu="Git · Site Metinleri" data-ipucu-eylem="Git" data-ipucu-nesne="Site Metinleri"><i class="fa-solid fa-font"></i>Site Metinleri</a>
+    <a class="panel-menu-link" href="../yasal/" data-ipucu="Git · Yasal Metinler" data-ipucu-eylem="Git" data-ipucu-nesne="Yasal Metinler"><i class="fa-solid fa-scale-balanced"></i>Yasal Metinler</a>
+    <div class="menu-grup" data-menu-grup="satis-ayarlari">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-ayarlari" aria-expanded="false"><i class="fa-solid fa-store" aria-hidden="true"></i><span class="menu-grup-ad">Satış Ayarları</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-ayarlari" data-baslik="Satış Ayarları" hidden="">
+    <a class="panel-menu-link" href="../ticaret/" data-ipucu="Git · Paketler &amp; Özellikler" data-ipucu-eylem="Git" data-ipucu-nesne="Paketler &amp; Özellikler"><i class="fa-solid fa-layer-group"></i>Paketler &amp; Özellikler</a>
+    <a class="panel-menu-link" href="../kuponlar/" data-ipucu="Git · Kuponlar" data-ipucu-eylem="Git" data-ipucu-nesne="Kuponlar"><i class="fa-solid fa-ticket"></i>Kuponlar</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../bildirim-sablonlari/" data-ipucu="Git · Bildirim Şablonları" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirim Şablonları"><i class="fa-solid fa-bell"></i>Bildirim Şablonları</a>
+    <a class="panel-menu-link" href="../reklam/" data-ipucu="Git · Reklam &amp; Sponsorluk" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam &amp; Sponsorluk"><i class="fa-solid fa-bullhorn"></i>Reklam &amp; Sponsorluk</a>
+    <a class="panel-menu-link" href="../raporlar/" data-ipucu="Git · Raporlar" data-ipucu-eylem="Git" data-ipucu-nesne="Raporlar"><i class="fa-solid fa-chart-line"></i>Raporlar</a>
+    <a class="panel-menu-link" href="../ayarlar/" data-ipucu="Git · Ayarlar" data-ipucu-eylem="Git" data-ipucu-nesne="Ayarlar"><i class="fa-solid fa-sliders"></i>Ayarlar</a>
+    <div class="menu-grup" data-menu-grup="sistem">
+      <button type="button" class="menu-grup-bas" id="menu-grup-sistem" aria-expanded="false"><i class="fa-solid fa-server" aria-hidden="true"></i><span class="menu-grup-ad">Sistem</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-sistem" data-baslik="Sistem" hidden="">
+    <a class="panel-menu-link" href="../entegrasyonlar/" data-ipucu="Git · Entegrasyonlar" data-ipucu-eylem="Git" data-ipucu-nesne="Entegrasyonlar"><i class="fa-solid fa-plug"></i>Entegrasyonlar</a>
+    <a class="panel-menu-link" href="../gorevler/" data-ipucu="Git · Görevler &amp; Zamanlanmış İşlemler" data-ipucu-eylem="Git" data-ipucu-nesne="Görevler &amp; Zamanlanmış İşlemler"><i class="fa-solid fa-clock"></i>Görevler &amp; Zamanlanmış İşlemler</a>
+    <a class="panel-menu-link" href="../sistem-durumu/" data-ipucu="Git · Sistem Durumu" data-ipucu-eylem="Git" data-ipucu-nesne="Sistem Durumu"><i class="fa-solid fa-heart-pulse"></i>Sistem Durumu</a>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-menu-alt">
+    <a class="panel-menu-link" href="../../" data-ipucu="Gör · Site" data-ipucu-eylem="Gör" data-ipucu-nesne="Site"><i class="fa-solid fa-arrow-up-right-from-square"></i>Siteyi gör</a>
+  </div>
+</nav><script data-menu-konum="">(function () {
+  'use strict';
+
+  var KONUM = 'dm-panel-menu-konum';
+  var GRUPLAR = 'dm-panel-menu-gruplar';
+  var govde = document.querySelector('.panel-menu-govde');
+  if (!govde) return;
+  var kok = document.body;
+  var cekmece = window.matchMedia('(max-width:1100px)');   // kanon §75i; `menu-gruplari.js` ile aynı
+
+  function oku(anahtar) {
+    try { return JSON.parse(sessionStorage.getItem(anahtar) || 'null'); } catch (e) { return null; }
+  }
+  function kip() {
+    if (cekmece.matches) return 'cekmece';
+    return kok.classList.contains('panel-katli') ? 'dar' : 'genis';
+  }
+
+  // 1 · dar kip
+  try { if (localStorage.getItem('dm-admin-menu-katli') === '1') kok.classList.add('panel-katli'); } catch (e) { /* özel pencere */ }
+
+  // 2 · gruplar
+  var gruplar = oku(GRUPLAR);
+  if (gruplar && typeof gruplar === 'object') {
+    govde.querySelectorAll('.menu-grup').forEach(function (grup) {
+      var acik = gruplar[grup.getAttribute('data-menu-grup')];
+      if (typeof acik !== 'boolean' || grup.hasAttribute('data-aktif')) return;
+      var bas = grup.querySelector(':scope > .menu-grup-bas');
+      var g = grup.querySelector(':scope > .menu-grup-govde');
+      if (!bas || !g) return;
+      bas.setAttribute('aria-expanded', String(acik));
+      g.hidden = !acik;
+    });
+  }
+
+  // 3 · konum
+  var konum = oku(KONUM);
+  if (konum && konum.kip === kip() && typeof konum.y === 'number') govde.scrollTop = konum.y;
+  var aktif = govde.querySelector('a.panel-menu-link.aktif');
+  if (aktif && !aktif.getClientRects().length) {
+    var grup = aktif.closest('.menu-grup');
+    aktif = grup ? grup.querySelector(':scope > .menu-grup-bas') : null;
+  }
+  if (aktif) {
+    var k = govde.getBoundingClientRect();
+    var r = aktif.getBoundingClientRect();
+    if (r.top < k.top) govde.scrollTop -= k.top - r.top;
+    else if (r.bottom > k.bottom) govde.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
+  }
+
+  // 4 · çıkarken
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem(KONUM, JSON.stringify({ kip: kip(), y: govde.scrollTop })); } catch (e) { /* depo kapalı */ }
+  });
+})();</script>
+    <header class="panel-ust">
+  <button class="panel-ust-dugme panel-ac" type="button" aria-expanded="false" aria-controls="panelMenu" aria-label="Modül menüsünü aç" data-ipucu-eylem="Aç" data-ipucu-nesne="Modül menüsü" data-ipucu="Aç · Modül menüsü">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  </button>
+  <div class="panel-arama">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" class="panel-arama-girdi" placeholder="Ekran, kayıt ya da kişi ara" role="combobox" autocomplete="off" aria-label="Yönetimde ara" aria-expanded="false" aria-controls="ustAramaAcilir">
+    <div class="acilir-yuzey" id="ustAramaAcilir" role="listbox" aria-label="Arama sonuçları" hidden="">
+      <div class="acilir-bas">Sonuçlar</div>
+      <a class="acilir-kalem" href="../uyeler/" role="option" data-ust-ara="/yonetim/uyeler" data-ad="Üyeler"><i class="fa-solid fa-users"></i>Üyeler<span class="yan">Kişi</span></a>
+      <a class="acilir-kalem" href="../mekanlar/" role="option" data-ust-ara="/yonetim/mekanlar" data-ad="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar<span class="yan">Kayıt</span></a>
+      <a class="acilir-kalem" href="../etkinlikler/" role="option" data-ust-ara="/yonetim/etkinlikler" data-ad="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler<span class="yan">Kayıt</span></a>
+    </div>
+  </div>
+  <div class="panel-ust-sag">
+    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
+      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    </a>
+    <a class="panel-ust-dugme" href="../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
+    <div class="acilir-kap">
+      <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
+        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
+        <div class="acilir-bas">Gizli Kişi</div>
+        <a class="acilir-kalem" role="menuitem" href="../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
+        <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
+      </div>
+    </div>
+  </div>
+  <form id="panelCikis" method="POST" action="../../cikis/" hidden=""><input type="hidden"  autocomplete="off"><input type="hidden" name="donus" value="yonetim"></form>
+  <script src="../../f5/yonetim-ust-arama.js?v=ec26c5558116" defer=""></script>
+</header>
+
+    <main id="ana-icerik" class="panel-govde" tabindex="-1">
+        <div class="panel-sayfa">
+    <div class="panel-bas">
+    <div>
+      <h1>Site Metinleri</h1>
+      <p>Sitenin kabuğunda, ana sayfasında ve liste sayfalarında görünen sabit metinler. Boş bırakılan alan sitedeki varsayılan metni basar.</p>
+    </div>
+  </div>
+  <div class="kart panel" data-form-standart="">
+    <div class="kart-govde">
+            <form method="POST" action="./" id="smForm" hidden="" novalidate=""><input type="hidden"  autocomplete="off"></form>
+      <div class="bilgi-notu"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><p>Kaydedilen metin sitenin her sayfasında hemen görünür. Varsayılan dildeki metni silmek ya da varsayılanla aynı yazmak metni sitedeki varsayılana döndürür; başka dilde boş bırakılan alan TR metnini gösterir.</p></div>
+            <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-font" aria-hidden="true"></i> Kabuk</h3>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ust-bar--mekan-sayaci-tr">Üst çubuk mekân sayacı · TR</label>
+                        <input class="alan-girdi" id="sm-ust-bar--mekan-sayaci-tr" type="text" form="smForm" name="metin[ust_bar__mekan_sayaci][tr]" value="" maxlength="2000" placeholder=":sayi mekân">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “:sayi mekân” · <code>ust_bar.mekan_sayaci</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ust-bar--mekan-sayaci-en">Üst çubuk mekân sayacı · EN</label>
+                        <input class="alan-girdi" id="sm-ust-bar--mekan-sayaci-en" type="text" form="smForm" name="metin[ust_bar__mekan_sayaci][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ust-bar--mekan-sayaci-de">Üst çubuk mekân sayacı · DE</label>
+                        <input class="alan-girdi" id="sm-ust-bar--mekan-sayaci-de" type="text" form="smForm" name="metin[ust_bar__mekan_sayaci][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ust-bar--mekan-sayaci-ru">Üst çubuk mekân sayacı · RU</label>
+                        <input class="alan-girdi" id="sm-ust-bar--mekan-sayaci-ru" type="text" form="smForm" name="metin[ust_bar__mekan_sayaci][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ust-bar--mekan-sayaci-es">Üst çubuk mekân sayacı · ES</label>
+                        <input class="alan-girdi" id="sm-ust-bar--mekan-sayaci-es" type="text" form="smForm" name="metin[ust_bar__mekan_sayaci][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--giris-yap-tr">Giriş düğmesi · TR</label>
+                        <input class="alan-girdi" id="sm-ortak--giris-yap-tr" type="text" form="smForm" name="metin[ortak__giris_yap][tr]" value="" maxlength="2000" placeholder="Giriş Yap">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Giriş Yap” · <code>ortak.giris_yap</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--giris-yap-en">Giriş düğmesi · EN</label>
+                        <input class="alan-girdi" id="sm-ortak--giris-yap-en" type="text" form="smForm" name="metin[ortak__giris_yap][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--giris-yap-de">Giriş düğmesi · DE</label>
+                        <input class="alan-girdi" id="sm-ortak--giris-yap-de" type="text" form="smForm" name="metin[ortak__giris_yap][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--giris-yap-ru">Giriş düğmesi · RU</label>
+                        <input class="alan-girdi" id="sm-ortak--giris-yap-ru" type="text" form="smForm" name="metin[ortak__giris_yap][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--giris-yap-es">Giriş düğmesi · ES</label>
+                        <input class="alan-girdi" id="sm-ortak--giris-yap-es" type="text" form="smForm" name="metin[ortak__giris_yap][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cekmece--gastro-don-tr">Çekmece: DadaGastro bağlantısı · TR</label>
+                        <input class="alan-girdi" id="sm-cekmece--gastro-don-tr" type="text" form="smForm" name="metin[cekmece__gastro_don][tr]" value="" maxlength="2000" placeholder="DadaGastro'ya Dön">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “DadaGastro'ya Dön” · <code>cekmece.gastro_don</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cekmece--gastro-don-en">Çekmece: DadaGastro bağlantısı · EN</label>
+                        <input class="alan-girdi" id="sm-cekmece--gastro-don-en" type="text" form="smForm" name="metin[cekmece__gastro_don][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cekmece--gastro-don-de">Çekmece: DadaGastro bağlantısı · DE</label>
+                        <input class="alan-girdi" id="sm-cekmece--gastro-don-de" type="text" form="smForm" name="metin[cekmece__gastro_don][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cekmece--gastro-don-ru">Çekmece: DadaGastro bağlantısı · RU</label>
+                        <input class="alan-girdi" id="sm-cekmece--gastro-don-ru" type="text" form="smForm" name="metin[cekmece__gastro_don][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cekmece--gastro-don-es">Çekmece: DadaGastro bağlantısı · ES</label>
+                        <input class="alan-girdi" id="sm-cekmece--gastro-don-es" type="text" form="smForm" name="metin[cekmece__gastro_don][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--fab-rota-tr">Yüzen Dada Route düğmesi · TR</label>
+                        <input class="alan-girdi" id="sm-kabuk--fab-rota-tr" type="text" form="smForm" name="metin[kabuk__fab_rota][tr]" value="" maxlength="2000" placeholder="Dada Route">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Dada Route” · <code>kabuk.fab_rota</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--fab-rota-en">Yüzen Dada Route düğmesi · EN</label>
+                        <input class="alan-girdi" id="sm-kabuk--fab-rota-en" type="text" form="smForm" name="metin[kabuk__fab_rota][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--fab-rota-de">Yüzen Dada Route düğmesi · DE</label>
+                        <input class="alan-girdi" id="sm-kabuk--fab-rota-de" type="text" form="smForm" name="metin[kabuk__fab_rota][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--fab-rota-ru">Yüzen Dada Route düğmesi · RU</label>
+                        <input class="alan-girdi" id="sm-kabuk--fab-rota-ru" type="text" form="smForm" name="metin[kabuk__fab_rota][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--fab-rota-es">Yüzen Dada Route düğmesi · ES</label>
+                        <input class="alan-girdi" id="sm-kabuk--fab-rota-es" type="text" form="smForm" name="metin[kabuk__fab_rota][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--gorus-sekmesi-tr">Kenar sekmesi: Görüş Bildir · TR</label>
+                        <input class="alan-girdi" id="sm-kabuk--gorus-sekmesi-tr" type="text" form="smForm" name="metin[kabuk__gorus_sekmesi][tr]" value="" maxlength="2000" placeholder="Görüş Bildir">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Görüş Bildir” · <code>kabuk.gorus_sekmesi</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--gorus-sekmesi-en">Kenar sekmesi: Görüş Bildir · EN</label>
+                        <input class="alan-girdi" id="sm-kabuk--gorus-sekmesi-en" type="text" form="smForm" name="metin[kabuk__gorus_sekmesi][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--gorus-sekmesi-de">Kenar sekmesi: Görüş Bildir · DE</label>
+                        <input class="alan-girdi" id="sm-kabuk--gorus-sekmesi-de" type="text" form="smForm" name="metin[kabuk__gorus_sekmesi][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--gorus-sekmesi-ru">Kenar sekmesi: Görüş Bildir · RU</label>
+                        <input class="alan-girdi" id="sm-kabuk--gorus-sekmesi-ru" type="text" form="smForm" name="metin[kabuk__gorus_sekmesi][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-kabuk--gorus-sekmesi-es">Kenar sekmesi: Görüş Bildir · ES</label>
+                        <input class="alan-girdi" id="sm-kabuk--gorus-sekmesi-es" type="text" form="smForm" name="metin[kabuk__gorus_sekmesi][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--tamamini-gor-tr">Bölüm bağlantısı: Tamamını Gör · TR</label>
+                        <input class="alan-girdi" id="sm-ortak--tamamini-gor-tr" type="text" form="smForm" name="metin[ortak__tamamini_gor][tr]" value="" maxlength="2000" placeholder="Tamamını Gör">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Tamamını Gör” · <code>ortak.tamamini_gor</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--tamamini-gor-en">Bölüm bağlantısı: Tamamını Gör · EN</label>
+                        <input class="alan-girdi" id="sm-ortak--tamamini-gor-en" type="text" form="smForm" name="metin[ortak__tamamini_gor][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--tamamini-gor-de">Bölüm bağlantısı: Tamamını Gör · DE</label>
+                        <input class="alan-girdi" id="sm-ortak--tamamini-gor-de" type="text" form="smForm" name="metin[ortak__tamamini_gor][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--tamamini-gor-ru">Bölüm bağlantısı: Tamamını Gör · RU</label>
+                        <input class="alan-girdi" id="sm-ortak--tamamini-gor-ru" type="text" form="smForm" name="metin[ortak__tamamini_gor][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--tamamini-gor-es">Bölüm bağlantısı: Tamamını Gör · ES</label>
+                        <input class="alan-girdi" id="sm-ortak--tamamini-gor-es" type="text" form="smForm" name="metin[ortak__tamamini_gor][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--kirinti--ana-sayfa-tr">Sayfa yolu kökü · TR</label>
+                        <input class="alan-girdi" id="sm-ortak--kirinti--ana-sayfa-tr" type="text" form="smForm" name="metin[ortak__kirinti__ana_sayfa][tr]" value="" maxlength="2000" placeholder="Ana Sayfa">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Ana Sayfa” · <code>ortak.kirinti.ana_sayfa</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--kirinti--ana-sayfa-en">Sayfa yolu kökü · EN</label>
+                        <input class="alan-girdi" id="sm-ortak--kirinti--ana-sayfa-en" type="text" form="smForm" name="metin[ortak__kirinti__ana_sayfa][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--kirinti--ana-sayfa-de">Sayfa yolu kökü · DE</label>
+                        <input class="alan-girdi" id="sm-ortak--kirinti--ana-sayfa-de" type="text" form="smForm" name="metin[ortak__kirinti__ana_sayfa][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--kirinti--ana-sayfa-ru">Sayfa yolu kökü · RU</label>
+                        <input class="alan-girdi" id="sm-ortak--kirinti--ana-sayfa-ru" type="text" form="smForm" name="metin[ortak__kirinti__ana_sayfa][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-ortak--kirinti--ana-sayfa-es">Sayfa yolu kökü · ES</label>
+                        <input class="alan-girdi" id="sm-ortak--kirinti--ana-sayfa-es" type="text" form="smForm" name="metin[ortak__kirinti__ana_sayfa][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+              </div>
+            <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-font" aria-hidden="true"></i> Footer</h3>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--slogan-tr">Slogan · TR</label>
+                        <textarea class="alan-metin" id="sm-footer--slogan-tr" rows="2" form="smForm" name="metin[footer__slogan][tr]" maxlength="2000" placeholder="Dünyanın lezzetlerini, özgün mekânlarını ve unutulmaz deneyimlerini tek rotada keşfet."></textarea>
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Dünyanın lezzetlerini, özgün mekânlarını ve unutulmaz deneyimlerini tek rotada keşfet.” · <code>footer.slogan</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--slogan-en">Slogan · EN</label>
+                        <textarea class="alan-metin" id="sm-footer--slogan-en" rows="2" form="smForm" name="metin[footer__slogan][en]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--slogan-de">Slogan · DE</label>
+                        <textarea class="alan-metin" id="sm-footer--slogan-de" rows="2" form="smForm" name="metin[footer__slogan][de]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--slogan-ru">Slogan · RU</label>
+                        <textarea class="alan-metin" id="sm-footer--slogan-ru" rows="2" form="smForm" name="metin[footer__slogan][ru]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--slogan-es">Slogan · ES</label>
+                        <textarea class="alan-metin" id="sm-footer--slogan-es" rows="2" form="smForm" name="metin[footer__slogan][es]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--baslik-tr">Uygulama kutusu başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--baslik-tr" type="text" form="smForm" name="metin[footer__uygulama__baslik][tr]" value="" maxlength="2000" placeholder="Dada Gourmet'i İndir">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Dada Gourmet'i İndir” · <code>footer.uygulama.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--baslik-en">Uygulama kutusu başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--baslik-en" type="text" form="smForm" name="metin[footer__uygulama__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--baslik-de">Uygulama kutusu başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--baslik-de" type="text" form="smForm" name="metin[footer__uygulama__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--baslik-ru">Uygulama kutusu başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--baslik-ru" type="text" form="smForm" name="metin[footer__uygulama__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--baslik-es">Uygulama kutusu başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--baslik-es" type="text" form="smForm" name="metin[footer__uygulama__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--metin-tr">Uygulama kutusu metni · TR</label>
+                        <textarea class="alan-metin" id="sm-footer--uygulama--metin-tr" rows="2" form="smForm" name="metin[footer__uygulama__metin][tr]" maxlength="2000" placeholder="Mekânları keşfet, lezzet rotanı planla; listelerini, etkinliklerini ve rezervasyonlarını tek yerden yönet."></textarea>
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekânları keşfet, lezzet rotanı planla; listelerini, etkinliklerini ve rezervasyonlarını tek yerden yönet.” · <code>footer.uygulama.metin</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--metin-en">Uygulama kutusu metni · EN</label>
+                        <textarea class="alan-metin" id="sm-footer--uygulama--metin-en" rows="2" form="smForm" name="metin[footer__uygulama__metin][en]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--metin-de">Uygulama kutusu metni · DE</label>
+                        <textarea class="alan-metin" id="sm-footer--uygulama--metin-de" rows="2" form="smForm" name="metin[footer__uygulama__metin][de]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--metin-ru">Uygulama kutusu metni · RU</label>
+                        <textarea class="alan-metin" id="sm-footer--uygulama--metin-ru" rows="2" form="smForm" name="metin[footer__uygulama__metin][ru]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--metin-es">Uygulama kutusu metni · ES</label>
+                        <textarea class="alan-metin" id="sm-footer--uygulama--metin-es" rows="2" form="smForm" name="metin[footer__uygulama__metin][es]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--yakinda-tr">Uygulama "yakında" uyarısı · TR</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--yakinda-tr" type="text" form="smForm" name="metin[footer__uygulama__yakinda][tr]" value="" maxlength="2000" placeholder="Uygulamamız yakında yayında olacak.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Uygulamamız yakında yayında olacak.” · <code>footer.uygulama.yakinda</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--yakinda-en">Uygulama "yakında" uyarısı · EN</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--yakinda-en" type="text" form="smForm" name="metin[footer__uygulama__yakinda][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--yakinda-de">Uygulama "yakında" uyarısı · DE</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--yakinda-de" type="text" form="smForm" name="metin[footer__uygulama__yakinda][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--yakinda-ru">Uygulama "yakında" uyarısı · RU</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--yakinda-ru" type="text" form="smForm" name="metin[footer__uygulama__yakinda][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--yakinda-es">Uygulama "yakında" uyarısı · ES</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--yakinda-es" type="text" form="smForm" name="metin[footer__uygulama__yakinda][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--indir-tr">Mağaza düğmesi · TR</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--indir-tr" type="text" form="smForm" name="metin[footer__uygulama__indir][tr]" value="" maxlength="2000" placeholder="İndir">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “İndir” · <code>footer.uygulama.indir</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--indir-en">Mağaza düğmesi · EN</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--indir-en" type="text" form="smForm" name="metin[footer__uygulama__indir][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--indir-de">Mağaza düğmesi · DE</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--indir-de" type="text" form="smForm" name="metin[footer__uygulama__indir][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--indir-ru">Mağaza düğmesi · RU</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--indir-ru" type="text" form="smForm" name="metin[footer__uygulama__indir][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--uygulama--indir-es">Mağaza düğmesi · ES</label>
+                        <input class="alan-girdi" id="sm-footer--uygulama--indir-es" type="text" form="smForm" name="metin[footer__uygulama__indir][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--telif-tr">Telif satırı (yıl ve marka adından sonra) · TR</label>
+                        <input class="alan-girdi" id="sm-footer--telif-tr" type="text" form="smForm" name="metin[footer__telif][tr]" value="" maxlength="2000" placeholder="Tüm hakları saklıdır.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Tüm hakları saklıdır.” · <code>footer.telif</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--telif-en">Telif satırı (yıl ve marka adından sonra) · EN</label>
+                        <input class="alan-girdi" id="sm-footer--telif-en" type="text" form="smForm" name="metin[footer__telif][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--telif-de">Telif satırı (yıl ve marka adından sonra) · DE</label>
+                        <input class="alan-girdi" id="sm-footer--telif-de" type="text" form="smForm" name="metin[footer__telif][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--telif-ru">Telif satırı (yıl ve marka adından sonra) · RU</label>
+                        <input class="alan-girdi" id="sm-footer--telif-ru" type="text" form="smForm" name="metin[footer__telif][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-footer--telif-es">Telif satırı (yıl ve marka adından sonra) · ES</label>
+                        <input class="alan-girdi" id="sm-footer--telif-es" type="text" form="smForm" name="metin[footer__telif][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+              </div>
+            <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-font" aria-hidden="true"></i> Modallar</h3>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--baslik-tr">Görüş Bildir başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--baslik-tr" type="text" form="smForm" name="metin[modal__gorus__baslik][tr]" value="" maxlength="2000" placeholder="Görüş Bildir">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Görüş Bildir” · <code>modal.gorus.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--baslik-en">Görüş Bildir başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--baslik-en" type="text" form="smForm" name="metin[modal__gorus__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--baslik-de">Görüş Bildir başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--baslik-de" type="text" form="smForm" name="metin[modal__gorus__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--baslik-ru">Görüş Bildir başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--baslik-ru" type="text" form="smForm" name="metin[modal__gorus__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--baslik-es">Görüş Bildir başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--baslik-es" type="text" form="smForm" name="metin[modal__gorus__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--alt-tr">Görüş Bildir alt metni · TR</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--alt-tr" type="text" form="smForm" name="metin[modal__gorus__alt][tr]" value="" maxlength="2000" placeholder="Önerin, şikayetin veya sorun — hepsine kulak veriyoruz.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Önerin, şikayetin veya sorun — hepsine kulak veriyoruz.” · <code>modal.gorus.alt</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--alt-en">Görüş Bildir alt metni · EN</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--alt-en" type="text" form="smForm" name="metin[modal__gorus__alt][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--alt-de">Görüş Bildir alt metni · DE</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--alt-de" type="text" form="smForm" name="metin[modal__gorus__alt][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--alt-ru">Görüş Bildir alt metni · RU</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--alt-ru" type="text" form="smForm" name="metin[modal__gorus__alt][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--gorus--alt-es">Görüş Bildir alt metni · ES</label>
+                        <input class="alan-girdi" id="sm-modal--gorus--alt-es" type="text" form="smForm" name="metin[modal__gorus__alt][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--baslik-tr">Mekân Öner başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--baslik-tr" type="text" form="smForm" name="metin[modal__mekan_oner__baslik][tr]" value="" maxlength="2000" placeholder="Mekân Öner">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekân Öner” · <code>modal.mekan_oner.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--baslik-en">Mekân Öner başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--baslik-en" type="text" form="smForm" name="metin[modal__mekan_oner__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--baslik-de">Mekân Öner başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--baslik-de" type="text" form="smForm" name="metin[modal__mekan_oner__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--baslik-ru">Mekân Öner başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--baslik-ru" type="text" form="smForm" name="metin[modal__mekan_oner__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--baslik-es">Mekân Öner başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--baslik-es" type="text" form="smForm" name="metin[modal__mekan_oner__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--alt-tr">Mekân Öner alt metni · TR</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--alt-tr" type="text" form="smForm" name="metin[modal__mekan_oner__alt][tr]" value="" maxlength="2000" placeholder="Sevdiğin bir lezzet durağını rehbere öner — editör onayıyla yayınlanır.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Sevdiğin bir lezzet durağını rehbere öner — editör onayıyla yayınlanır.” · <code>modal.mekan_oner.alt</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--alt-en">Mekân Öner alt metni · EN</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--alt-en" type="text" form="smForm" name="metin[modal__mekan_oner__alt][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--alt-de">Mekân Öner alt metni · DE</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--alt-de" type="text" form="smForm" name="metin[modal__mekan_oner__alt][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--alt-ru">Mekân Öner alt metni · RU</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--alt-ru" type="text" form="smForm" name="metin[modal__mekan_oner__alt][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--mekan-oner--alt-es">Mekân Öner alt metni · ES</label>
+                        <input class="alan-girdi" id="sm-modal--mekan-oner--alt-es" type="text" form="smForm" name="metin[modal__mekan_oner__alt][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--baslik-tr">Konum penceresi başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-modal--konum--baslik-tr" type="text" form="smForm" name="metin[modal__konum__baslik][tr]" value="" maxlength="2000" placeholder="Neredesin?">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Neredesin?” · <code>modal.konum.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--baslik-en">Konum penceresi başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-modal--konum--baslik-en" type="text" form="smForm" name="metin[modal__konum__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--baslik-de">Konum penceresi başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-modal--konum--baslik-de" type="text" form="smForm" name="metin[modal__konum__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--baslik-ru">Konum penceresi başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-modal--konum--baslik-ru" type="text" form="smForm" name="metin[modal__konum__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--baslik-es">Konum penceresi başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-modal--konum--baslik-es" type="text" form="smForm" name="metin[modal__konum__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--alt-tr">Konum penceresi alt metni · TR</label>
+                        <input class="alan-girdi" id="sm-modal--konum--alt-tr" type="text" form="smForm" name="metin[modal__konum__alt][tr]" value="" maxlength="2000" placeholder="Dada Gourmet deneyimini konumuna göre kişiselleştirelim.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Dada Gourmet deneyimini konumuna göre kişiselleştirelim.” · <code>modal.konum.alt</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--alt-en">Konum penceresi alt metni · EN</label>
+                        <input class="alan-girdi" id="sm-modal--konum--alt-en" type="text" form="smForm" name="metin[modal__konum__alt][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--alt-de">Konum penceresi alt metni · DE</label>
+                        <input class="alan-girdi" id="sm-modal--konum--alt-de" type="text" form="smForm" name="metin[modal__konum__alt][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--alt-ru">Konum penceresi alt metni · RU</label>
+                        <input class="alan-girdi" id="sm-modal--konum--alt-ru" type="text" form="smForm" name="metin[modal__konum__alt][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--alt-es">Konum penceresi alt metni · ES</label>
+                        <input class="alan-girdi" id="sm-modal--konum--alt-es" type="text" form="smForm" name="metin[modal__konum__alt][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--kullan-tr">Konum: "Konumumu Kullan" · TR</label>
+                        <input class="alan-girdi" id="sm-modal--konum--kullan-tr" type="text" form="smForm" name="metin[modal__konum__kullan][tr]" value="" maxlength="2000" placeholder="Konumumu Kullan">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Konumumu Kullan” · <code>modal.konum.kullan</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--kullan-en">Konum: "Konumumu Kullan" · EN</label>
+                        <input class="alan-girdi" id="sm-modal--konum--kullan-en" type="text" form="smForm" name="metin[modal__konum__kullan][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--kullan-de">Konum: "Konumumu Kullan" · DE</label>
+                        <input class="alan-girdi" id="sm-modal--konum--kullan-de" type="text" form="smForm" name="metin[modal__konum__kullan][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--kullan-ru">Konum: "Konumumu Kullan" · RU</label>
+                        <input class="alan-girdi" id="sm-modal--konum--kullan-ru" type="text" form="smForm" name="metin[modal__konum__kullan][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--kullan-es">Konum: "Konumumu Kullan" · ES</label>
+                        <input class="alan-girdi" id="sm-modal--konum--kullan-es" type="text" form="smForm" name="metin[modal__konum__kullan][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--sonra-tr">Konum: "Şimdi değil" · TR</label>
+                        <input class="alan-girdi" id="sm-modal--konum--sonra-tr" type="text" form="smForm" name="metin[modal__konum__sonra][tr]" value="" maxlength="2000" placeholder="Şimdi değil">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Şimdi değil” · <code>modal.konum.sonra</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--sonra-en">Konum: "Şimdi değil" · EN</label>
+                        <input class="alan-girdi" id="sm-modal--konum--sonra-en" type="text" form="smForm" name="metin[modal__konum__sonra][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--sonra-de">Konum: "Şimdi değil" · DE</label>
+                        <input class="alan-girdi" id="sm-modal--konum--sonra-de" type="text" form="smForm" name="metin[modal__konum__sonra][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--sonra-ru">Konum: "Şimdi değil" · RU</label>
+                        <input class="alan-girdi" id="sm-modal--konum--sonra-ru" type="text" form="smForm" name="metin[modal__konum__sonra][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--konum--sonra-es">Konum: "Şimdi değil" · ES</label>
+                        <input class="alan-girdi" id="sm-modal--konum--sonra-es" type="text" form="smForm" name="metin[modal__konum__sonra][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--baslik-tr">Giriş kapısı başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--baslik-tr" type="text" form="smForm" name="metin[modal__giris_kapisi__baslik][tr]" value="" maxlength="2000" placeholder="Bu işlem için giriş yap">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Bu işlem için giriş yap” · <code>modal.giris_kapisi.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--baslik-en">Giriş kapısı başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--baslik-en" type="text" form="smForm" name="metin[modal__giris_kapisi__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--baslik-de">Giriş kapısı başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--baslik-de" type="text" form="smForm" name="metin[modal__giris_kapisi__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--baslik-ru">Giriş kapısı başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--baslik-ru" type="text" form="smForm" name="metin[modal__giris_kapisi__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--baslik-es">Giriş kapısı başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--baslik-es" type="text" form="smForm" name="metin[modal__giris_kapisi__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--uye-ol-tr">Giriş kapısı: "Üye Ol" · TR</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--uye-ol-tr" type="text" form="smForm" name="metin[modal__giris_kapisi__uye_ol][tr]" value="" maxlength="2000" placeholder="Üye Ol">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Üye Ol” · <code>modal.giris_kapisi.uye_ol</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--uye-ol-en">Giriş kapısı: "Üye Ol" · EN</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--uye-ol-en" type="text" form="smForm" name="metin[modal__giris_kapisi__uye_ol][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--uye-ol-de">Giriş kapısı: "Üye Ol" · DE</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--uye-ol-de" type="text" form="smForm" name="metin[modal__giris_kapisi__uye_ol][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--uye-ol-ru">Giriş kapısı: "Üye Ol" · RU</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--uye-ol-ru" type="text" form="smForm" name="metin[modal__giris_kapisi__uye_ol][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-modal--giris-kapisi--uye-ol-es">Giriş kapısı: "Üye Ol" · ES</label>
+                        <input class="alan-girdi" id="sm-modal--giris-kapisi--uye-ol-es" type="text" form="smForm" name="metin[modal__giris_kapisi__uye_ol][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+              </div>
+            <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-font" aria-hidden="true"></i> Çerez bandı</h3>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--reddet-tr">Reddet düğmesi · TR</label>
+                        <input class="alan-girdi" id="sm-cerez--reddet-tr" type="text" form="smForm" name="metin[cerez__reddet][tr]" value="" maxlength="2000" placeholder="Reddet">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Reddet” · <code>cerez.reddet</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--reddet-en">Reddet düğmesi · EN</label>
+                        <input class="alan-girdi" id="sm-cerez--reddet-en" type="text" form="smForm" name="metin[cerez__reddet][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--reddet-de">Reddet düğmesi · DE</label>
+                        <input class="alan-girdi" id="sm-cerez--reddet-de" type="text" form="smForm" name="metin[cerez__reddet][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--reddet-ru">Reddet düğmesi · RU</label>
+                        <input class="alan-girdi" id="sm-cerez--reddet-ru" type="text" form="smForm" name="metin[cerez__reddet][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--reddet-es">Reddet düğmesi · ES</label>
+                        <input class="alan-girdi" id="sm-cerez--reddet-es" type="text" form="smForm" name="metin[cerez__reddet][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--kabul-tr">Kabul düğmesi · TR</label>
+                        <input class="alan-girdi" id="sm-cerez--kabul-tr" type="text" form="smForm" name="metin[cerez__kabul][tr]" value="" maxlength="2000" placeholder="Tümünü Kabul Et">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Tümünü Kabul Et” · <code>cerez.kabul</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--kabul-en">Kabul düğmesi · EN</label>
+                        <input class="alan-girdi" id="sm-cerez--kabul-en" type="text" form="smForm" name="metin[cerez__kabul][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--kabul-de">Kabul düğmesi · DE</label>
+                        <input class="alan-girdi" id="sm-cerez--kabul-de" type="text" form="smForm" name="metin[cerez__kabul][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--kabul-ru">Kabul düğmesi · RU</label>
+                        <input class="alan-girdi" id="sm-cerez--kabul-ru" type="text" form="smForm" name="metin[cerez__kabul][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-cerez--kabul-es">Kabul düğmesi · ES</label>
+                        <input class="alan-girdi" id="sm-cerez--kabul-es" type="text" form="smForm" name="metin[cerez__kabul][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+              </div>
+            <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-font" aria-hidden="true"></i> Ana sayfa</h3>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--ust-baslik-tr">Hero üst başlık · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--ust-baslik-tr" type="text" form="smForm" name="metin[anasayfa__hero__ust_baslik][tr]" value="" maxlength="2000" placeholder="Dada Gourmet">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Dada Gourmet” · <code>anasayfa.hero.ust_baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--ust-baslik-en">Hero üst başlık · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--ust-baslik-en" type="text" form="smForm" name="metin[anasayfa__hero__ust_baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--ust-baslik-de">Hero üst başlık · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--ust-baslik-de" type="text" form="smForm" name="metin[anasayfa__hero__ust_baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--ust-baslik-ru">Hero üst başlık · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--ust-baslik-ru" type="text" form="smForm" name="metin[anasayfa__hero__ust_baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--ust-baslik-es">Hero üst başlık · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--ust-baslik-es" type="text" form="smForm" name="metin[anasayfa__hero__ust_baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--baslik-tr">Hero başlık (ilk satır) · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--baslik-tr" type="text" form="smForm" name="metin[anasayfa__hero__baslik][tr]" value="" maxlength="2000" placeholder="Lezzetin">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Lezzetin” · <code>anasayfa.hero.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--baslik-en">Hero başlık (ilk satır) · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--baslik-en" type="text" form="smForm" name="metin[anasayfa__hero__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--baslik-de">Hero başlık (ilk satır) · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--baslik-de" type="text" form="smForm" name="metin[anasayfa__hero__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--baslik-ru">Hero başlık (ilk satır) · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--baslik-ru" type="text" form="smForm" name="metin[anasayfa__hero__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--baslik-es">Hero başlık (ilk satır) · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--baslik-es" type="text" form="smForm" name="metin[anasayfa__hero__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--vurgu-tr">Hero başlık (vurgulu satır) · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--vurgu-tr" type="text" form="smForm" name="metin[anasayfa__hero__vurgu][tr]" value="" maxlength="2000" placeholder="rotasını keşfet">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “rotasını keşfet” · <code>anasayfa.hero.vurgu</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--vurgu-en">Hero başlık (vurgulu satır) · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--vurgu-en" type="text" form="smForm" name="metin[anasayfa__hero__vurgu][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--vurgu-de">Hero başlık (vurgulu satır) · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--vurgu-de" type="text" form="smForm" name="metin[anasayfa__hero__vurgu][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--vurgu-ru">Hero başlık (vurgulu satır) · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--vurgu-ru" type="text" form="smForm" name="metin[anasayfa__hero__vurgu][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--vurgu-es">Hero başlık (vurgulu satır) · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--vurgu-es" type="text" form="smForm" name="metin[anasayfa__hero__vurgu][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--metin-tr">Hero metni · TR</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--hero--metin-tr" rows="2" form="smForm" name="metin[anasayfa__hero__metin][tr]" maxlength="2000" placeholder="Saklı esnaf lokantalarından lezzet rotalarına — Türkiye'nin lezzet haritası, sana göre."></textarea>
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Saklı esnaf lokantalarından lezzet rotalarına — Türkiye'nin lezzet haritası, sana göre.” · <code>anasayfa.hero.metin</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--metin-en">Hero metni · EN</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--hero--metin-en" rows="2" form="smForm" name="metin[anasayfa__hero__metin][en]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--metin-de">Hero metni · DE</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--hero--metin-de" rows="2" form="smForm" name="metin[anasayfa__hero__metin][de]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--metin-ru">Hero metni · RU</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--hero--metin-ru" rows="2" form="smForm" name="metin[anasayfa__hero__metin][ru]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--metin-es">Hero metni · ES</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--hero--metin-es" rows="2" form="smForm" name="metin[anasayfa__hero__metin][es]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta1-tr">Hero birinci düğme · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta1-tr" type="text" form="smForm" name="metin[anasayfa__hero__cta1][tr]" value="" maxlength="2000" placeholder="Mekânları Keşfet">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekânları Keşfet” · <code>anasayfa.hero.cta1</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta1-en">Hero birinci düğme · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta1-en" type="text" form="smForm" name="metin[anasayfa__hero__cta1][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta1-de">Hero birinci düğme · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta1-de" type="text" form="smForm" name="metin[anasayfa__hero__cta1][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta1-ru">Hero birinci düğme · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta1-ru" type="text" form="smForm" name="metin[anasayfa__hero__cta1][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta1-es">Hero birinci düğme · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta1-es" type="text" form="smForm" name="metin[anasayfa__hero__cta1][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta2-tr">Hero ikinci düğme · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta2-tr" type="text" form="smForm" name="metin[anasayfa__hero__cta2][tr]" value="" maxlength="2000" placeholder="Rotanı Çiz">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Rotanı Çiz” · <code>anasayfa.hero.cta2</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta2-en">Hero ikinci düğme · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta2-en" type="text" form="smForm" name="metin[anasayfa__hero__cta2][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta2-de">Hero ikinci düğme · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta2-de" type="text" form="smForm" name="metin[anasayfa__hero__cta2][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta2-ru">Hero ikinci düğme · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta2-ru" type="text" form="smForm" name="metin[anasayfa__hero__cta2][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--cta2-es">Hero ikinci düğme · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--cta2-es" type="text" form="smForm" name="metin[anasayfa__hero__cta2][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde1-tr">Hero madde 1 · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde1-tr" type="text" form="smForm" name="metin[anasayfa__hero__madde1][tr]" value="" maxlength="2000" placeholder="Yayındaki mekânlar">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Yayındaki mekânlar” · <code>anasayfa.hero.madde1</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde1-en">Hero madde 1 · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde1-en" type="text" form="smForm" name="metin[anasayfa__hero__madde1][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde1-de">Hero madde 1 · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde1-de" type="text" form="smForm" name="metin[anasayfa__hero__madde1][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde1-ru">Hero madde 1 · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde1-ru" type="text" form="smForm" name="metin[anasayfa__hero__madde1][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde1-es">Hero madde 1 · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde1-es" type="text" form="smForm" name="metin[anasayfa__hero__madde1][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde2-tr">Hero madde 2 · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde2-tr" type="text" form="smForm" name="metin[anasayfa__hero__madde2][tr]" value="" maxlength="2000" placeholder="Lezzet rotası planlama">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Lezzet rotası planlama” · <code>anasayfa.hero.madde2</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde2-en">Hero madde 2 · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde2-en" type="text" form="smForm" name="metin[anasayfa__hero__madde2][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde2-de">Hero madde 2 · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde2-de" type="text" form="smForm" name="metin[anasayfa__hero__madde2][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde2-ru">Hero madde 2 · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde2-ru" type="text" form="smForm" name="metin[anasayfa__hero__madde2][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde2-es">Hero madde 2 · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde2-es" type="text" form="smForm" name="metin[anasayfa__hero__madde2][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde3-tr">Hero madde 3 · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde3-tr" type="text" form="smForm" name="metin[anasayfa__hero__madde3][tr]" value="" maxlength="2000" placeholder="Haftalık festival takvimi">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Haftalık festival takvimi” · <code>anasayfa.hero.madde3</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde3-en">Hero madde 3 · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde3-en" type="text" form="smForm" name="metin[anasayfa__hero__madde3][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde3-de">Hero madde 3 · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde3-de" type="text" form="smForm" name="metin[anasayfa__hero__madde3][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde3-ru">Hero madde 3 · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde3-ru" type="text" form="smForm" name="metin[anasayfa__hero__madde3][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--hero--madde3-es">Hero madde 3 · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--hero--madde3-es" type="text" form="smForm" name="metin[anasayfa__hero__madde3][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--baslik-tr">Konseptler başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--baslik-tr" type="text" form="smForm" name="metin[anasayfa__konseptler__baslik][tr]" value="" maxlength="2000" placeholder="Mekân Konseptleri">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekân Konseptleri” · <code>anasayfa.konseptler.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--baslik-en">Konseptler başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--baslik-en" type="text" form="smForm" name="metin[anasayfa__konseptler__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--baslik-de">Konseptler başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--baslik-de" type="text" form="smForm" name="metin[anasayfa__konseptler__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--baslik-ru">Konseptler başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--baslik-ru" type="text" form="smForm" name="metin[anasayfa__konseptler__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--baslik-es">Konseptler başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--baslik-es" type="text" form="smForm" name="metin[anasayfa__konseptler__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--bos-tr">Konseptler boş durumu · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--bos-tr" type="text" form="smForm" name="metin[anasayfa__konseptler__bos][tr]" value="" maxlength="2000" placeholder="Şu anda listelenecek mekân konsepti yok.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Şu anda listelenecek mekân konsepti yok.” · <code>anasayfa.konseptler.bos</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--bos-en">Konseptler boş durumu · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--bos-en" type="text" form="smForm" name="metin[anasayfa__konseptler__bos][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--bos-de">Konseptler boş durumu · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--bos-de" type="text" form="smForm" name="metin[anasayfa__konseptler__bos][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--bos-ru">Konseptler boş durumu · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--bos-ru" type="text" form="smForm" name="metin[anasayfa__konseptler__bos][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--konseptler--bos-es">Konseptler boş durumu · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--konseptler--bos-es" type="text" form="smForm" name="metin[anasayfa__konseptler__bos][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--modlar--baslik-tr">Keşif modları başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--modlar--baslik-tr" type="text" form="smForm" name="metin[anasayfa__modlar__baslik][tr]" value="" maxlength="2000" placeholder="Nasıl keşfetmek istersin?">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Nasıl keşfetmek istersin?” · <code>anasayfa.modlar.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--modlar--baslik-en">Keşif modları başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--modlar--baslik-en" type="text" form="smForm" name="metin[anasayfa__modlar__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--modlar--baslik-de">Keşif modları başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--modlar--baslik-de" type="text" form="smForm" name="metin[anasayfa__modlar__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--modlar--baslik-ru">Keşif modları başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--modlar--baslik-ru" type="text" form="smForm" name="metin[anasayfa__modlar__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--modlar--baslik-es">Keşif modları başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--modlar--baslik-es" type="text" form="smForm" name="metin[anasayfa__modlar__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--baslik-tr">Etkinlikler başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--baslik-tr" type="text" form="smForm" name="metin[anasayfa__etkinlikler__baslik][tr]" value="" maxlength="2000" placeholder="Yaklaşan Etkinlikler">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Yaklaşan Etkinlikler” · <code>anasayfa.etkinlikler.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--baslik-en">Etkinlikler başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--baslik-en" type="text" form="smForm" name="metin[anasayfa__etkinlikler__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--baslik-de">Etkinlikler başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--baslik-de" type="text" form="smForm" name="metin[anasayfa__etkinlikler__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--baslik-ru">Etkinlikler başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--baslik-ru" type="text" form="smForm" name="metin[anasayfa__etkinlikler__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--baslik-es">Etkinlikler başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--baslik-es" type="text" form="smForm" name="metin[anasayfa__etkinlikler__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--bos-tr">Etkinlikler boş durumu · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--bos-tr" type="text" form="smForm" name="metin[anasayfa__etkinlikler__bos][tr]" value="" maxlength="2000" placeholder="Şu anda yaklaşan etkinlik yok.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Şu anda yaklaşan etkinlik yok.” · <code>anasayfa.etkinlikler.bos</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--bos-en">Etkinlikler boş durumu · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--bos-en" type="text" form="smForm" name="metin[anasayfa__etkinlikler__bos][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--bos-de">Etkinlikler boş durumu · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--bos-de" type="text" form="smForm" name="metin[anasayfa__etkinlikler__bos][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--bos-ru">Etkinlikler boş durumu · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--bos-ru" type="text" form="smForm" name="metin[anasayfa__etkinlikler__bos][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--etkinlikler--bos-es">Etkinlikler boş durumu · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--etkinlikler--bos-es" type="text" form="smForm" name="metin[anasayfa__etkinlikler__bos][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--baslik-tr">Mekân Bul kutusu başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--baslik-tr" type="text" form="smForm" name="metin[anasayfa__teaser__baslik][tr]" value="" maxlength="2000" placeholder="Ne aradığını bilmiyor musun?">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Ne aradığını bilmiyor musun?” · <code>anasayfa.teaser.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--baslik-en">Mekân Bul kutusu başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--baslik-en" type="text" form="smForm" name="metin[anasayfa__teaser__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--baslik-de">Mekân Bul kutusu başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--baslik-de" type="text" form="smForm" name="metin[anasayfa__teaser__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--baslik-ru">Mekân Bul kutusu başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--baslik-ru" type="text" form="smForm" name="metin[anasayfa__teaser__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--baslik-es">Mekân Bul kutusu başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--baslik-es" type="text" form="smForm" name="metin[anasayfa__teaser__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--metin-tr">Mekân Bul kutusu metni · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--metin-tr" type="text" form="smForm" name="metin[anasayfa__teaser__metin][tr]" value="" maxlength="2000" placeholder="Birkaç soruyla sana uygun mekânı bulalım.">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Birkaç soruyla sana uygun mekânı bulalım.” · <code>anasayfa.teaser.metin</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--metin-en">Mekân Bul kutusu metni · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--metin-en" type="text" form="smForm" name="metin[anasayfa__teaser__metin][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--metin-de">Mekân Bul kutusu metni · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--metin-de" type="text" form="smForm" name="metin[anasayfa__teaser__metin][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--metin-ru">Mekân Bul kutusu metni · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--metin-ru" type="text" form="smForm" name="metin[anasayfa__teaser__metin][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--metin-es">Mekân Bul kutusu metni · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--metin-es" type="text" form="smForm" name="metin[anasayfa__teaser__metin][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--cta-tr">Mekân Bul kutusu düğmesi · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--cta-tr" type="text" form="smForm" name="metin[anasayfa__teaser__cta][tr]" value="" maxlength="2000" placeholder="Mekân Bul">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekân Bul” · <code>anasayfa.teaser.cta</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--cta-en">Mekân Bul kutusu düğmesi · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--cta-en" type="text" form="smForm" name="metin[anasayfa__teaser__cta][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--cta-de">Mekân Bul kutusu düğmesi · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--cta-de" type="text" form="smForm" name="metin[anasayfa__teaser__cta][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--cta-ru">Mekân Bul kutusu düğmesi · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--cta-ru" type="text" form="smForm" name="metin[anasayfa__teaser__cta][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--teaser--cta-es">Mekân Bul kutusu düğmesi · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--teaser--cta-es" type="text" form="smForm" name="metin[anasayfa__teaser__cta][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--baslik-tr">Dada Gastro bölümü başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--gastro--baslik-tr" type="text" form="smForm" name="metin[anasayfa__kopru__gastro__baslik][tr]" value="" maxlength="2000" placeholder="Tadına baktın, şimdi sıra sende">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Tadına baktın, şimdi sıra sende” · <code>anasayfa.kopru.gastro.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--baslik-en">Dada Gastro bölümü başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--gastro--baslik-en" type="text" form="smForm" name="metin[anasayfa__kopru__gastro__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--baslik-de">Dada Gastro bölümü başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--gastro--baslik-de" type="text" form="smForm" name="metin[anasayfa__kopru__gastro__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--baslik-ru">Dada Gastro bölümü başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--gastro--baslik-ru" type="text" form="smForm" name="metin[anasayfa__kopru__gastro__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--baslik-es">Dada Gastro bölümü başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--gastro--baslik-es" type="text" form="smForm" name="metin[anasayfa__kopru__gastro__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--metin-tr">Dada Gastro bölümü metni · TR</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--gastro--metin-tr" rows="2" form="smForm" name="metin[anasayfa__kopru__gastro__metin][tr]" maxlength="2000" placeholder="Mekânda tattığın lezzetleri evde de pişir, tarifler Dada Gastro'da."></textarea>
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekânda tattığın lezzetleri evde de pişir, tarifler Dada Gastro'da.” · <code>anasayfa.kopru.gastro.metin</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--metin-en">Dada Gastro bölümü metni · EN</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--gastro--metin-en" rows="2" form="smForm" name="metin[anasayfa__kopru__gastro__metin][en]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--metin-de">Dada Gastro bölümü metni · DE</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--gastro--metin-de" rows="2" form="smForm" name="metin[anasayfa__kopru__gastro__metin][de]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--metin-ru">Dada Gastro bölümü metni · RU</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--gastro--metin-ru" rows="2" form="smForm" name="metin[anasayfa__kopru__gastro__metin][ru]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--gastro--metin-es">Dada Gastro bölümü metni · ES</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--gastro--metin-es" rows="2" form="smForm" name="metin[anasayfa__kopru__gastro__metin][es]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--baslik-tr">Dada Diet bölümü başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--diet--baslik-tr" type="text" form="smForm" name="metin[anasayfa__kopru__diet__baslik][tr]" value="" maxlength="2000" placeholder="Lezzet yolculuğunda dengeyi koru">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Lezzet yolculuğunda dengeyi koru” · <code>anasayfa.kopru.diet.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--baslik-en">Dada Diet bölümü başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--diet--baslik-en" type="text" form="smForm" name="metin[anasayfa__kopru__diet__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--baslik-de">Dada Diet bölümü başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--diet--baslik-de" type="text" form="smForm" name="metin[anasayfa__kopru__diet__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--baslik-ru">Dada Diet bölümü başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--diet--baslik-ru" type="text" form="smForm" name="metin[anasayfa__kopru__diet__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--baslik-es">Dada Diet bölümü başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-anasayfa--kopru--diet--baslik-es" type="text" form="smForm" name="metin[anasayfa__kopru__diet__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--metin-tr">Dada Diet bölümü metni · TR</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--diet--metin-tr" rows="2" form="smForm" name="metin[anasayfa__kopru__diet__metin][tr]" maxlength="2000" placeholder="Kalori hesaplama, diyetisyenler ve beslenme programları Dada Diet'te."></textarea>
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Kalori hesaplama, diyetisyenler ve beslenme programları Dada Diet'te.” · <code>anasayfa.kopru.diet.metin</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--metin-en">Dada Diet bölümü metni · EN</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--diet--metin-en" rows="2" form="smForm" name="metin[anasayfa__kopru__diet__metin][en]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--metin-de">Dada Diet bölümü metni · DE</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--diet--metin-de" rows="2" form="smForm" name="metin[anasayfa__kopru__diet__metin][de]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--metin-ru">Dada Diet bölümü metni · RU</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--diet--metin-ru" rows="2" form="smForm" name="metin[anasayfa__kopru__diet__metin][ru]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-anasayfa--kopru--diet--metin-es">Dada Diet bölümü metni · ES</label>
+                        <textarea class="alan-metin" id="sm-anasayfa--kopru--diet--metin-es" rows="2" form="smForm" name="metin[anasayfa__kopru__diet__metin][es]" maxlength="2000" placeholder=""></textarea>
+                                              </div>
+                  </div>
+              </div>
+            <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-font" aria-hidden="true"></i> Liste sayfaları</h3>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--hero--baslik-tr">Mekânlar başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-mekanlar--hero--baslik-tr" type="text" form="smForm" name="metin[mekanlar__hero__baslik][tr]" value="" maxlength="2000" placeholder="Mekânları Keşfet">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Mekânları Keşfet” · <code>mekanlar.hero.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--hero--baslik-en">Mekânlar başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-mekanlar--hero--baslik-en" type="text" form="smForm" name="metin[mekanlar__hero__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--hero--baslik-de">Mekânlar başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-mekanlar--hero--baslik-de" type="text" form="smForm" name="metin[mekanlar__hero__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--hero--baslik-ru">Mekânlar başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-mekanlar--hero--baslik-ru" type="text" form="smForm" name="metin[mekanlar__hero__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--hero--baslik-es">Mekânlar başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-mekanlar--hero--baslik-es" type="text" form="smForm" name="metin[mekanlar__hero__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--bos--baslik-tr">Mekânlar boş durumu · TR</label>
+                        <input class="alan-girdi" id="sm-mekanlar--bos--baslik-tr" type="text" form="smForm" name="metin[mekanlar__bos__baslik][tr]" value="" maxlength="2000" placeholder="Henüz mekân eklenmedi">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Henüz mekân eklenmedi” · <code>mekanlar.bos.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--bos--baslik-en">Mekânlar boş durumu · EN</label>
+                        <input class="alan-girdi" id="sm-mekanlar--bos--baslik-en" type="text" form="smForm" name="metin[mekanlar__bos__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--bos--baslik-de">Mekânlar boş durumu · DE</label>
+                        <input class="alan-girdi" id="sm-mekanlar--bos--baslik-de" type="text" form="smForm" name="metin[mekanlar__bos__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--bos--baslik-ru">Mekânlar boş durumu · RU</label>
+                        <input class="alan-girdi" id="sm-mekanlar--bos--baslik-ru" type="text" form="smForm" name="metin[mekanlar__bos__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-mekanlar--bos--baslik-es">Mekânlar boş durumu · ES</label>
+                        <input class="alan-girdi" id="sm-mekanlar--bos--baslik-es" type="text" form="smForm" name="metin[mekanlar__bos__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-etkinlikler--hero--ust-baslik-tr">Etkinlikler üst başlık · TR</label>
+                        <input class="alan-girdi" id="sm-etkinlikler--hero--ust-baslik-tr" type="text" form="smForm" name="metin[etkinlikler__hero__ust_baslik][tr]" value="" maxlength="2000" placeholder="Lezzet Takvimi">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Lezzet Takvimi” · <code>etkinlikler.hero.ust_baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-etkinlikler--hero--ust-baslik-en">Etkinlikler üst başlık · EN</label>
+                        <input class="alan-girdi" id="sm-etkinlikler--hero--ust-baslik-en" type="text" form="smForm" name="metin[etkinlikler__hero__ust_baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-etkinlikler--hero--ust-baslik-de">Etkinlikler üst başlık · DE</label>
+                        <input class="alan-girdi" id="sm-etkinlikler--hero--ust-baslik-de" type="text" form="smForm" name="metin[etkinlikler__hero__ust_baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-etkinlikler--hero--ust-baslik-ru">Etkinlikler üst başlık · RU</label>
+                        <input class="alan-girdi" id="sm-etkinlikler--hero--ust-baslik-ru" type="text" form="smForm" name="metin[etkinlikler__hero__ust_baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-etkinlikler--hero--ust-baslik-es">Etkinlikler üst başlık · ES</label>
+                        <input class="alan-girdi" id="sm-etkinlikler--hero--ust-baslik-es" type="text" form="smForm" name="metin[etkinlikler__hero__ust_baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-rehberler--hero--ust-baslik-tr">Şehir Rehberleri üst başlık · TR</label>
+                        <input class="alan-girdi" id="sm-rehberler--hero--ust-baslik-tr" type="text" form="smForm" name="metin[rehberler__hero__ust_baslik][tr]" value="" maxlength="2000" placeholder="Keşfet ve Planla">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Keşfet ve Planla” · <code>rehberler.hero.ust_baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-rehberler--hero--ust-baslik-en">Şehir Rehberleri üst başlık · EN</label>
+                        <input class="alan-girdi" id="sm-rehberler--hero--ust-baslik-en" type="text" form="smForm" name="metin[rehberler__hero__ust_baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-rehberler--hero--ust-baslik-de">Şehir Rehberleri üst başlık · DE</label>
+                        <input class="alan-girdi" id="sm-rehberler--hero--ust-baslik-de" type="text" form="smForm" name="metin[rehberler__hero__ust_baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-rehberler--hero--ust-baslik-ru">Şehir Rehberleri üst başlık · RU</label>
+                        <input class="alan-girdi" id="sm-rehberler--hero--ust-baslik-ru" type="text" form="smForm" name="metin[rehberler__hero__ust_baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-rehberler--hero--ust-baslik-es">Şehir Rehberleri üst başlık · ES</label>
+                        <input class="alan-girdi" id="sm-rehberler--hero--ust-baslik-es" type="text" form="smForm" name="metin[rehberler__hero__ust_baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+                        <div class="alan-izgara c2">
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-arama--hero--baslik-tr">Arama başlığı · TR</label>
+                        <input class="alan-girdi" id="sm-arama--hero--baslik-tr" type="text" form="smForm" name="metin[arama__hero__baslik][tr]" value="" maxlength="2000" placeholder="Dada Gourmet İçinde Ara">
+                        <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Varsayılan: “Dada Gourmet İçinde Ara” · <code>arama.hero.baslik</code></span></p>                      </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-arama--hero--baslik-en">Arama başlığı · EN</label>
+                        <input class="alan-girdi" id="sm-arama--hero--baslik-en" type="text" form="smForm" name="metin[arama__hero__baslik][en]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-arama--hero--baslik-de">Arama başlığı · DE</label>
+                        <input class="alan-girdi" id="sm-arama--hero--baslik-de" type="text" form="smForm" name="metin[arama__hero__baslik][de]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-arama--hero--baslik-ru">Arama başlığı · RU</label>
+                        <input class="alan-girdi" id="sm-arama--hero--baslik-ru" type="text" form="smForm" name="metin[arama__hero__baslik][ru]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                                        <div class="alan">
+            <label class="alan-etiket" for="sm-arama--hero--baslik-es">Arama başlığı · ES</label>
+                        <input class="alan-girdi" id="sm-arama--hero--baslik-es" type="text" form="smForm" name="metin[arama__hero__baslik][es]" value="" maxlength="2000" placeholder="">
+                                              </div>
+                  </div>
+              </div>
+          </div>
+    <div class="kart-alt form-eylem cubuk-sabit">
+      <span class="not">Katalogda <b>51</b> metin. Kaydedene kadar sitede hiçbir şey değişmez.</span>
+            <div class="eylem-satiri">
+        <a class="dugme hayalet" href="./"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Değişiklikleri geri al</a>
+        <button class="dugme birincil" type="submit" form="smForm"><i class="fa-solid fa-check" aria-hidden="true"></i>Metinleri kaydet</button>
+      </div>
+          </div>
+  </div>
+</div>
+    </main>
+    <script src="../../panel/panel.js?v=8525c2aa0738"></script>
+    <script src="../../vendor/tinymce/7.3.0/tinymce.min.js?v=19433a7fb75b"></script>
+    <script src="../../vendor/flatpickr/4.6.13/flatpickr.min.js?v=1eeab1cb7794"></script>
+    <script src="../../vendor/flatpickr/4.6.13/l10n/tr.js?v=d14f62d02aa4"></script>
+    <script src="../../kanon/admin-editor-tr.js?v=df29684849a3"></script>
+    <script src="../../kanon/admin-ikon-kutuphane.js?v=891e48f93dc0"></script>
+    <script src="../../kanon/admin-veri.js?v=b2a9b3ced3e4"></script>
+    <script>window.DM_DILLER = [{"kod":"tr","ad":"T\u00fcrk\u00e7e","varsayilan":true,"yedek":true},{"kod":"en","ad":"\u0130ngilizce","varsayilan":false,"yedek":false},{"kod":"de","ad":"Almanca","varsayilan":false,"yedek":false},{"kod":"ru","ad":"Rus\u00e7a","varsayilan":false,"yedek":false},{"kod":"es","ad":"\u0130spanyolca","varsayilan":false,"yedek":false}];</script>
+    <script src="../../kanon/admin-kit.js?v=3b2efb5fc838"></script>
+    <script src="../../kanon/admin-editor.js?v=4412b802f8ee"></script>
+    <script src="../../kanon/admin-tarih.js?v=d26ba373b033"></script>
+    <script src="../../panel/gourmet-ek.js?v=07ccfde1d3bc"></script>
+    <script src="../../panel/menu-gruplari.js?v=38da23fad450"></script>
+    
+
+</body></html>

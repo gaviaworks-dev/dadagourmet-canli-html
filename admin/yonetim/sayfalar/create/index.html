@@ -1,0 +1,919 @@
+<!DOCTYPE html><html lang="tr" class="kit-ipucu-js"><head><meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
+    <title>Yeni sayfa · Dada Gourmet Yönetim</title>
+    <meta name="description" content="Dada Gourmet yönetim paneli">
+    <link rel="stylesheet" href="../../../assets/gourmet-admin/fontawesome/css/all.min.css?v=0e6f4b498e1d">
+    <link rel="stylesheet" href="../../../kanon/tokenlar.css?v=fb3b665f089b">
+    <link rel="stylesheet" href="../../../kanon/markalar/gourmet.css?v=d8bbc88ef373">
+    <link rel="stylesheet" href="../../../kanon/bilesenler.css?v=e94a751ed66c">
+    <link rel="stylesheet" href="../../../vendor/flatpickr/4.6.13/flatpickr.min.css?v=1b34a42552c9">
+    <link rel="stylesheet" href="../../../kanon/admin.css?v=2850d2d501e6">
+    <link rel="stylesheet" href="../../../panel/gourmet-ek.css?v=10af1992d422">
+    <link rel="stylesheet" href="../../../panel/menu-gruplari.css?v=4aff7e21731e">
+    <meta name="yonetim-bildirim" content="[]">
+<script src="../../../f5/yonetim-bildirim.js?v=1816d39efe30" defer=""></script>
+        <link rel="stylesheet" href="../../../f5/yonetim-sayfa-form.css?v=a7fbaa92df50">
+    <script src="../../../f5/form-hata-kurtarma.js?v=efb721ec1cb0" defer=""></script>
+    <script src="../../../f5/yonetim-sayfa-form.js?v=f3c7b88bb5b8" defer=""></script>
+<script id="browser-logger-active">
+(function() {
+    const ENDPOINT = '/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+<script src="../../../f5/a1-ortak.js" data-a1-ortak=""></script><link rel="stylesheet" type="text/css" id="mce-u0" href="https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.3.0/skins/ui/oxide/skin.min.css"></head>
+<body class="yetkili" data-marka="gourmet" data-panel="yonetim" style="--kit-cubuk-h: 69px;">
+    <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
+    <aside class="panel-ray" aria-label="Marka rayı">
+  <a class="panel-ray-ikon" data-eko="fit" aria-label="DadaFit" aria-disabled="true" data-ipucu="Panele geç · DadaFit" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaFit"><i class="fa-solid fa-dumbbell"></i></a>
+  <a class="panel-ray-ikon" data-eko="gastro" aria-label="DadaGastro" aria-disabled="true" data-ipucu="Panele geç · DadaGastro" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGastro"><i class="fa-solid fa-utensils"></i></a>
+  <a class="panel-ray-ikon" data-eko="diet" aria-label="DadaDiet" aria-disabled="true" data-ipucu="Panele geç · DadaDiet" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaDiet"><i class="fa-solid fa-heart-pulse"></i></a>
+  <a class="panel-ray-ikon aktif" href="../../" data-eko="gourmet" aria-label="DadaGourmet" data-ipucu="Panele geç · DadaGourmet" aria-current="true" data-ipucu-eylem="Panele geç" data-ipucu-nesne="DadaGourmet"><i class="fa-solid fa-map-location-dot"></i></a>
+  <div class="panel-ray-alt">
+    <a class="panel-ray-imza" href="https://gaviaworks.com" target="_blank" rel="noopener" aria-label="Gavia Works — gaviaworks.com" data-ipucu="Yeni sekmede aç · Gavia Works" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Gavia Works">
+      <span class="yalniz-okuyucu">Gavia Works</span>
+    </a>
+  </div>
+</aside>
+    <nav class="panel-menu" id="panelMenu" aria-label="Modüller">
+  <div class="panel-menu-bas">
+    <a class="panel-marka" href="../../" aria-label="Dada Gourmet yönetim paneli">
+      <span class="yalniz-okuyucu">Dada Gourmet · Yönetim paneli</span>
+    </a>
+  </div>
+  <button type="button" class="panel-katla" aria-pressed="false" aria-label="Menüyü daralt" data-ipucu-eylem="Daralt" data-ipucu-nesne="Menü" data-ipucu="Daralt · Menü"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+  <div class="panel-menu-govde">
+
+    <div class="panel-menu-bolum">01 Genel</div>
+    <a class="panel-menu-link" href="../../" data-ipucu="Git · Genel Bakış" data-ipucu-eylem="Git" data-ipucu-nesne="Genel Bakış"><i class="fa-solid fa-gauge-high"></i>Genel Bakış</a>
+    <a class="panel-menu-link aktif" aria-current="page" href="../" data-ipucu="Git · Sayfalar &amp; SEO" data-ipucu-eylem="Git" data-ipucu-nesne="Sayfalar &amp; SEO"><i class="fa-solid fa-file-lines"></i>Sayfalar &amp; SEO</a>
+    <a class="panel-menu-link" href="../../taksonomi/" data-ipucu="Git · Taksonomi" data-ipucu-eylem="Git" data-ipucu-nesne="Taksonomi"><i class="fa-solid fa-tags"></i>Taksonomi</a>
+    <a class="panel-menu-link" href="../../konumlar/" data-ipucu="Git · Konum Sözlüğü" data-ipucu-eylem="Git" data-ipucu-nesne="Konum Sözlüğü"><i class="fa-solid fa-map-pin"></i>Konum Sözlüğü</a>
+    <a class="panel-menu-link" href="../../arama-yonetimi/" data-ipucu="Git · Arama Yönetimi" data-ipucu-eylem="Git" data-ipucu-nesne="Arama Yönetimi"><i class="fa-solid fa-magnifying-glass"></i>Arama Yönetimi</a>
+
+    <div class="panel-menu-bolum">Marka modülleri</div>
+    <div class="menu-grup" data-menu-grup="mekan">
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
+    <a class="panel-menu-link" href="../../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
+    <a class="panel-menu-link" href="../../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
+    <a class="panel-menu-link" href="../../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
+    <a class="panel-menu-link" href="../../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
+    <a class="panel-menu-link" href="../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../lezzetler/" data-ipucu="Git · Gurme Lezzetler" data-ipucu-eylem="Git" data-ipucu-nesne="Gurme Lezzetler"><i class="fa-solid fa-bowl-food"></i>Gurme Lezzetler</a>
+    <a class="panel-menu-link" href="../../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
+    <a class="panel-menu-link" href="../../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
+    <div class="menu-grup" data-menu-grup="topluluk">
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
+    <a class="panel-menu-link" href="../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
+    <a class="panel-menu-link" href="../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
+    <a class="panel-menu-link" href="../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+      </div>
+    </div>
+
+    <div class="panel-menu-bolum">02 Operasyon</div>
+    <a class="panel-menu-link" href="../../uyeler/" data-ipucu="Git · Üyeler" data-ipucu-eylem="Git" data-ipucu-nesne="Üyeler"><i class="fa-solid fa-users"></i>Üyeler</a>
+    <div class="menu-grup" data-menu-grup="satis-odemeler">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-odemeler" aria-expanded="false"><i class="fa-solid fa-cash-register" aria-hidden="true"></i><span class="menu-grup-ad">Satış &amp; Ödemeler</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-odemeler" data-baslik="Satış &amp; Ödemeler" hidden="">
+    <a class="panel-menu-link" href="../../ticaret/alimlar/" data-ipucu="Git · Paket Alımları" data-ipucu-eylem="Git" data-ipucu-nesne="Paket Alımları"><i class="fa-solid fa-credit-card"></i>Paket Alımları</a>
+    <a class="panel-menu-link" href="../../odemeler/" data-ipucu="Git · Ödemeler" data-ipucu-eylem="Git" data-ipucu-nesne="Ödemeler"><i class="fa-solid fa-money-bill-transfer"></i>Ödemeler</a>
+    <a class="panel-menu-link" href="../../iade-talepleri/" data-ipucu="Git · İade Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="İade Talepleri"><i class="fa-solid fa-rotate-left"></i>İade Talepleri</a>
+    <a class="panel-menu-link" href="../../faturalar/" data-ipucu="Git · Faturalar" data-ipucu-eylem="Git" data-ipucu-nesne="Faturalar"><i class="fa-solid fa-file-invoice"></i>Faturalar</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="destek">
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
+    <a class="panel-menu-link" href="../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
+    <a class="panel-menu-link" href="../../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
+      </div>
+    </div>
+    <div class="menu-grup" data-menu-grup="icerik-denetimi">
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
+    <a class="panel-menu-link" href="../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
+    <a class="panel-menu-link" href="../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
+    <a class="panel-menu-link" href="../../log/" data-ipucu="Git · Log Kayıtları" data-ipucu-eylem="Git" data-ipucu-nesne="Log Kayıtları"><i class="fa-solid fa-list-check"></i>Log Kayıtları</a>
+
+    <div class="panel-menu-bolum">03 Yapılandırma</div>
+    <a class="panel-menu-link" href="../../menu/" data-ipucu="Git · Menü &amp; Navigasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Menü &amp; Navigasyon"><i class="fa-solid fa-bars"></i>Menü &amp; Navigasyon</a>
+    <a class="panel-menu-link" href="../../site-metinleri/" data-ipucu="Git · Site Metinleri" data-ipucu-eylem="Git" data-ipucu-nesne="Site Metinleri"><i class="fa-solid fa-font"></i>Site Metinleri</a>
+    <a class="panel-menu-link" href="../../yasal/" data-ipucu="Git · Yasal Metinler" data-ipucu-eylem="Git" data-ipucu-nesne="Yasal Metinler"><i class="fa-solid fa-scale-balanced"></i>Yasal Metinler</a>
+    <div class="menu-grup" data-menu-grup="satis-ayarlari">
+      <button type="button" class="menu-grup-bas" id="menu-grup-satis-ayarlari" aria-expanded="false"><i class="fa-solid fa-store" aria-hidden="true"></i><span class="menu-grup-ad">Satış Ayarları</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-satis-ayarlari" data-baslik="Satış Ayarları" hidden="">
+    <a class="panel-menu-link" href="../../ticaret/" data-ipucu="Git · Paketler &amp; Özellikler" data-ipucu-eylem="Git" data-ipucu-nesne="Paketler &amp; Özellikler"><i class="fa-solid fa-layer-group"></i>Paketler &amp; Özellikler</a>
+    <a class="panel-menu-link" href="../../kuponlar/" data-ipucu="Git · Kuponlar" data-ipucu-eylem="Git" data-ipucu-nesne="Kuponlar"><i class="fa-solid fa-ticket"></i>Kuponlar</a>
+      </div>
+    </div>
+    <a class="panel-menu-link" href="../../bildirim-sablonlari/" data-ipucu="Git · Bildirim Şablonları" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirim Şablonları"><i class="fa-solid fa-bell"></i>Bildirim Şablonları</a>
+    <a class="panel-menu-link" href="../../reklam/" data-ipucu="Git · Reklam &amp; Sponsorluk" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam &amp; Sponsorluk"><i class="fa-solid fa-bullhorn"></i>Reklam &amp; Sponsorluk</a>
+    <a class="panel-menu-link" href="../../raporlar/" data-ipucu="Git · Raporlar" data-ipucu-eylem="Git" data-ipucu-nesne="Raporlar"><i class="fa-solid fa-chart-line"></i>Raporlar</a>
+    <a class="panel-menu-link" href="../../ayarlar/" data-ipucu="Git · Ayarlar" data-ipucu-eylem="Git" data-ipucu-nesne="Ayarlar"><i class="fa-solid fa-sliders"></i>Ayarlar</a>
+    <div class="menu-grup" data-menu-grup="sistem">
+      <button type="button" class="menu-grup-bas" id="menu-grup-sistem" aria-expanded="false"><i class="fa-solid fa-server" aria-hidden="true"></i><span class="menu-grup-ad">Sistem</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-sistem" data-baslik="Sistem" hidden="">
+    <a class="panel-menu-link" href="../../entegrasyonlar/" data-ipucu="Git · Entegrasyonlar" data-ipucu-eylem="Git" data-ipucu-nesne="Entegrasyonlar"><i class="fa-solid fa-plug"></i>Entegrasyonlar</a>
+    <a class="panel-menu-link" href="../../gorevler/" data-ipucu="Git · Görevler &amp; Zamanlanmış İşlemler" data-ipucu-eylem="Git" data-ipucu-nesne="Görevler &amp; Zamanlanmış İşlemler"><i class="fa-solid fa-clock"></i>Görevler &amp; Zamanlanmış İşlemler</a>
+    <a class="panel-menu-link" href="../../sistem-durumu/" data-ipucu="Git · Sistem Durumu" data-ipucu-eylem="Git" data-ipucu-nesne="Sistem Durumu"><i class="fa-solid fa-heart-pulse"></i>Sistem Durumu</a>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-menu-alt">
+    <a class="panel-menu-link" href="../../../" data-ipucu="Gör · Site" data-ipucu-eylem="Gör" data-ipucu-nesne="Site"><i class="fa-solid fa-arrow-up-right-from-square"></i>Siteyi gör</a>
+  </div>
+</nav><script data-menu-konum="">(function () {
+  'use strict';
+
+  var KONUM = 'dm-panel-menu-konum';
+  var GRUPLAR = 'dm-panel-menu-gruplar';
+  var govde = document.querySelector('.panel-menu-govde');
+  if (!govde) return;
+  var kok = document.body;
+  var cekmece = window.matchMedia('(max-width:1100px)');   // kanon §75i; `menu-gruplari.js` ile aynı
+
+  function oku(anahtar) {
+    try { return JSON.parse(sessionStorage.getItem(anahtar) || 'null'); } catch (e) { return null; }
+  }
+  function kip() {
+    if (cekmece.matches) return 'cekmece';
+    return kok.classList.contains('panel-katli') ? 'dar' : 'genis';
+  }
+
+  // 1 · dar kip
+  try { if (localStorage.getItem('dm-admin-menu-katli') === '1') kok.classList.add('panel-katli'); } catch (e) { /* özel pencere */ }
+
+  // 2 · gruplar
+  var gruplar = oku(GRUPLAR);
+  if (gruplar && typeof gruplar === 'object') {
+    govde.querySelectorAll('.menu-grup').forEach(function (grup) {
+      var acik = gruplar[grup.getAttribute('data-menu-grup')];
+      if (typeof acik !== 'boolean' || grup.hasAttribute('data-aktif')) return;
+      var bas = grup.querySelector(':scope > .menu-grup-bas');
+      var g = grup.querySelector(':scope > .menu-grup-govde');
+      if (!bas || !g) return;
+      bas.setAttribute('aria-expanded', String(acik));
+      g.hidden = !acik;
+    });
+  }
+
+  // 3 · konum
+  var konum = oku(KONUM);
+  if (konum && konum.kip === kip() && typeof konum.y === 'number') govde.scrollTop = konum.y;
+  var aktif = govde.querySelector('a.panel-menu-link.aktif');
+  if (aktif && !aktif.getClientRects().length) {
+    var grup = aktif.closest('.menu-grup');
+    aktif = grup ? grup.querySelector(':scope > .menu-grup-bas') : null;
+  }
+  if (aktif) {
+    var k = govde.getBoundingClientRect();
+    var r = aktif.getBoundingClientRect();
+    if (r.top < k.top) govde.scrollTop -= k.top - r.top;
+    else if (r.bottom > k.bottom) govde.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
+  }
+
+  // 4 · çıkarken
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem(KONUM, JSON.stringify({ kip: kip(), y: govde.scrollTop })); } catch (e) { /* depo kapalı */ }
+  });
+})();</script>
+    <header class="panel-ust">
+  <button class="panel-ust-dugme panel-ac" type="button" aria-expanded="false" aria-controls="panelMenu" aria-label="Modül menüsünü aç" data-ipucu-eylem="Aç" data-ipucu-nesne="Modül menüsü" data-ipucu="Aç · Modül menüsü">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  </button>
+  <div class="panel-arama">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" class="panel-arama-girdi" placeholder="Ekran, kayıt ya da kişi ara" role="combobox" autocomplete="off" aria-label="Yönetimde ara" aria-expanded="false" aria-controls="ustAramaAcilir">
+    <div class="acilir-yuzey" id="ustAramaAcilir" role="listbox" aria-label="Arama sonuçları" hidden="">
+      <div class="acilir-bas">Sonuçlar</div>
+      <a class="acilir-kalem" href="../../uyeler/" role="option" data-ust-ara="/yonetim/uyeler" data-ad="Üyeler"><i class="fa-solid fa-users"></i>Üyeler<span class="yan">Kişi</span></a>
+      <a class="acilir-kalem" href="../../mekanlar/" role="option" data-ust-ara="/yonetim/mekanlar" data-ad="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar<span class="yan">Kayıt</span></a>
+      <a class="acilir-kalem" href="../../etkinlikler/" role="option" data-ust-ara="/yonetim/etkinlikler" data-ad="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler<span class="yan">Kayıt</span></a>
+    </div>
+  </div>
+  <div class="panel-ust-sag">
+    <a class="panel-ust-dugme" href="../../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
+      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    </a>
+    <a class="panel-ust-dugme" href="../../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
+    <div class="acilir-kap">
+      <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
+        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
+        <div class="acilir-bas">Gizli Kişi</div>
+        <a class="acilir-kalem" role="menuitem" href="../../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
+        <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
+      </div>
+    </div>
+  </div>
+  <form id="panelCikis" method="POST" action="../../../cikis/" hidden=""><input type="hidden"  autocomplete="off"><input type="hidden" name="donus" value="yonetim"></form>
+  <script src="../../../f5/yonetim-ust-arama.js?v=ec26c5558116" defer=""></script>
+</header>
+
+    <main id="ana-icerik" class="panel-govde" tabindex="-1">
+        <div class="panel-sayfa">
+  
+  <a class="geri-bag" href="../"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Sayfalar ve SEO</a>
+
+      <div class="panel-bas">
+        <div>
+          <h1>Yeni sayfa</h1>
+                    <p>İçerik sekmesinde sayfanın bölümleri, sayfadaki sırayla; SEO sekmesinde arama motoru ve paylaşım alanları. Metinler dil rayında seçili dile yazılır.</p>
+                  </div>
+        <div class="eylem-satiri">
+          
+        <div class="eylem-tasma" hidden=""><button type="button" class="ikon-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="tasma-sfForm" aria-label="Diğer eylemler" data-ipucu-eylem="Aç" data-ipucu-nesne="Diğer eylemler" data-ipucu="Aç · Diğer eylemler"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button><div class="eylem-tasma-yuzey" id="tasma-sfForm" hidden=""></div></div></div>
+      </div>
+
+            
+
+      <form class="form-duzen" novalidate="" method="POST" data-form-standart="" id="sfForm" enctype="multipart/form-data" data-sayfa-icerik="1" action="../">
+        <input type="hidden"  autocomplete="off">            <input type="hidden" name="eylem" value="taslak" data-a1-eylem-alani="">
+      <input type="hidden" name="aktif_sekme" value="genel" data-sayfa-icerik-sekme="">
+        
+        <div class="kart panel">
+                    <div class="form-bolum">
+                        <div class="form-sekmeler" role="tablist" aria-label="Form bölümleri">
+                            <button class="form-sekme aktif" type="button" role="tab" aria-selected="true" tabindex="0" id="hk-sekme-icerik" aria-controls="hk-pano-icerik" data-sekme="icerik">İçerik</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="hk-sekme-seo" aria-controls="hk-pano-seo" data-sekme="seo">SEO</button>
+                          </div>
+                      </div>
+          <!-- ---- SEKME 1 · İÇERİK ---- -->
+    <div role="tabpanel" id="hk-pano-icerik" aria-labelledby="hk-sekme-icerik">
+      <div class="form-bolum">
+                        <div class="form-sekmeler" role="tablist" aria-label="İçerik bölümleri">
+                            <button class="form-sekme aktif" type="button" role="tab" aria-selected="true" tabindex="0" id="hk-sekme-genel" aria-controls="hk-pano-genel" data-sekme="genel">Genel</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="hk-sekme-ust-bant" aria-controls="hk-pano-ust-bant" data-sekme="ust-bant">Üst bant</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="hk-sekme-hikaye" aria-controls="hk-pano-hikaye" data-sekme="hikaye">Hikâyemiz</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="hk-sekme-degerler" aria-controls="hk-pano-degerler" data-sekme="degerler">Nasıl seçiyoruz</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="hk-sekme-sayilarla" aria-controls="hk-pano-sayilarla" data-sekme="sayilarla">Sayılarla</button>
+                            <button class="form-sekme" type="button" role="tab" aria-selected="false" tabindex="-1" id="hk-sekme-birlikte" aria-controls="hk-pano-birlikte" data-sekme="birlikte">Birlikte büyüyelim</button>
+                          </div>
+                      </div>
+
+      <div role="tabpanel" id="hk-pano-genel" aria-labelledby="hk-sekme-genel" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 4 alan çevrilmedi">Türkçe<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 4 alan çevrilmedi">İngilizce<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 4 alan çevrilmedi">Almanca<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 4 alan çevrilmedi">Rusça<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 4 alan çevrilmedi">İspanyolca<span class="dil-eksik">4</span></button></div>
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Künye</h3>
+          <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfAd" data-dil-isaret="tr">Sayfa başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sfAd" type="text" maxlength="180" data-dil="" data-dil-ad="baslik" value="" placeholder="Sayfanın kendi başlığı" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="baslik" name="baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="baslik" name="baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="baslik" name="baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="baslik" name="baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="baslik" name="baslik[es]" value=""></div>
+          <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfSlug" data-dil-isaret="tr">Adres <span class="istege-bagli">— isteğe bağlı</span></label>
+    <input class="alan-girdi" id="sfSlug" type="text" maxlength="180" pattern="[a-z0-9]+(-[a-z0-9]+)*" data-dil="" data-dil-ad="slug" value="" data-dil-dizi="0" data-dil-su-an="tr">
+    <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Yalnız küçük harf, rakam ve tire. dadagourmet.com/ altında; İngilizce adres /en/ ile başlar. Boş bırakırsan başlıktan üretilir.</span></div>  <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="slug" name="slug[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="slug" name="slug[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="slug" name="slug[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="slug" name="slug[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="slug" name="slug[es]" value=""></div>
+          <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfOzet" data-dil-isaret="tr">Özet <span class="istege-bagli">— isteğe bağlı</span></label>
+    <textarea class="alan-metin" id="sfOzet" maxlength="300" data-dil="" data-dil-ad="ozet" placeholder="Bir cümleyle: bu sayfa ne anlatıyor?" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+    <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Başlığın altında, gövdeden önce basılır. En çok 300 karakter.</span></div>  <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="ozet" name="ozet[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="ozet" name="ozet[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="ozet" name="ozet[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="ozet" name="ozet[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="ozet" name="ozet[es]" value=""></div>
+        </div>
+
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Şablon ve yerleşim</h3>
+          <div class="alan-izgara c2">
+                        <div class="alan">
+              <label class="alan-etiket" for="sfAnahtar">Sabit anahtar</label>
+              <input class="alan-girdi" id="sfAnahtar" name="anahtar" type="text" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="">
+                            <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Kaydın değişmeyen iç adı; bağlantılar ve içe aktarım onunla eşleşir. Boş bırakırsan başlıktan üretilir.</span></p>
+            </div>
+                        <div class="alan">
+              <label class="alan-etiket" for="sfSablon">Şablon</label>
+              
+              <select class="alan-secim" id="sfSablon" name="sablon" data-sablon-yeni="/yonetim/sayfalar/create">
+                <option value="kurumsal" selected="">Kurumsal</option><option value="kunye">Künye</option><option value="basin_medya">Basın ve Medya</option><option value="seo_landing">SEO landing</option><option value="yasal">Yasal</option>              </select>
+              
+              <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Şablonu değiştirirsen önce taslak kaydet; bölüm sekmeleri yeni şablonun alanlarıyla açılır. Taslak başlık, adres ve gövdeyle kaydolur; <span class="zorunlu" aria-hidden="true">*</span> işaretli şablon ve SEO alanları yayına alırken istenir.</span></div>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="sfUst">Üst sayfa <span class="istege-bagli">— isteğe bağlı</span></label>
+              <select class="alan-secim" id="sfUst" name="ust_id">
+                <option value="">— üst sayfa yok</option>
+                <option value="4">TEST-Sayfa Editor seo_landing</option><option value="5">TEST-Sayfa Editor kurumsal</option><option value="6">TEST-Sayfa Editor kunye</option><option value="7">TEST-Sayfa Editor basin_medya</option><option value="8">TEST-Sayfa Editor yasal</option><option value="1">Hakkımızda</option><option value="3">Basın ve Medya</option><option value="2">Künye</option>              </select>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="sfSira">Sıralama <span class="istege-bagli">— isteğe bağlı</span></label>
+              <input data-girdi="sayi" class="alan-girdi" id="sfSira" type="number" name="sira" min="0" step="10" value="0" inputmode="decimal">
+              <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Küçük sayı üstte durur. Menü ve site haritası bu sırayı okur.</span></div>
+            </div>
+            <div class="alan">
+              <label class="alan-etiket" for="sfGorunurluk">Görünürlük <span class="istege-bagli">— isteğe bağlı</span></label>
+              <select class="alan-secim" id="sfGorunurluk" name="gorunurluk">
+                <option value="herkese_acik" selected="">Herkese açık</option>
+                <option value="giris_gerekli">Yalnız üyeler</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-align-left" aria-hidden="true"></i> İçerik</h3>
+          <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfGovde" data-dil-isaret="tr">Gövde <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sfGovde" data-editor="icerik" data-dil="" data-dil-ad="govde" data-dil-dizi="0" data-dil-su-an="tr" style="display: none;" aria-hidden="true"></textarea><div role="application" class="tox tox-tinymce" aria-disabled="false" style="visibility: hidden; height: 480px;"><div class="tox-editor-container"><div data-alloy-vertical-dir="toptobottom" class="tox-editor-header"><div role="group" class="tox-toolbar" aria-disabled="false"><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Geri al" data-mce-name="undo" type="button" tabindex="-1" class="tox-tbtn tox-tbtn--disabled" aria-disabled="true" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M6.4 8H12c3.7 0 6.2 2 6.8 5.1.6 2.7-.4 5.6-2.3 6.8a1 1 0 0 1-1-1.8c1.1-.6 1.8-2.7 1.4-4.6-.5-2.1-2.1-3.5-4.9-3.5H6.4l3.3 3.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 1.4L6.4 8Z" fill-rule="nonzero"></path></svg></span></button><button aria-label="Yinele" data-mce-name="redo" type="button" tabindex="-1" class="tox-tbtn tox-tbtn--disabled" aria-disabled="true" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M17.6 10H12c-2.8 0-4.4 1.4-4.9 3.5-.4 2 .3 4 1.4 4.6a1 1 0 1 1-1 1.8c-2-1.2-2.9-4.1-2.3-6.8.6-3 3-5.1 6.8-5.1h5.6l-3.3-3.3a1 1 0 1 1 1.4-1.4l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4l3.3-3.3Z" fill-rule="nonzero"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Blok Paragraf" data-mce-name="blocks" aria-haspopup="true" type="button" tabindex="-1" unselectable="on" class="tox-tbtn tox-tbtn--select tox-tbtn--bespoke" aria-expanded="false" style="user-select: none; width: 131px;"><span class="tox-tbtn__select-label">Paragraf</span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></div></button><button aria-label="Yazı tipi Panel yazısı" data-mce-name="fontfamily" aria-haspopup="true" type="button" tabindex="-1" unselectable="on" class="tox-tbtn tox-tbtn--select tox-tbtn--bespoke" aria-expanded="false" style="user-select: none; width: 131px;"><span class="tox-tbtn__select-label">Panel yazısı</span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></div></button><button aria-label="Yazı tipi boyutu 14px" data-mce-name="fontsize" aria-haspopup="true" type="button" tabindex="-1" unselectable="on" class="tox-tbtn tox-tbtn--select tox-tbtn--bespoke" aria-expanded="false" style="user-select: none; width: 131px;"><span class="tox-tbtn__select-label">14px</span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></div></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Kalın" data-mce-name="bold" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M7.8 19c-.3 0-.5 0-.6-.2l-.2-.5V5.7c0-.2 0-.4.2-.5l.6-.2h5c1.5 0 2.7.3 3.5 1 .7.6 1.1 1.4 1.1 2.5a3 3 0 0 1-.6 1.9c-.4.6-1 1-1.6 1.2.4.1.9.3 1.3.6s.8.7 1 1.2c.4.4.5 1 .5 1.6 0 1.3-.4 2.3-1.3 3-.8.7-2.1 1-3.8 1H7.8Zm5-8.3c.6 0 1.2-.1 1.6-.5.4-.3.6-.7.6-1.3 0-1.1-.8-1.7-2.3-1.7H9.3v3.5h3.4Zm.5 6c.7 0 1.3-.1 1.7-.4.4-.4.6-.9.6-1.5s-.2-1-.7-1.4c-.4-.3-1-.4-2-.4H9.4v3.8h4Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="İtalik" data-mce-name="italic" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="m16.7 4.7-.1.9h-.3c-.6 0-1 0-1.4.3-.3.3-.4.6-.5 1.1l-2.1 9.8v.6c0 .5.4.8 1.4.8h.2l-.2.8H8l.2-.8h.2c1.1 0 1.8-.5 2-1.5l2-9.8.1-.5c0-.6-.4-.8-1.4-.8h-.3l.2-.9h5.8Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="Altı çizili" data-mce-name="underline" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M16 5c.6 0 1 .4 1 1v5.5a4 4 0 0 1-.4 1.8l-1 1.4a5.3 5.3 0 0 1-5.5 1 5 5 0 0 1-1.6-1c-.5-.4-.8-.9-1.1-1.4a4 4 0 0 1-.4-1.8V6c0-.6.4-1 1-1s1 .4 1 1v5.5c0 .3 0 .6.2 1l.6.7a3.3 3.3 0 0 0 2.2.8 3.4 3.4 0 0 0 2.2-.8c.3-.2.4-.5.6-.8l.2-.9V6c0-.6.4-1 1-1ZM8 17h8c.6 0 1 .4 1 1s-.4 1-1 1H8a1 1 0 0 1 0-2Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="Üstü çizgili" data-mce-name="strikethrough" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="evenodd"><path d="M15.6 8.5c-.5-.7-1-1.1-1.3-1.3-.6-.4-1.3-.6-2-.6-2.7 0-2.8 1.7-2.8 2.1 0 1.6 1.8 2 3.2 2.3 4.4.9 4.6 2.8 4.6 3.9 0 1.4-.7 4.1-5 4.1A6.2 6.2 0 0 1 7 16.4l1.5-1.1c.4.6 1.6 2 3.7 2 1.6 0 2.5-.4 3-1.2.4-.8.3-2-.8-2.6-.7-.4-1.6-.7-2.9-1-1-.2-3.9-.8-3.9-3.6C7.6 6 10.3 5 12.4 5c2.9 0 4.2 1.6 4.7 2.4l-1.5 1.1Z"></path><path d="M5 11h14a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z" fill-rule="nonzero"></path></g></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><div aria-pressed="false" aria-label="Metin rengi " data-mce-name="forecolor" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_7129556432191797094916554" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="evenodd"><path class="tox-icon-text-color__color" d="M3 18h18v3H3z" fill="#000000"></path><path d="M8.7 16h-.8a.5.5 0 0 1-.5-.6l2.7-9c.1-.3.3-.4.5-.4h2.8c.2 0 .4.1.5.4l2.7 9a.5.5 0 0 1-.5.6h-.8a.5.5 0 0 1-.4-.4l-.7-2.2c0-.3-.3-.4-.5-.4h-3.4c-.2 0-.4.1-.5.4l-.7 2.2c0 .3-.2.4-.4.4Zm2.6-7.6-.6 2a.5.5 0 0 0 .5.6h1.6a.5.5 0 0 0 .5-.6l-.6-2c0-.3-.3-.4-.5-.4h-.4c-.2 0-.4.1-.5.4Z"></path></g></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" style="display: none;" id="aria_7129556432191797094916554">Popup'ı açmak için Shift+Enter'a basın</span></div><div aria-pressed="false" aria-label="Arka plan rengi " data-mce-name="backcolor" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_7430019792201797094916554" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="evenodd"><path class="tox-icon-highlight-bg-color__color" d="M3 18h18v3H3z" fill="#000000"></path><path fill-rule="nonzero" d="M7.7 16.7H3l3.3-3.3-.7-.8L10.2 8l4 4.1-4 4.2c-.2.2-.6.2-.8 0l-.6-.7-1.1 1.1zm5-7.5L11 7.4l3-2.9a2 2 0 0 1 2.6 0L18 6c.7.7.7 2 0 2.7l-2.9 2.9-1.8-1.8-.5-.6"></path></g></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" style="display: none;" id="aria_7430019792201797094916554">Popup'ı açmak için Shift+Enter'a basın</span></div></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Alt simge" data-mce-name="subscript" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="m10.4 10 4.6 4.6-1.4 1.4L9 11.4 4.4 16 3 14.6 7.6 10 3 5.4 4.4 4 9 8.6 13.6 4 15 5.4 10.4 10ZM21 19h-5v-1l1-.8 1.7-1.6c.3-.4.5-.8.5-1.2 0-.3 0-.6-.2-.7-.2-.2-.5-.3-.9-.3a2 2 0 0 0-.8.2l-.7.3-.4-1.1 1-.6 1.2-.2c.8 0 1.4.3 1.8.7.4.4.6.9.6 1.5s-.2 1.1-.5 1.6a8 8 0 0 1-1.3 1.3l-.6.6h2.6V19Z" fill-rule="nonzero"></path></svg></span></button><button aria-label="Üst simge" data-mce-name="superscript" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M15 9.4 10.4 14l4.6 4.6-1.4 1.4L9 15.4 4.4 20 3 18.6 7.6 14 3 9.4 4.4 8 9 12.6 13.6 8 15 9.4Zm5.9 1.6h-5v-1l1-.8 1.7-1.6c.3-.5.5-.9.5-1.3 0-.3 0-.5-.2-.7-.2-.2-.5-.3-.9-.3l-.8.2-.7.4-.4-1.2c.2-.2.5-.4 1-.5.3-.2.8-.2 1.2-.2.8 0 1.4.2 1.8.6.4.4.6 1 .6 1.6 0 .5-.2 1-.5 1.5l-1.3 1.4-.6.5h2.6V11Z" fill-rule="nonzero"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Sola hizala" data-mce-name="alignleft" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 1 1 0-2Zm0 4h8c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 1 1 0-2Zm0 8h8c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 0 1 0-2Zm0-4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 0 1 0-2Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="Ortala" data-mce-name="aligncenter" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 1 1 0-2Zm3 4h8c.6 0 1 .4 1 1s-.4 1-1 1H8a1 1 0 1 1 0-2Zm0 8h8c.6 0 1 .4 1 1s-.4 1-1 1H8a1 1 0 0 1 0-2Zm-3-4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 0 1 0-2Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="Sağa hizala" data-mce-name="alignright" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 1 1 0-2Zm6 4h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2Zm0 8h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2Zm-6-4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 0 1 0-2Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="İki yana yasla" data-mce-name="alignjustify" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 1 1 0-2Zm0 4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 1 1 0-2Zm0 4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 0 1 0-2Zm0 4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 0 1 0-2Z" fill-rule="evenodd"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><div aria-pressed="false" aria-label="Sırasız liste" data-mce-name="bullist" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_856747572211797094916554" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M11 5h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2Zm0 6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2Zm0 6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2ZM4.5 6c0-.4.1-.8.4-1 .3-.4.7-.5 1.1-.5.4 0 .8.1 1 .4.4.3.5.7.5 1.1 0 .4-.1.8-.4 1-.3.4-.7.5-1.1.5-.4 0-.8-.1-1-.4-.4-.3-.5-.7-.5-1.1Zm0 6c0-.4.1-.8.4-1 .3-.4.7-.5 1.1-.5.4 0 .8.1 1 .4.4.3.5.7.5 1.1 0 .4-.1.8-.4 1-.3.4-.7.5-1.1.5-.4 0-.8-.1-1-.4-.4-.3-.5-.7-.5-1.1Zm0 6c0-.4.1-.8.4-1 .3-.4.7-.5 1.1-.5.4 0 .8.1 1 .4.4.3.5.7.5 1.1 0 .4-.1.8-.4 1-.3.4-.7.5-1.1.5-.4 0-.8-.1-1-.4-.4-.3-.5-.7-.5-1.1Z" fill-rule="evenodd"></path></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" style="display: none;" id="aria_856747572211797094916554">Popup'ı açmak için Shift+Enter'a basın</span></div><div aria-pressed="false" aria-label="Sıralı liste" data-mce-name="numlist" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_9805809742221797094916555" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M10 17h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2Zm0-6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 0 1 0-2Zm0-6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 1 1 0-2ZM6 4v3.5c0 .3-.2.5-.5.5a.5.5 0 0 1-.5-.5V5h-.5a.5.5 0 0 1 0-1H6Zm-1 x.x.x.xh1.3c.3 0 .5.2.5.5s-.2.5-.5.5H4.9a1 1 0 0 1-.9-1V13c0-.4.3-.8.6-1l1.2-.4.2-.3a.2.2 0 0 0-.2-.2H4.5a.5.5 0 0 1-.5-.5c0-.3.2-.5.5-.5h1.6c.5 0 .9.4.9 1v.1c0 .4-.3.8-.6 1l-1.2.4-.2.3ZM7 17v2c0 .6-.4 1-1 1H4.5a.5.5 0 0 1 0-1h1.2c.2 0 .3-.1.3-.3 0-.2-.1-.3-.3-.3H4.4a.4.4 0 1 1 0-.8h1.3c.2 0 .3-.1.3-.3 0-.2-.1-.3-.3-.3H4.5a.5.5 0 1 1 0-1H6c.6 0 1 .4 1 1Z" fill-rule="evenodd"></path></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" style="display: none;" id="aria_9805809742221797094916555">Popup'ı açmak için Shift+Enter'a basın</span></div></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Bağlantı ekle/düzenle" data-mce-name="link" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M6.2 12.3a1 1 0 0 1 1.4 1.4l-2 2a2 2 0 1 0 2.6 2.8l4.8-4.8a1 1 0 0 0 0-1.4 1 1 0 1 1 1.4-1.3 2.9 2.9 0 0 1 0 4L9.6 20a3.9 3.9 0 0 1-5.5-5.5l2-2Zm11.6-.6a1 1 0 0 1-1.4-1.4l2-2a2 2 0 1 0-2.6-2.8L11 10.3a1 1 0 0 0 0 1.4A1 1 0 1 1 9.6 13a2.9 2.9 0 0 1 0-4L14.4 4a3.9 3.9 0 0 1 5.5 5.5l-2 2Z" fill-rule="nonzero"></path></svg></span></button><button aria-label="Alıntı" data-mce-name="blockquote" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M7.5 17h.9c.4 0 .7-.2.9-.6L11 13V8c0-.6-.4-1-1-1H6a1 1 0 0 0-1 1v4c0 .6.4 1 1 1h2l-1.3 2.7a1 1 0 0 0 .8 1.3Zm8 0h.9c.4 0 .7-.2.9-.6L19 13V8c0-.6-.4-1-1-1h-4a1 1 0 0 0-1 1v4c0 .6.4 1 1 1h2l-1.3 2.7a1 1 0 0 0 .8 1.3Z" fill-rule="nonzero"></path></svg></span></button><button aria-label="Tablo" data-mce-name="table" aria-haspopup="true" type="button" tabindex="-1" unselectable="on" class="tox-tbtn tox-tbtn--select" aria-expanded="false" style="user-select: none; width: 56px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path fill-rule="nonzero" d="M19 4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2h14ZM5 14v4h6v-4H5Zm14 0h-6v4h6v-4Zm0-6h-6v4h6V8ZM5 12h6V8H5v4Z"></path></svg></span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 0 1 0-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8Z" fill-rule="nonzero"></path></svg></div></button><button aria-label="Görsel ekle — imleç konumuna" data-mce-name="gorsel" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="m5 15.7 3.3-3.2c.3-.3.7-.3 1 0L12 15l4.1-4c.3-.4.8-.4 1 0l2 1.9V5H5v10.7ZM5 18V19h3l2.8-2.9-2-2L5 17.9Zm14-3-2.5-2.4-6.4 6.5H19v-4ZM4 3h16c.6 0 1 .4 1 1v16c0 .6-.4 1-1 1H4a1 1 0 0 1-1-1V4c0-.6.4-1 1-1Zm6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" fill-rule="nonzero"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="Biçimi temizle" data-mce-name="removeformat" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M13.2 6a1 1 0 0 1 0 .2l-2.6 10a1 1 0 0 1-1 .8h-.2a.8.8 0 0 1-.8-1l2.6-10H8a1 1 0 1 1 0-2h9a1 1 0 0 1 0 2h-3.8ZM5 18h7a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Zm13 1.5L16.5 18 15 19.5a.7.7 0 0 1-1-1l1.5-1.5-1.5-1.5a.7.7 0 0 1 1-1l1.5 1.5 1.5-1.5a.7.7 0 0 1 1 1L17.5 17l1.5 1.5a.7.7 0 0 1-1 1Z" fill-rule="evenodd"></path></svg></span></button><button aria-label="Kaynak kodu" data-mce-name="code" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="nonzero"><path d="M9.8 15.7c.3.3.3.8 0 1-.3.4-.9.4-1.2 0l-4.4-4.1a.8.8 0 0 1 0-1.2l4.4-4.2c.3-.3.9-.3 1.2 0 .3.3.3.8 0 1.1L6 12l3.8 3.7ZM14.2 15.7c-.3.3-.3.8 0 1 .4.4.9.4 1.2 0l4.4-4.1c.3-.3.3-.9 0-1.2l-4.4-4.2a.8.8 0 0 0-1.2 0c-.3.3-.3.8 0 1.1L18 12l-3.8 3.7Z"></path></g></svg></span></button><button aria-label="Tam ekran" data-mce-name="fullscreen" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false" style="width: 34px;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="m15.3 10-1.2-1.3 2.9-3h-2.3a.9.9 0 1 1 0-1.7H19c.5 0 .9.4.9.9v4.4a.9.9 0 1 1-1.8 0V7l-2.9 3Zm0 4 3 3v-2.3a.9.9 0 1 1 1.7 0V19c0 .5-.4.9-.9.9h-4.4a.9.9 0 1 1 0-1.8H17l-3-2.9 1.3-1.2ZM10 15.4l-2.9 3h2.3a.9.9 0 1 1 0 1.7H5a.9.9 0 0 1-.9-.9v-4.4a.9.9 0 1 1 1.8 0V17l2.9-3 1.2 1.3ZM8.7 10 5.7 7v2.3a.9.9 0 0 1-1.7 0V5c0-.5.4-.9.9-.9h4.4a.9.9 0 0 1 0 1.8H7l3 2.9-1.3 1.2Z" fill-rule="nonzero"></path></svg></span></button></div></div><div class="tox-anchorbar"></div></div><div class="tox-sidebar-wrap"><div class="tox-edit-area"><iframe id="sfGovde_ifr" frameborder="0" allowtransparency="true" title="Zengin Metin Alanı" class="tox-edit-area__iframe" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;&lt;/head&gt;&lt;body id=&quot;tinymce&quot; class=&quot;mce-content-body &quot; data-id=&quot;sfGovde&quot; aria-label=&quot;Zengin Metin Alanı. Yardım için Alt-0'a basın.&quot;&gt;&lt;br&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div><div role="presentation" class="tox-sidebar"><div data-alloy-tabstop="true" tabindex="-1" class="tox-sidebar__slider tox-sidebar--sliding-closed" style="width: 0px;"><div class="tox-sidebar__pane-container"></div></div></div></div><div class="tox-bottom-anchorbar"></div></div><div aria-hidden="true" class="tox-view-wrap" style="display: none;"><div class="tox-view-wrap__slot-container"></div></div><div aria-hidden="true" class="tox-throbber" style="display: none;"></div></div>
+    <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Kaydedilen HTML etiket izin listesinden geçirilir.</span></div>  <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="govde" name="govde[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="govde" name="govde[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="govde" name="govde[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="govde" name="govde[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="govde" name="govde[es]" value=""></div>
+        </div>
+      </div>
+
+            <div role="tabpanel" id="hk-pano-ust-bant" aria-labelledby="hk-sekme-ust-bant" hidden="" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 10 alan çevrilmedi">Türkçe<span class="dil-eksik">10</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 10 alan çevrilmedi">İngilizce<span class="dil-eksik">10</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 10 alan çevrilmedi">Almanca<span class="dil-eksik">10</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 10 alan çevrilmedi">Rusça<span class="dil-eksik">10</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 10 alan çevrilmedi">İspanyolca<span class="dil-eksik">10</span></button></div>
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-heart" aria-hidden="true"></i> Üst bant</h3>
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Sayfanın en üstündeki koyu bant: başlık, bölüm bağları ve üç sayaç.</span></div>
+                    <div class="alan-izgara c2">                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-breadcrumb-etiketi" data-dil-isaret="tr">Yol izi etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-breadcrumb-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__breadcrumb_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__breadcrumb_etiketi" name="sablon__breadcrumb_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__breadcrumb_etiketi" name="sablon__breadcrumb_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__breadcrumb_etiketi" name="sablon__breadcrumb_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__breadcrumb_etiketi" name="sablon__breadcrumb_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__breadcrumb_etiketi" name="sablon__breadcrumb_etiketi[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-hero-eyebrow" data-dil-isaret="tr">Üst etiket <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-hero-eyebrow" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hero_eyebrow" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hero_eyebrow" name="sablon__hero_eyebrow[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hero_eyebrow" name="sablon__hero_eyebrow[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hero_eyebrow" name="sablon__hero_eyebrow[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hero_eyebrow" name="sablon__hero_eyebrow[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hero_eyebrow" name="sablon__hero_eyebrow[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-hero-baslik" data-dil-isaret="tr">Başlık <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-hero-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hero_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hero_baslik" name="sablon__hero_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hero_baslik" name="sablon__hero_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hero_baslik" name="sablon__hero_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hero_baslik" name="sablon__hero_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hero_baslik" name="sablon__hero_baslik[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-hero-accent" data-dil-isaret="tr">Başlığın vurgulu kısmı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-hero-accent" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hero_accent" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hero_accent" name="sablon__hero_accent[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hero_accent" name="sablon__hero_accent[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hero_accent" name="sablon__hero_accent[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hero_accent" name="sablon__hero_accent[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hero_accent" name="sablon__hero_accent[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-chip-hikaye" data-dil-isaret="tr">Bölüm bağı 1 <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-chip-hikaye" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__chip_hikaye" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__chip_hikaye" name="sablon__chip_hikaye[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__chip_hikaye" name="sablon__chip_hikaye[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__chip_hikaye" name="sablon__chip_hikaye[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__chip_hikaye" name="sablon__chip_hikaye[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__chip_hikaye" name="sablon__chip_hikaye[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-chip-degerler" data-dil-isaret="tr">Bölüm bağı 2 <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-chip-degerler" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__chip_degerler" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__chip_degerler" name="sablon__chip_degerler[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__chip_degerler" name="sablon__chip_degerler[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__chip_degerler" name="sablon__chip_degerler[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__chip_degerler" name="sablon__chip_degerler[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__chip_degerler" name="sablon__chip_degerler[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-chip-kunye" data-dil-isaret="tr">Bölüm bağı 3 <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-chip-kunye" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__chip_kunye" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__chip_kunye" name="sablon__chip_kunye[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__chip_kunye" name="sablon__chip_kunye[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__chip_kunye" name="sablon__chip_kunye[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__chip_kunye" name="sablon__chip_kunye[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__chip_kunye" name="sablon__chip_kunye[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-hero-mekan-etiketi" data-dil-isaret="tr">Mekân sayacı etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-hero-mekan-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hero_mekan_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hero_mekan_etiketi" name="sablon__hero_mekan_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hero_mekan_etiketi" name="sablon__hero_mekan_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hero_mekan_etiketi" name="sablon__hero_mekan_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hero_mekan_etiketi" name="sablon__hero_mekan_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hero_mekan_etiketi" name="sablon__hero_mekan_etiketi[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-hero-il-etiketi" data-dil-isaret="tr">İl sayacı etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-hero-il-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hero_il_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hero_il_etiketi" name="sablon__hero_il_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hero_il_etiketi" name="sablon__hero_il_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hero_il_etiketi" name="sablon__hero_il_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hero_il_etiketi" name="sablon__hero_il_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hero_il_etiketi" name="sablon__hero_il_etiketi[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-ust-bant-hero-etkinlik-etiketi" data-dil-isaret="tr">Etkinlik sayacı etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-ust-bant-hero-etkinlik-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hero_etkinlik_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hero_etkinlik_etiketi" name="sablon__hero_etkinlik_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hero_etkinlik_etiketi" name="sablon__hero_etkinlik_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hero_etkinlik_etiketi" name="sablon__hero_etkinlik_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hero_etkinlik_etiketi" name="sablon__hero_etkinlik_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hero_etkinlik_etiketi" name="sablon__hero_etkinlik_etiketi[es]" value=""></div>
+                    </div>                  </div>
+      </div>
+            <div role="tabpanel" id="hk-pano-hikaye" aria-labelledby="hk-sekme-hikaye" hidden="" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 3 alan çevrilmedi">Türkçe<span class="dil-eksik">3</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 3 alan çevrilmedi">İngilizce<span class="dil-eksik">3</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 3 alan çevrilmedi">Almanca<span class="dil-eksik">3</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 3 alan çevrilmedi">Rusça<span class="dil-eksik">3</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 3 alan çevrilmedi">İspanyolca<span class="dil-eksik">3</span></button></div>
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Hikâyemiz</h3>
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Gövde metninin yanındaki üst etiket ve editör rozeti.</span></div>
+                    <div class="alan-izgara c2">                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-hikaye-hikaye-eyebrow" data-dil-isaret="tr">Üst etiket <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-hikaye-hikaye-eyebrow" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__hikaye_eyebrow" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__hikaye_eyebrow" name="sablon__hikaye_eyebrow[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__hikaye_eyebrow" name="sablon__hikaye_eyebrow[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__hikaye_eyebrow" name="sablon__hikaye_eyebrow[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__hikaye_eyebrow" name="sablon__hikaye_eyebrow[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__hikaye_eyebrow" name="sablon__hikaye_eyebrow[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-hikaye-badge-baslik" data-dil-isaret="tr">Rozet başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-hikaye-badge-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__badge_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__badge_baslik" name="sablon__badge_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__badge_baslik" name="sablon__badge_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__badge_baslik" name="sablon__badge_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__badge_baslik" name="sablon__badge_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__badge_baslik" name="sablon__badge_baslik[es]" value=""></div>
+                    </div>                                        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-hikaye-badge-metin" data-dil-isaret="tr">Rozet metni <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-hikaye-badge-metin" maxlength="1000" data-dil="" data-dil-ad="sablon__badge_metin" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__badge_metin" name="sablon__badge_metin[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__badge_metin" name="sablon__badge_metin[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__badge_metin" name="sablon__badge_metin[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__badge_metin" name="sablon__badge_metin[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__badge_metin" name="sablon__badge_metin[es]" value=""></div>
+                                      </div>
+      </div>
+            <div role="tabpanel" id="hk-pano-degerler" aria-labelledby="hk-sekme-degerler" hidden="" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 9 alan çevrilmedi">Türkçe<span class="dil-eksik">9</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 9 alan çevrilmedi">İngilizce<span class="dil-eksik">9</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 9 alan çevrilmedi">Almanca<span class="dil-eksik">9</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 9 alan çevrilmedi">Rusça<span class="dil-eksik">9</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 9 alan çevrilmedi">İspanyolca<span class="dil-eksik">9</span></button></div>
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-compass" aria-hidden="true"></i> Nasıl seçiyoruz</h3>
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Bölümün başlığı ve üç seçim ölçütü.</span></div>
+                    <div class="alan-izgara c2">                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-degerler-eyebrow" data-dil-isaret="tr">Üst etiket <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-degerler-degerler-eyebrow" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__degerler_eyebrow" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__degerler_eyebrow" name="sablon__degerler_eyebrow[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__degerler_eyebrow" name="sablon__degerler_eyebrow[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__degerler_eyebrow" name="sablon__degerler_eyebrow[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__degerler_eyebrow" name="sablon__degerler_eyebrow[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__degerler_eyebrow" name="sablon__degerler_eyebrow[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-degerler-baslik" data-dil-isaret="tr">Başlık <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-degerler-degerler-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__degerler_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__degerler_baslik" name="sablon__degerler_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__degerler_baslik" name="sablon__degerler_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__degerler_baslik" name="sablon__degerler_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__degerler_baslik" name="sablon__degerler_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__degerler_baslik" name="sablon__degerler_baslik[es]" value=""></div>
+                    </div>                                        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-degerler-aciklama" data-dil-isaret="tr">Açıklama <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-degerler-degerler-aciklama" maxlength="1000" data-dil="" data-dil-ad="sablon__degerler_aciklama" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__degerler_aciklama" name="sablon__degerler_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__degerler_aciklama" name="sablon__degerler_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__degerler_aciklama" name="sablon__degerler_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__degerler_aciklama" name="sablon__degerler_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__degerler_aciklama" name="sablon__degerler_aciklama[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-deger-1-baslik" data-dil-isaret="tr">1. ölçüt başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-degerler-deger-1-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__deger_1_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__deger_1_baslik" name="sablon__deger_1_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__deger_1_baslik" name="sablon__deger_1_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__deger_1_baslik" name="sablon__deger_1_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__deger_1_baslik" name="sablon__deger_1_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__deger_1_baslik" name="sablon__deger_1_baslik[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-deger-1-aciklama" data-dil-isaret="tr">1. ölçüt metni <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-degerler-deger-1-aciklama" maxlength="1000" data-dil="" data-dil-ad="sablon__deger_1_aciklama" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__deger_1_aciklama" name="sablon__deger_1_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__deger_1_aciklama" name="sablon__deger_1_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__deger_1_aciklama" name="sablon__deger_1_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__deger_1_aciklama" name="sablon__deger_1_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__deger_1_aciklama" name="sablon__deger_1_aciklama[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-deger-2-baslik" data-dil-isaret="tr">2. ölçüt başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-degerler-deger-2-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__deger_2_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__deger_2_baslik" name="sablon__deger_2_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__deger_2_baslik" name="sablon__deger_2_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__deger_2_baslik" name="sablon__deger_2_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__deger_2_baslik" name="sablon__deger_2_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__deger_2_baslik" name="sablon__deger_2_baslik[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-deger-2-aciklama" data-dil-isaret="tr">2. ölçüt metni <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-degerler-deger-2-aciklama" maxlength="1000" data-dil="" data-dil-ad="sablon__deger_2_aciklama" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__deger_2_aciklama" name="sablon__deger_2_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__deger_2_aciklama" name="sablon__deger_2_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__deger_2_aciklama" name="sablon__deger_2_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__deger_2_aciklama" name="sablon__deger_2_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__deger_2_aciklama" name="sablon__deger_2_aciklama[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-deger-3-baslik" data-dil-isaret="tr">3. ölçüt başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-degerler-deger-3-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__deger_3_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__deger_3_baslik" name="sablon__deger_3_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__deger_3_baslik" name="sablon__deger_3_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__deger_3_baslik" name="sablon__deger_3_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__deger_3_baslik" name="sablon__deger_3_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__deger_3_baslik" name="sablon__deger_3_baslik[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-degerler-deger-3-aciklama" data-dil-isaret="tr">3. ölçüt metni <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-degerler-deger-3-aciklama" maxlength="1000" data-dil="" data-dil-ad="sablon__deger_3_aciklama" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__deger_3_aciklama" name="sablon__deger_3_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__deger_3_aciklama" name="sablon__deger_3_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__deger_3_aciklama" name="sablon__deger_3_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__deger_3_aciklama" name="sablon__deger_3_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__deger_3_aciklama" name="sablon__deger_3_aciklama[es]" value=""></div>
+                                      </div>
+      </div>
+            <div role="tabpanel" id="hk-pano-sayilarla" aria-labelledby="hk-sekme-sayilarla" hidden="" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 8 alan çevrilmedi">Türkçe<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 8 alan çevrilmedi">İngilizce<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 8 alan çevrilmedi">Almanca<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 8 alan çevrilmedi">Rusça<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 8 alan çevrilmedi">İspanyolca<span class="dil-eksik">8</span></button></div>
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Sayılarla</h3>
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Sayılar yayındaki kayıtlardan gelir; burada yalnız etiketleri yazılır.</span></div>
+                    <div class="alan-izgara c2">                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-istatistik-eyebrow" data-dil-isaret="tr">Üst etiket <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-sayilarla-istatistik-eyebrow" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__istatistik_eyebrow" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__istatistik_eyebrow" name="sablon__istatistik_eyebrow[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__istatistik_eyebrow" name="sablon__istatistik_eyebrow[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__istatistik_eyebrow" name="sablon__istatistik_eyebrow[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__istatistik_eyebrow" name="sablon__istatistik_eyebrow[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__istatistik_eyebrow" name="sablon__istatistik_eyebrow[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-istatistik-baslik" data-dil-isaret="tr">Başlık <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-sayilarla-istatistik-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__istatistik_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__istatistik_baslik" name="sablon__istatistik_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__istatistik_baslik" name="sablon__istatistik_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__istatistik_baslik" name="sablon__istatistik_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__istatistik_baslik" name="sablon__istatistik_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__istatistik_baslik" name="sablon__istatistik_baslik[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-stat-mekan-etiketi" data-dil-isaret="tr">Mekân sayacı etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-sayilarla-stat-mekan-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__stat_mekan_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__stat_mekan_etiketi" name="sablon__stat_mekan_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__stat_mekan_etiketi" name="sablon__stat_mekan_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__stat_mekan_etiketi" name="sablon__stat_mekan_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__stat_mekan_etiketi" name="sablon__stat_mekan_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__stat_mekan_etiketi" name="sablon__stat_mekan_etiketi[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-stat-il-etiketi" data-dil-isaret="tr">İl sayacı etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-sayilarla-stat-il-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__stat_il_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__stat_il_etiketi" name="sablon__stat_il_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__stat_il_etiketi" name="sablon__stat_il_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__stat_il_etiketi" name="sablon__stat_il_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__stat_il_etiketi" name="sablon__stat_il_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__stat_il_etiketi" name="sablon__stat_il_etiketi[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-stat-etkinlik-etiketi" data-dil-isaret="tr">Etkinlik sayacı etiketi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-sayilarla-stat-etkinlik-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__stat_etkinlik_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__stat_etkinlik_etiketi" name="sablon__stat_etkinlik_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__stat_etkinlik_etiketi" name="sablon__stat_etkinlik_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__stat_etkinlik_etiketi" name="sablon__stat_etkinlik_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__stat_etkinlik_etiketi" name="sablon__stat_etkinlik_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__stat_etkinlik_etiketi" name="sablon__stat_etkinlik_etiketi[es]" value=""></div>
+                    </div>                                        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-ihlal-oncesi" data-dil-isaret="tr">İhlal bildirimi: bağdan önceki metin <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-sayilarla-ihlal-oncesi" maxlength="1000" data-dil="" data-dil-ad="sablon__ihlal_oncesi" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__ihlal_oncesi" name="sablon__ihlal_oncesi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__ihlal_oncesi" name="sablon__ihlal_oncesi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__ihlal_oncesi" name="sablon__ihlal_oncesi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__ihlal_oncesi" name="sablon__ihlal_oncesi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__ihlal_oncesi" name="sablon__ihlal_oncesi[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-ihlal-link-etiketi" data-dil-isaret="tr">İhlal bildirimi: bağ yazısı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-sayilarla-ihlal-link-etiketi" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__ihlal_link_etiketi" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__ihlal_link_etiketi" name="sablon__ihlal_link_etiketi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__ihlal_link_etiketi" name="sablon__ihlal_link_etiketi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__ihlal_link_etiketi" name="sablon__ihlal_link_etiketi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__ihlal_link_etiketi" name="sablon__ihlal_link_etiketi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__ihlal_link_etiketi" name="sablon__ihlal_link_etiketi[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-sayilarla-ihlal-sonrasi" data-dil-isaret="tr">İhlal bildirimi: bağdan sonraki metin <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-sayilarla-ihlal-sonrasi" maxlength="1000" data-dil="" data-dil-ad="sablon__ihlal_sonrasi" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__ihlal_sonrasi" name="sablon__ihlal_sonrasi[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__ihlal_sonrasi" name="sablon__ihlal_sonrasi[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__ihlal_sonrasi" name="sablon__ihlal_sonrasi[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__ihlal_sonrasi" name="sablon__ihlal_sonrasi[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__ihlal_sonrasi" name="sablon__ihlal_sonrasi[es]" value=""></div>
+                                      </div>
+      </div>
+            <div role="tabpanel" id="hk-pano-birlikte" aria-labelledby="hk-sekme-birlikte" hidden="" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 8 alan çevrilmedi">Türkçe<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 8 alan çevrilmedi">İngilizce<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 8 alan çevrilmedi">Almanca<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 8 alan çevrilmedi">Rusça<span class="dil-eksik">8</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 8 alan çevrilmedi">İspanyolca<span class="dil-eksik">8</span></button></div>
+        <div class="form-bolum">
+          <h3 class="form-bolum-bas"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Birlikte büyüyelim</h3>
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Sayfanın sonundaki iki yönlendirme kartı.</span></div>
+                    <div class="alan-izgara c2">                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-eyebrow" data-dil-isaret="tr">Üst etiket <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-birlikte-bridge-eyebrow" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__bridge_eyebrow" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_eyebrow" name="sablon__bridge_eyebrow[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_eyebrow" name="sablon__bridge_eyebrow[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_eyebrow" name="sablon__bridge_eyebrow[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_eyebrow" name="sablon__bridge_eyebrow[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_eyebrow" name="sablon__bridge_eyebrow[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-baslik" data-dil-isaret="tr">Başlık <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-birlikte-bridge-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__bridge_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_baslik" name="sablon__bridge_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_baslik" name="sablon__bridge_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_baslik" name="sablon__bridge_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_baslik" name="sablon__bridge_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_baslik" name="sablon__bridge_baslik[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-isletme-baslik" data-dil-isaret="tr">İşletme kartı başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-birlikte-bridge-isletme-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__bridge_isletme_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_isletme_baslik" name="sablon__bridge_isletme_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_isletme_baslik" name="sablon__bridge_isletme_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_isletme_baslik" name="sablon__bridge_isletme_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_isletme_baslik" name="sablon__bridge_isletme_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_isletme_baslik" name="sablon__bridge_isletme_baslik[es]" value=""></div>
+                    </div>                                        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-isletme-aciklama" data-dil-isaret="tr">İşletme kartı metni <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-birlikte-bridge-isletme-aciklama" maxlength="1000" data-dil="" data-dil-ad="sablon__bridge_isletme_aciklama" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_isletme_aciklama" name="sablon__bridge_isletme_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_isletme_aciklama" name="sablon__bridge_isletme_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_isletme_aciklama" name="sablon__bridge_isletme_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_isletme_aciklama" name="sablon__bridge_isletme_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_isletme_aciklama" name="sablon__bridge_isletme_aciklama[es]" value=""></div>
+                                        <div class="alan-izgara c2">                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-isletme-etiket" data-dil-isaret="tr">İşletme kartı düğmesi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-birlikte-bridge-isletme-etiket" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__bridge_isletme_etiket" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_isletme_etiket" name="sablon__bridge_isletme_etiket[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_isletme_etiket" name="sablon__bridge_isletme_etiket[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_isletme_etiket" name="sablon__bridge_isletme_etiket[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_isletme_etiket" name="sablon__bridge_isletme_etiket[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_isletme_etiket" name="sablon__bridge_isletme_etiket[es]" value=""></div>
+                    <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-mekan-baslik" data-dil-isaret="tr">Mekân kartı başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-birlikte-bridge-mekan-baslik" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__bridge_mekan_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_mekan_baslik" name="sablon__bridge_mekan_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_mekan_baslik" name="sablon__bridge_mekan_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_mekan_baslik" name="sablon__bridge_mekan_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_mekan_baslik" name="sablon__bridge_mekan_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_mekan_baslik" name="sablon__bridge_mekan_baslik[es]" value=""></div>
+                    </div>                                        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-mekan-aciklama" data-dil-isaret="tr">Mekân kartı metni <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sf-birlikte-bridge-mekan-aciklama" maxlength="1000" data-dil="" data-dil-ad="sablon__bridge_mekan_aciklama" data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_mekan_aciklama" name="sablon__bridge_mekan_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_mekan_aciklama" name="sablon__bridge_mekan_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_mekan_aciklama" name="sablon__bridge_mekan_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_mekan_aciklama" name="sablon__bridge_mekan_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_mekan_aciklama" name="sablon__bridge_mekan_aciklama[es]" value=""></div>
+                                                            <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sf-birlikte-bridge-mekan-etiket" data-dil-isaret="tr">Mekân kartı düğmesi <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sf-birlikte-bridge-mekan-etiket" type="text" maxlength="220" data-dil="" data-dil-ad="sablon__bridge_mekan_etiket" value="" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="sablon__bridge_mekan_etiket" name="sablon__bridge_mekan_etiket[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="sablon__bridge_mekan_etiket" name="sablon__bridge_mekan_etiket[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="sablon__bridge_mekan_etiket" name="sablon__bridge_mekan_etiket[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="sablon__bridge_mekan_etiket" name="sablon__bridge_mekan_etiket[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="sablon__bridge_mekan_etiket" name="sablon__bridge_mekan_etiket[es]" value=""></div>
+                                      </div>
+      </div>
+          </div>
+
+    <!-- ---- SEKME 2 · SEO ---- -->
+    <div role="tabpanel" id="hk-pano-seo" aria-labelledby="hk-sekme-seo" hidden="" data-dil-kuruldu="1" data-dil-aktif="tr"><div class="sekmeler dil-sekmeler" role="tablist" aria-label="İçerik dili"><button type="button" class="sekme aktif" role="tab" data-dil-sekme="tr" aria-selected="true" aria-label="Türkçe — 4 alan çevrilmedi">Türkçe<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="en" aria-selected="false" aria-label="İngilizce — 4 alan çevrilmedi">İngilizce<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="de" aria-selected="false" aria-label="Almanca — 4 alan çevrilmedi">Almanca<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="ru" aria-selected="false" aria-label="Rusça — 4 alan çevrilmedi">Rusça<span class="dil-eksik">4</span></button><button type="button" class="sekme" role="tab" data-dil-sekme="es" aria-selected="false" aria-label="İspanyolca — 4 alan çevrilmedi">İspanyolca<span class="dil-eksik">4</span></button></div>
+      <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Arama motoru</h3>
+        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfMetaT" data-dil-isaret="tr">SEO başlığı <span class="zorunlu" aria-hidden="true">*</span></label>
+    <input class="alan-girdi" id="sfMetaT" type="text" maxlength="70" data-dil="" data-dil-ad="meta_baslik" value="" data-dil-dizi="0" data-dil-su-an="tr">
+    <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Arama sonucunda 60 karakterden sonrası kırpılır.</span></div>  <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="meta_baslik" name="meta_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="meta_baslik" name="meta_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="meta_baslik" name="meta_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="meta_baslik" name="meta_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="meta_baslik" name="meta_baslik[es]" value=""></div>
+        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfMetaD" data-dil-isaret="tr">Meta açıklama <span class="zorunlu" aria-hidden="true">*</span></label>
+    <textarea class="alan-metin" id="sfMetaD" maxlength="180" data-dil="" data-dil-ad="meta_aciklama" placeholder="Arama sonucunda görünen iki cümle." data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+    <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Boş. Önerilen aralık 70–160 karakter.</span></div>  <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="meta_aciklama" name="meta_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="meta_aciklama" name="meta_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="meta_aciklama" name="meta_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="meta_aciklama" name="meta_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="meta_aciklama" name="meta_aciklama[es]" value=""></div>
+        <div class="ayar-liste">
+          <div class="ayar-satir">
+            <span class="as-ikon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+            <span class="as-metin"><b>Arama motorlarında indekslensin</b><span>Kapalıysa sayfa <code>noindex</code> basar.</span></span>
+            <input type="hidden" name="index" value="0">
+            <label class="anahtar" for="sfIndex"><input type="checkbox" id="sfIndex" name="index" value="1" checked=""><span class="anahtar-ray"></span><span class="yalniz-okuyucu">Arama motorlarında indekslensin</span></label>
+          </div>
+          <div class="ayar-satir">
+            <span class="as-ikon"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+            <span class="as-metin"><b>Bağlantılar izlensin</b><span>Kapalıysa sayfa <code>nofollow</code> basar.</span></span>
+            <input type="hidden" name="follow" value="0">
+            <label class="anahtar" for="sfFollow"><input type="checkbox" id="sfFollow" name="follow" value="1" checked=""><span class="anahtar-ray"></span><span class="yalniz-okuyucu">Bağlantılar izlensin</span></label>
+          </div>
+          <div class="ayar-satir">
+            <span class="as-ikon"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></span>
+            <span class="as-metin"><b>Site haritasına girsin</b><span>Kapalıysa adres <code>sitemap.xml</code>'de yer almaz.</span></span>
+            <input type="hidden" name="sitemap" value="0">
+            <label class="anahtar" for="sfSitemap"><input type="checkbox" id="sfSitemap" name="sitemap" value="1" checked=""><span class="anahtar-ray"></span><span class="yalniz-okuyucu">Site haritasına girsin</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-bolum">
+        <h3 class="form-bolum-bas"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Paylaşım önizlemesi</h3>
+        <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Link WhatsApp, LinkedIn vb. yerlerde paylaşıldığında görünen başlık, açıklama ve görsel.</span></div>
+        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfOgT" data-dil-isaret="tr">Paylaşım başlığı <span class="istege-bagli">— isteğe bağlı</span></label>
+    <input class="alan-girdi" id="sfOgT" type="text" maxlength="100" data-dil="" data-dil-ad="og_baslik" value="" placeholder="Paylaşımda görünen başlık — boşsa SEO başlığı kullanılır" data-dil-dizi="0" data-dil-su-an="tr">
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="og_baslik" name="og_baslik[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="og_baslik" name="og_baslik[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="og_baslik" name="og_baslik[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="og_baslik" name="og_baslik[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="og_baslik" name="og_baslik[es]" value=""></div>
+        <div class="alan alan-cevrilebilir" data-dil-isaret="tr">
+  <label class="alan-etiket" for="sfOgD" data-dil-isaret="tr">Paylaşım açıklaması <span class="istege-bagli">— isteğe bağlı</span></label>
+    <textarea class="alan-metin" id="sfOgD" maxlength="200" data-dil="" data-dil-ad="og_aciklama" placeholder="Paylaşım kartında görünen tek cümle." data-dil-dizi="0" data-dil-su-an="tr"></textarea>
+      <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+  <input type="hidden" data-dil-depo="tr" data-dil-ad="og_aciklama" name="og_aciklama[tr]" value=""><input type="hidden" data-dil-depo="en" data-dil-ad="og_aciklama" name="og_aciklama[en]" value=""><input type="hidden" data-dil-depo="de" data-dil-ad="og_aciklama" name="og_aciklama[de]" value=""><input type="hidden" data-dil-depo="ru" data-dil-ad="og_aciklama" name="og_aciklama[ru]" value=""><input type="hidden" data-dil-depo="es" data-dil-ad="og_aciklama" name="og_aciklama[es]" value=""></div>
+        <link rel="stylesheet" href="../../../f5/yonetim-gorsel-alani.css?v=1e3298794ebd">
+<script src="../../../f5/yonetim-gorsel-alani.js?v=e29ca4ee1c94" defer=""></script>
+<div class="alan">
+  <span class="alan-etiket" id="sfOg-etiket">Paylaşım görseli</span>
+  <div class="form-gorsel" data-gorsel-alani="" data-gorsel-kuruldu="1" data-oran="1200 / 630" data-azami-mb="5">
+        <div class="birak-alani" tabindex="0" role="button" aria-labelledby="sfOg-etiket">
+      <span class="birak-ikon"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
+      <b>Görseli sürükle ya da seçmek için tıkla</b>
+      <span>JPG · PNG · WebP · en çok 5 MB</span>
+    </div>
+    <input type="file" hidden="" accept=".jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.gif,image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,image/gif" id="sfOg" name="gorsel[og]">
+    <div class="gorsel-onizleme"><div class="kirpma-sahne"><button class="gorsel-sec" type="button" data-gorsel-sec="" aria-label="Paylaşım görseli — değiştir"><img alt="" data-rol="gorsel-onizleme-resim"><span class="gorsel-katman" aria-hidden="true"><i class="fa-solid fa-arrow-up-from-bracket"></i> Değiştir</span></button><button class="ikon-dugme gorsel-sil" type="button" data-gorsel-sil="" aria-label="Görseli kaldır" hidden="" data-ipucu-eylem="Kaldır" data-ipucu-nesne="Görsel" data-ipucu="Kaldır · Görsel"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>
+    <p class="alan-yardim gorsel-durum" data-gorsel-durum="" role="status" hidden=""></p>
+      </div>
+    <input type="hidden" name="og_kaldir" value="1" disabled="" data-gorsel-geri-alani="">
+    <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Paylaşım kartında görünen görsel; 1200×630 önerilir. Görsel yoksa sitenin varsayılan görseli kullanılır.</span></div>  
+  <p class="alan-hata" hidden=""><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></p>
+</div>
+      </div>
+    </div>
+          
+          <div class="kart-alt form-eylem cubuk-sabit">
+            <a class="dugme hayalet" href="../">İptal</a>
+            <button class="dugme hayalet" type="submit" data-a1-eylem="taslak">Taslak kaydet</button>
+                  <button class="dugme birincil" type="submit" data-a1-eylem="yayinla"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayınla</button>
+          </div>
+        </div>
+
+                <aside class="form-yan">
+          <div class="kart panel">
+            <div class="kart-bas"><h2 class="kart-baslik"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> Yayın</h2></div>
+            <div class="kart-govde">
+              <div class="alan">
+          <label class="alan-etiket" for="sfDurum">Durum</label>
+          <select class="alan-secim" id="sfDurum" name="yayin_durumu">
+            <option value="taslak" selected="">Taslak</option><option value="incelemede">İncelemede</option><option value="onaylandi">Onaylandı</option><option value="planlandi">Planlandı</option><option value="yayinda">Yayında</option><option value="pasif">Pasif</option>          </select>
+        </div>
+        <div class="alan">
+          <label class="alan-etiket" for="sfTarih">Yayın tarihi</label>
+          <input class="alan-girdi" id="sfTarih" type="text" name="yayinlanacak_at" value="">
+          <div class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>İleri tarih verilirse durum <b>Planlandı</b>'ya döner.</span></div>
+        </div>
+            </div>
+            
+          </div>
+
+      <div class="kart panel">
+            <div class="kart-bas"><h2 class="kart-baslik"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> SEO skoru</h2></div>
+            <div class="kart-govde">
+              <div class="seo-skor">
+          <span class="skor-halka" style="--oran:0" role="img" aria-label="SEO skoru yüzde 0"><b>0</b></span>
+          <div>
+            <b>0 / 5 ölçüt geçti</b>
+            <p class="alan-yardim"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Alanları doldurdukça yükselir.</span></p>
+          </div>
+        </div>
+        <div class="seo-denetim">
+          <div class="seo-kalem kaldi"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> SEO başlığı 30–60 karakter</div>
+          <div class="seo-kalem kaldi"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Meta açıklama 70–160 karakter</div>
+          <div class="seo-kalem kaldi"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Adres yazılmış ve kısa</div>
+          <div class="seo-kalem kaldi"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Canonical adres otomatik (sayfanın kendi adresi)</div>
+          <div class="seo-kalem uyari"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Paylaşım görseli seçilmiş</div>
+        </div>
+            </div>
+            
+          </div>
+        </aside>
+              </form>
+  
+  </div>
+    </main>
+    <script src="../../../panel/panel.js?v=8525c2aa0738"></script>
+    <script src="../../../vendor/tinymce/7.3.0/tinymce.min.js?v=19433a7fb75b"></script>
+    <script src="../../../vendor/flatpickr/4.6.13/flatpickr.min.js?v=1eeab1cb7794"></script>
+    <script src="../../../vendor/flatpickr/4.6.13/l10n/tr.js?v=d14f62d02aa4"></script>
+    <script src="../../../kanon/admin-editor-tr.js?v=df29684849a3"></script>
+    <script src="../../../kanon/admin-ikon-kutuphane.js?v=891e48f93dc0"></script>
+    <script src="../../../kanon/admin-veri.js?v=b2a9b3ced3e4"></script>
+    <script>window.DM_DILLER = [{"kod":"tr","ad":"T\u00fcrk\u00e7e","varsayilan":true,"yedek":true},{"kod":"en","ad":"\u0130ngilizce","varsayilan":false,"yedek":false},{"kod":"de","ad":"Almanca","varsayilan":false,"yedek":false},{"kod":"ru","ad":"Rus\u00e7a","varsayilan":false,"yedek":false},{"kod":"es","ad":"\u0130spanyolca","varsayilan":false,"yedek":false}];</script>
+    <script src="../../../kanon/admin-kit.js?v=3b2efb5fc838"></script>
+    <script src="../../../kanon/admin-editor.js?v=4412b802f8ee"></script>
+    <script src="../../../kanon/admin-tarih.js?v=d26ba373b033"></script>
+    <script src="../../../panel/gourmet-ek.js?v=07ccfde1d3bc"></script>
+    <script src="../../../panel/menu-gruplari.js?v=38da23fad450"></script>
+    
+
+<span style="display: none; color: rgb(255, 255, 255);"></span><div class="tox tox-silver-sink tox-tinymce-aux" style="position: relative;"></div></body></html>

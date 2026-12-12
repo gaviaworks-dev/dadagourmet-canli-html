@@ -1,0 +1,76 @@
+/* Dada Route · Revize 20 Kas (Beyar, madde 9–17) — uyarlama katmanı. Kanon ve vendor dosyalarına (dada-route.css, dada-route-sarj.css,
+   gourmet-prototip/css/gourmet-sapma.css) dokunulmaz; bu dosya kabukta site-overrides.css'ten SONRA yüklenir.
+   Değerler mevcut belirteçlerden (yeni renk/radius yok). */
+
+/* m.13 · Güzergâh düğmeleri (Yeni Rota Oluştur · Konumumu kullan · Başlangıç ve Varışı Değiştir) tek satır, yana kayan şerit.
+   Hızlı Filtreler şeridinin kalıbı: taşma gizli kaydırma çubuğu + ortak `scroll-affordance` kenar solması (`data-scroll-fade`).
+   dada-route.css 1247-1253 düğme etiketini iki satıra sarıyordu; şerit kayınca sarma gerekmez. */
+.yg-sec-head,.yg-sec-actions{flex-wrap:nowrap}
+.yg-sec-head>.yg-eyebrow{flex:none}
+.yg-sec-head>.yg-sec-actions{flex:1 1 auto;min-width:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:2px}
+.yg-sec-head>.yg-sec-actions::-webkit-scrollbar{display:none}
+.yg-sec-actions>.yg-newroute,.yg-sec-actions>.yg-reverse{flex:none;white-space:nowrap}
+
+/* m.11 · Şarj süzgeci: tür ve "En az" iki açılır kutu, tek satır (secici uyarlamasının 168 px alt sınırı ikisini sığdırmıyordu). */
+#ygSarjBody .yg-sarj-filters{flex-wrap:nowrap;gap:8px}
+#ygSarjBody .yg-sarj-filters>label{flex:1 1 0;min-width:0;white-space:nowrap}
+#ygSarjBody .yg-sarj-filters .vt-dd{flex:1 1 auto;min-width:0}
+
+/* m.17 · Mekân kartında "Bursa’nın İnegöl Köftesi burada yenir" (coğrafi işaret göstergesi; il kartı rozetinin rengi). */
+.yg-dcard .yd-yoresel{display:block;max-width:100%;margin-top:4px;overflow:hidden;color:var(--marka-koyu,var(--tomato-dark));font-size:11.5px;font-weight:700;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+.yg-dcard .yd-yoresel i{font-size:10px;color:var(--marka,var(--tomato))}
+/* İl kartı ürün satırında "Burada yenir: <mekân>" çipi (prototip `.yg-il-cip`); ürün satırı sütun, çipler alt alta sığar. */
+.yg-il-urun .yg-il-cip[data-mekan-ac]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* m.18 · Yakıt ve şarj kartlarında kaynak satırı (OSM · ODbL, Open Charge Map · CC BY) kartın en altında; görünüm prototipin not sınıfı
+   `.yg-aktar-not` (soluk), burada bir boy daha küçük ve bağlar aynı soluk renkte. */
+.yg-sarj .yg-kaynak-not{margin-top:10px;font-size:11px}
+.yg-sarj .yg-kaynak-not a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* G/m44 · Yol üstü iller: ürün satırı açılır düğme ("+ Ara durak ekle" kalktı); altında "Nerede yenir? / Nereden alınır?" paneli.
+   Değerler prototip il kartının kendi belirteçlerinden (gourmet-sapma.css `.yg-il-*`). */
+.yg-il-govde .yg-il-urun{flex-direction:column;align-items:stretch;gap:0}
+.yg-il-urun-ac{display:flex;align-items:center;gap:var(--bosluk-8,8px);width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.yg-il-urun-ac .yg-il-urun-ad{flex:1;min-width:0}
+.yg-il-urun-ac>i{flex:none;font-size:11px;color:var(--marka,var(--tomato));transition:transform .16s var(--ease)}
+.yg-il-urun-ac[aria-expanded="true"]>i{transform:rotate(180deg)}
+.yg-il-urun-ac:focus-visible{outline:var(--odak-kalinlik,2px) solid var(--odak-renk,var(--tomato));outline-offset:2px;border-radius:var(--yuvarlak-sm)}
+.yg-il-urun-panel{margin-top:var(--bosluk-6,6px);padding:var(--bosluk-8,8px) var(--bosluk-10,10px);border-radius:var(--yuvarlak-sm);background:var(--zemin-2,var(--bg))}
+.yg-il-urun-panel[hidden]{display:none}
+.yg-il-panel-bas{display:block;margin-bottom:var(--bosluk-6,6px);font-size:12px;font-weight:var(--agirlik-kalin,700);color:var(--slate)}
+.yg-il-urun-panel .yg-kl-bos a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.yg-il-urun-panel .yg-il-cip{max-width:100%}
+.yg-il-urun-panel .yg-il-cip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yg-il-spon{margin-left:var(--bosluk-4,4px);font-size:10.5px;font-weight:var(--agirlik-kalin,700);color:var(--marka-koyu,var(--tomato-dark))}
+
+/* Patron P14 (20 Kas) · Yakıt/şarj listesinde seçili istasyon ayrı kart açmaz: satır vurgulanır, "Rotaya ekle" satırın sağında küçük düğme.
+   Renkler şarj kartının kendi belirteçleri (`--sarj-*`, dada-route-sarj.css; yakıt kartında `.yg-yakit` ile kırmızı tonu). */
+.yg-sarj-satir{display:flex;align-items:center;gap:var(--bosluk-6,6px);border-top:1px solid var(--line-2)}
+.yg-sarj-satir .yg-sarj-row{flex:1;min-width:0;border-top:0}
+.yg-sarj-satir:has(.yg-sarj-row[data-active="true"]){background:var(--sarj-acik)}
+.yg-sarj-ekle{flex:none;min-height:30px;margin-right:var(--bosluk-6,6px);padding:0 10px;border:1px solid var(--sarj-renk);border-radius:var(--radius-sm);background:var(--paper);color:var(--sarj-koyu);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.yg-sarj-ekle[aria-pressed="true"]{background:var(--sarj-koyu);border-color:var(--sarj-koyu);color:#fff}
+.yg-sarj-ekle:disabled{opacity:.55;cursor:not-allowed}
+.yg-sarj-ekle:focus-visible{outline:3px solid var(--sarj-renk);outline-offset:2px}
+@media(max-width:860px){.yg-sarj-ekle{min-height:40px}}
+.yg-sarj-row small+small{margin-top:2px}
+
+/* Fable 18:23: "Tümü" görünümündeki tam süzgeç listesinde verisiz çip soluk ve sonda (B-611); hızlı şeritte gizli kalır (B-210). */
+#ygAllChips .yg-fl-chip.is-bos:not(.is-active){opacity:.5}
+
+/* Yol İhtiyaçları alt sekme şeridi (lead kararı 21 Kas, canlı LISTE kontrolü SORU B): ≥1024'te şerit 728px'e sığmıyordu
+   (scrollWidth 854) — "Cemevi" kenarda yarım, "Mola" şerit dışında, masaüstünde yana kaydırma ipucu yok. Bu aralıkta gizli sekme
+   kalmaz: kap ve sekme grubu sarar (mevcut boşluk belirteçleri), grup ayraç çizgisiyle ana sekmelerin yanında kalır, sığmayan
+   sekme alt satıra iner. <1024 (390 dahil) mevcut kayan şerit + solma aynı. */
+@media (min-width:1024px){
+  .yg-dash-head .yg-serit-kap{flex-wrap:wrap;overflow-x:visible;row-gap:var(--bosluk-4)}
+  .yg-dash-head .yg-ih-sekmeler{flex:0 1 auto;min-width:0;flex-wrap:wrap;row-gap:var(--bosluk-4)}
+}
+
+/* Mobil (≤860) kayıt/hata bildirimi (toast) ekranda kalsın — canlı ölçüm 21 Kas: sheet tam açıkken --locb ≈ 0.87 × ekran
+   yüksekliği; bildirim başlığın arkasına (TR üst 53 px, DE iki satır 34 px < başlık 60 px) ve kısa ekranda/üst üste
+   bildirimde ekranın üstünden dışarı (-248 px) taşıyordu → üye kaydın sonucunu görmüyordu. Alt boşluk başlık + bildirim
+   yüksekliğini bırakacak biçimde sınırlanır; peek/yarım hâlde değer değişmez (min). */
+@media (max-width:860px){
+  .yg-app .yg-toast-wrap{bottom:min(calc(16px + var(--locb,0px)), calc(100dvh - 150px))}
+}

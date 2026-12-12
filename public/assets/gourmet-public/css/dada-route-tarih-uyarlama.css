@@ -1,0 +1,71 @@
+/* Dada Route — "Yolculuk tarihi" seçicisi (B-027, Beyar 21 Kas 16:04). Betiği: js/dada-route-tarih.js.
+   Donör: prototipte bu alan çıplak <input type="date"> (gourmet-sapma.css `.yg-sv-trip-i{height:44px}`), takvim tasarımı yok.
+   Görsel dil sitenin ay ızgarasından: etkinlikler.css `.ev-cal*` (kart: paper zemin, 1 px line çerçeve, radius-lg, sh-sm;
+   başlık 19 px, ‹ › 36×36 radius-sm line çerçeve, hover domates; 7 sütun 6 px boşluk; gün başlığı 11 px 800 büyük harf muted;
+   bugün domates iç çerçeve; dışarıdaki gün .4 opak) + rezervasyon penceresinin gün düğmesi (`rsv-day`: seçili domates dolgu,
+   kapalı gün soluk/çizili). Belirteçler dada-route.css `:root`undan (--paper --line --tomato --tomato-tint --slate --muted
+   --radius-* --sh-*). Kart üstündeki düğme kartın "Son kullanım" satırının yazı ölçüsüyle aynı satırda, dokunmatikte 44 px
+   (gourmet-sapma.css'in eski 44 px kuralının yerine). ≤640 px pencere alttan sayfa olur. */
+
+.yg-sv-trip{flex-wrap:wrap}
+.yg-sv-trip-btn{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:4px 12px 4px 10px;border:1px solid var(--line);
+  border-radius:var(--radius-pill);background:var(--paper);color:var(--slate);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  transition:border-color .15s var(--ease),color .15s var(--ease),background .15s var(--ease)}
+.yg-sv-trip-btn:hover{border-color:var(--tomato);color:var(--tomato)}
+.yg-sv-trip-btn:focus-visible{outline:2px solid var(--tomato);outline-offset:2px}
+.yg-sv-trip-btn i{font-size:12px;color:var(--tomato)}
+.yg-sv-trip-btn .yg-sv-trip-ad{color:var(--muted);font-weight:500}
+.yg-sv-trip-btn.has-tarih{border-color:var(--tomato-tint);background:var(--tomato-tint)}
+.yg-sv-trip-btn.has-tarih .yg-sv-trip-deger{color:var(--slate)}
+.yg-sv-trip-btn[aria-expanded="true"]{border-color:var(--tomato)}
+.yg-sv-trip-btn[aria-busy="true"]{opacity:.7;cursor:progress}
+.yg-sv-trip-ok{font-size:11px;font-weight:700;color:var(--green);opacity:0;transition:opacity .2s var(--ease)}
+.yg-sv-trip-ok.is-on{opacity:1}
+.yg-sv-trip-ok.is-hata{color:var(--tomato-dark)}
+@media (max-width:860px){.yg-sv-trip-btn{min-height:44px}}
+
+.yg-tk-ortu{position:fixed;inset:0;z-index:3000;background:rgba(33,30,22,.42)}
+.yg-tk{position:fixed;z-index:3001;width:328px;max-width:calc(100vw - 16px);background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius-lg);box-shadow:var(--sh-pop,var(--sh-md));padding:16px 16px 14px;color:var(--slate)}
+.yg-tk[hidden],.yg-tk-ortu[hidden]{display:none}
+.yg-tk-tutamak{display:none}
+.yg-tk-ust{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.yg-tk-satir{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.yg-tk-ay{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.yg-tk-nav{display:flex;gap:8px}
+.yg-tk-ok{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--paper);color:var(--slate);
+  display:grid;place-items:center;cursor:pointer;transition:.18s var(--ease);padding:0}
+.yg-tk-ok::before{content:"";width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateX(2px) rotate(45deg)}
+.yg-tk-ok[data-yon="1"]::before{transform:translateX(-2px) rotate(-135deg)}
+.yg-tk-ok:hover:not(:disabled){border-color:var(--tomato);color:var(--tomato)}
+.yg-tk-ok:disabled{opacity:.35;cursor:default}
+.yg-tk-ok:focus-visible{outline:2px solid var(--tomato);outline-offset:2px}
+.yg-tk-izgara{display:flex;flex-direction:column;gap:4px}
+.yg-tk-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.yg-tk-dow{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px 0 6px}
+.yg-tk-row>[role=gridcell]{display:block}
+.yg-tk-gun{width:100%;aspect-ratio:1;min-height:36px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:var(--slate);
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:grid;place-items:center;transition:.15s var(--ease);padding:0}
+.yg-tk-gun:hover{border-color:var(--tomato);color:var(--tomato)}
+.yg-tk-gun:focus-visible{outline:2px solid var(--tomato);outline-offset:1px}
+.yg-tk-gun.is-out{opacity:.4}
+.yg-tk-gun.is-today{border-color:var(--tomato);box-shadow:inset 0 0 0 1px var(--tomato);color:var(--tomato)}
+.yg-tk-gun.is-sel,.yg-tk-gun.is-sel:hover{background:var(--tomato);border-color:var(--tomato);color:#fff;box-shadow:none}
+.yg-tk-gun.is-off,.yg-tk-gun.is-off:hover{opacity:.32;border-color:transparent;color:var(--muted);cursor:not-allowed;text-decoration:line-through;box-shadow:none}
+.yg-tk-kisa{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.yg-tk-kb{flex:1 1 auto;min-height:34px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--paper);
+  color:var(--slate);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s var(--ease)}
+.yg-tk-kb:hover:not(:disabled){border-color:var(--tomato);color:var(--tomato)}
+.yg-tk-kb:focus-visible{outline:2px solid var(--tomato);outline-offset:2px}
+.yg-tk-kb:disabled{opacity:.4;cursor:default}
+.yg-tk-temizle{flex:0 0 auto;color:var(--muted)}
+
+/* ≤640 px: alttan sayfa (örtü + tutamak, tam genişlik, güvenli alan payı) */
+.yg-tk.is-sayfa{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;border-radius:var(--radius-lg) var(--radius-lg) 0 0;border-bottom:0;
+  padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.yg-tk.is-sayfa .yg-tk-tutamak{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.yg-tk.is-sayfa .yg-tk-gun{min-height:44px;font-size:14px}
+.yg-tk.is-sayfa .yg-tk-kb{min-height:44px}
+.yg-tk.is-sayfa .yg-tk-ok{width:44px;height:44px}
+@media (prefers-reduced-motion:no-preference){.yg-tk.is-sayfa:not([hidden]){animation:ygTkYukari .2s var(--ease)}}
+@keyframes ygTkYukari{from{transform:translateY(24px)}to{transform:none}}
