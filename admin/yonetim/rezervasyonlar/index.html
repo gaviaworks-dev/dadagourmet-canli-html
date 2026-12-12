@@ -3,7 +3,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     
-    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;cvOelYEgRfVGrFhHuIhxSlalhzqe53V88OgjLn8L&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
     <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
     <title>Rezervasyon Talepleri · Dada Gourmet Yönetim</title>
     <meta name="description" content="Dada Gourmet yönetim paneli">
@@ -21,233 +21,6 @@
 <link rel="stylesheet" href="../../f5/yonetim-bilgi-liste.css?v=a12efa7e30f3">
     <script src="../../f5/yonetim-bilgi-liste.js?v=ca830524da40" defer=""></script>
     <script src="../../f5/yonetim-ortak-liste.js?v=fe245c3abcad" defer=""></script>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
 </head>
 <body class="yetkili" data-marka="gourmet" data-panel="yonetim">
     <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
@@ -280,13 +53,13 @@
 
     <div class="panel-menu-bolum">Marka modülleri</div>
     <div class="menu-grup" data-menu-grup="mekan" data-aktif="">
-      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="true"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="true"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar">
     <a class="panel-menu-link" href="../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
     <a class="panel-menu-link" href="../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
     <a class="panel-menu-link" href="../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
     <a class="panel-menu-link" href="../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
-    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları<span class="sayac">2</span></a>
     <a class="panel-menu-link aktif" aria-current="page" href="./" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
       </div>
     </div>
@@ -294,11 +67,11 @@
     <a class="panel-menu-link" href="../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
     <a class="panel-menu-link" href="../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
     <div class="menu-grup" data-menu-grup="topluluk">
-      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">9</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
-    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
-    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
-    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">5</span></a>
+    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">2</span></a>
       </div>
     </div>
 
@@ -314,19 +87,19 @@
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="destek">
-      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">3</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
-    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
     <a class="panel-menu-link" href="../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
     <a class="panel-menu-link" href="../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="icerik-denetimi">
-      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
-    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
-    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları<span class="sayac">2</span></a>
       </div>
     </div>
     <a class="panel-menu-link" href="../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
@@ -430,19 +203,19 @@
     </div>
   </div>
   <div class="panel-ust-sag">
-    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
-      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler, 32 okunmamış">
+      <i class="fa-solid fa-bell"></i><span class="benek zil-sayi" aria-hidden="true">32</span>
     </a>
     <a class="panel-ust-dugme" href="../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
     <div class="acilir-kap">
       <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
-        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span class="kisi-avatar" aria-hidden="true">TY</span>
         <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
         <div class="acilir-bas">Gizli Kişi</div>
-        <a class="acilir-kalem" role="menuitem" href="../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../uyeler/12/"><i class="fa-solid fa-user"></i>Profilim</a>
         <a class="acilir-kalem" role="menuitem" href="../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
         <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
       </div>
@@ -487,260 +260,320 @@
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="87" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=87" id="suz-sube-k3">1924 İstanbul</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="228" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=228" id="suz-sube-k4">360 İstanbul</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="156" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=156" id="suz-sube-k5">7 Mehmet Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="260" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=260" id="suz-sube-k6">Ace Restaurant Cappadocia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="266" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=266" id="suz-sube-k6">Ace Restaurant Cappadocia</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="165" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=165" id="suz-sube-k7">Ada Restaurant Şövalye Adası</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="86" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=86" id="suz-sube-k8">Adella Seafood Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="212" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=212" id="suz-sube-k9">Aheste</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="231" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=231" id="suz-sube-k10">Aida Vino E Cucina</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="223" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=223" id="suz-sube-k11">Aila Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="264" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=264" id="suz-sube-k12">Akira Back İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="151" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=151" id="suz-sube-k13">Ala Aksam Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="213" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=213" id="suz-sube-k14">Alaf Kuruçeşme</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="152" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=152" id="suz-sube-k15">Alaz Restoran</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="197" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=197" id="suz-sube-k16">alma table</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="62" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=62" id="suz-sube-k17">Almera Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="147" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=147" id="suz-sube-k18">Angus Dry Aged</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="220" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=220" id="suz-sube-k19">Angus Dry Aged Steak House</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="59" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=59" id="suz-sube-k20">ANNALIVIA RESTAURANT GUMBET</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="199" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=199" id="suz-sube-k21">Antalya Balıkevi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="263" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=263" id="suz-sube-k22">Apartıman Yeniköy</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="180" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=180" id="suz-sube-k23">AQUA</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="205" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=205" id="suz-sube-k24">Araf İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="182" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=182" id="suz-sube-k25">Araka</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="20" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=20" id="suz-sube-k26">Ararat Terrace Restaurant &amp; Rooftop</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="177" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=177" id="suz-sube-k27">Arkestra</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="162" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=162" id="suz-sube-k28">Aruni Restaurant &amp; Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="254" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=254" id="suz-sube-k29">Asma Yaprağı</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="284" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=284" id="suz-sube-k30">Asmalı Cavit</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="157" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=157" id="suz-sube-k31">Asmani Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="189" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=189" id="suz-sube-k32">AŞEKA Karaköy</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="171" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=171" id="suz-sube-k33">Atilla Heilbronn: Fine Dining</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="8" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=8" id="suz-sube-k34">Atölye Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="185" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=185" id="suz-sube-k35">Avlu Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="88" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=88" id="suz-sube-k36">Ayar Meyhanesi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="195" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=195" id="suz-sube-k37">AYNA</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="225" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=225" id="suz-sube-k38">Azur Yeniköy</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="181" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=181" id="suz-sube-k39">Balıkçı Kahraman</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="215" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=215" id="suz-sube-k40">Banyan Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="232" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=232" id="suz-sube-k41">Bebek Balıkçı</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="125" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=125" id="suz-sube-k42">BESO Rooftop Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="188" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=188" id="suz-sube-k43">Beyti-Florya</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="97" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=97" id="suz-sube-k44">Bistro Marina Neyzar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="178" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=178" id="suz-sube-k45">BİZ İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="71" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=71" id="suz-sube-k46">Bohem Port</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="218" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=218" id="suz-sube-k47">Borsa Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="108" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=108" id="suz-sube-k48">BOSY Chef's</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="163" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=163" id="suz-sube-k49">Bottarga Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="190" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=190" id="suz-sube-k50">Calipso Fish</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="67" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=67" id="suz-sube-k51">Captain Pirate Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="153" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=153" id="suz-sube-k52">Careme Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="259" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=259" id="suz-sube-k53">Cava Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="211" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=211" id="suz-sube-k54">Chalet Swissôtel The Bosphorus</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="168" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=168" id="suz-sube-k55">Chayote Chef Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="43" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=43" id="suz-sube-k56">Cratus Premium Restaurant &amp; Lounge</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="81" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=81" id="suz-sube-k57">Curly's Demeter Restaurant &amp; Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="193" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=193" id="suz-sube-k58">Çark Balık Çeşme</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="133" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=133" id="suz-sube-k59">Da Vittorio Ristorante Italiano</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="216" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=216" id="suz-sube-k60">Del Mare</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="96" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=96" id="suz-sube-k61">Denizden Restoran</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="18" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=18" id="suz-sube-k62">Deraliye Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="98" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=98" id="suz-sube-k63">Dinc restaurant and cafe</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="283" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=283" id="suz-sube-k64">Dragon Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="54" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=54" id="suz-sube-k65">Dukkan No 10</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="63" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=63" id="suz-sube-k66">El Vino Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="29" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=29" id="suz-sube-k67">Eleos Restaurant Beyoğlu</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="161" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=161" id="suz-sube-k68">ESCA Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="13" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=13" id="suz-sube-k69">Eva Bosphorus Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="265" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=265" id="suz-sube-k70">Fauna</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="76" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=76" id="suz-sube-k71">Fava Alaçatı</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="256" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=256" id="suz-sube-k72">Ferhunde Meyhane Yalıkavak</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="287" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=287" id="suz-sube-k73">Feriye Lokantası</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="244" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=244" id="suz-sube-k74">Firik by Acıoğlu</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="277" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=277" id="suz-sube-k75">FRANKIE</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="24" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=24" id="suz-sube-k76">Galeyan Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="179" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=179" id="suz-sube-k77">GALLADA by Fatih Tutak</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="170" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=170" id="suz-sube-k78">Gia Urla Restoran</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="227" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=227" id="suz-sube-k79">Giritli Restoran</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="14" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=14" id="suz-sube-k80">Gönen Rooftop Ocakbaşı Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="169" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=169" id="suz-sube-k81">Göz Balık Lara</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="39" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=39" id="suz-sube-k82">GRACE Rooftop Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="276" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=276" id="suz-sube-k83">Güzelburç Antakya Fişekhane</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="44" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=44" id="suz-sube-k84">Happena Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="250" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=250" id="suz-sube-k85">Hasat Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="210" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=210" id="suz-sube-k86">Herise İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="175" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=175" id="suz-sube-k87">Horasan Balık</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="248" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=248" id="suz-sube-k88">Hotel Caeli &amp; Caeli Winery</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="172" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=172" id="suz-sube-k89">HUS Şarapçılık</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="89" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=89" id="suz-sube-k90">Izaka Terrace</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="135" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=135" id="suz-sube-k91">Kaburgacı Dayım</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="83" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=83" id="suz-sube-k92">Kaleiçi Steak Gastro Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="167" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=167" id="suz-sube-k93">Karnas Vineyards</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="222" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=222" id="suz-sube-k94">Kassandra Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="55" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=55" id="suz-sube-k95">Keçibodrum</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="85" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=85" id="suz-sube-k96">Keyf-i Dem Kaş</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="52" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=52" id="suz-sube-k97">KITCHEN by Osman Sezener</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="183" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=183" id="suz-sube-k98">Kıyı Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="242" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=242" id="suz-sube-k99">Kiremithane</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="159" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=159" id="suz-sube-k100">Kitap Evi Hotel Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="266" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=266" id="suz-sube-k101">Kontuar Pera</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="127" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=127" id="suz-sube-k102">Konya Kebap Evi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="50" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=50" id="suz-sube-k103">Köşebaşı Kapadokya</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="201" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=201" id="suz-sube-k104">Kurul Bitez</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="251" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=251" id="suz-sube-k105">L’Arancia</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="60" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=60" id="suz-sube-k106">La Pasion Bodrum</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="41" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=41" id="suz-sube-k107">La Reina Restaurant &amp; Lounge Cappadocia</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="229" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=229" id="suz-sube-k108">Lacivert Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="95" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=95" id="suz-sube-k109">Landscape Bistro</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="73" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=73" id="suz-sube-k110">LAST - Gastro Cocktail</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="237" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=237" id="suz-sube-k111">Levan</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="150" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=150" id="suz-sube-k112">Lil'a by Museum Hotel</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="46" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=46" id="suz-sube-k113">Lilith Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="271" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=271" id="suz-sube-k114">Liman</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="99" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=99" id="suz-sube-k115">Liman Restaurant Lounge Club</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="94" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=94" id="suz-sube-k116">Linam Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="166" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=166" id="suz-sube-k117">Loft Elia Bodrum</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="23" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=23" id="suz-sube-k118">Lokanta 1741</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="267" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=267" id="suz-sube-k119">Lokanta by Divan İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="285" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=285" id="suz-sube-k120">Lokanta Göktürk</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="9" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=9" id="suz-sube-k121">Lotiz Lounge &amp; Hookah</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="79" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=79" id="suz-sube-k122">Louise Cafe Brasserie &amp; Loft</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="249" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=249" id="suz-sube-k123">Ma'ida Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="155" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=155" id="suz-sube-k124">Maçakızı Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="11" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=11" id="suz-sube-k125">Marbella Terrace Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="233" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=233" id="suz-sube-k126">Maromi İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="19" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=19" id="suz-sube-k127">Matbah Ottoman Palace Cuisine</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="253" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=253" id="suz-sube-k128">Mayadan Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="261" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=261" id="suz-sube-k129">Mel's Cappadocia Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="33" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=33" id="suz-sube-k130">Mesopotamian Terrace Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="51" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=51" id="suz-sube-k131">Mezra Yalıkavak</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="2" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=2" id="suz-sube-k132">Mikla</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="176" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=176" id="suz-sube-k133">Miori</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="160" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=160" id="suz-sube-k134">Moniq Restaurant &amp; Cocktail Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="234" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=234" id="suz-sube-k135">Monteverdi Ristorante</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="148" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=148" id="suz-sube-k136">Morena Bodrum</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="221" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=221" id="suz-sube-k137">Mori Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="114" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=114" id="suz-sube-k138">Mori Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="288" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=288" id="suz-sube-k139">Morini</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="184" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=184" id="suz-sube-k140">Mürver</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="273" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=273" id="suz-sube-k141">Müsaade Teras</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="130" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=130" id="suz-sube-k142">Müzeyyen Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="124" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=124" id="suz-sube-k143">Mykorini Antalya</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="247" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=247" id="suz-sube-k144">Nadas Kazdağları</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="47" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=47" id="suz-sube-k145">Nahita Cappadocia</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="240" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=240" id="suz-sube-k146">Nakia Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="236" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=236" id="suz-sube-k147">Narımor Urla</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="196" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=196" id="suz-sube-k148">Naya Dreamland</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="272" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=272" id="suz-sube-k149">Nazende Cadde</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="158" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=158" id="suz-sube-k150">NEMO Restaurant &amp; Lounge</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="3" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=3" id="suz-sube-k151">Neolokal</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="137" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=137" id="suz-sube-k152">Neyzen Antakya</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="1" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=1" id="suz-sube-k153">Nicole</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="80" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=80" id="suz-sube-k154">No4 Restaurant Bar Lounge</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="268" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=268" id="suz-sube-k155">Nobu Istanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="34" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=34" id="suz-sube-k156">Nova Roma Terrace &amp; Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="110" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=110" id="suz-sube-k157">Nükteli</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="21" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=21" id="suz-sube-k158">Ocak</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="22" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=22" id="suz-sube-k159">Octo Istanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="149" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=149" id="suz-sube-k160">OD Urla</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="204" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=204" id="suz-sube-k161">Okra İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="7" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=7" id="suz-sube-k162">Old Istanbul Rooftop</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="286" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=286" id="suz-sube-k163">Olea &amp; Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="27" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=27" id="suz-sube-k164">Olive Anatolian Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="202" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=202" id="suz-sube-k165">ONNO Grill &amp; Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="145" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=145" id="suz-sube-k166">Orfoz Restaurant Bodrum</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="35" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=35" id="suz-sube-k167">Ottoman Restaurant Terrace Fish &amp; Meat</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="74" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=74" id="suz-sube-k168">Pagos Rooftop</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="278" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=278" id="suz-sube-k169">Palude Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="191" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=191" id="suz-sube-k170">Park Fora Fish &amp; Seafood Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="258" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=258" id="suz-sube-k171">Peperin</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="241" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=241" id="suz-sube-k172">Peras Pera Nikkei</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="90" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=90" id="suz-sube-k173">Peymane</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="65" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=65" id="suz-sube-k174">Piazzetta Italiana Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="30" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=30" id="suz-sube-k175">Pino Gare Roof Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="48" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=48" id="suz-sube-k176">Prokopi Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="66" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=66" id="suz-sube-k177">Q Beach Restaurant &amp; Lounge</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="25" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=25" id="suz-sube-k178">Resto Galata Terrace</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="42" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=42" id="suz-sube-k179">Revithia</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="174" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=174" id="suz-sube-k180">Ritüel</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="194" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=194" id="suz-sube-k181">Roku Sushi Omakase</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="32" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=32" id="suz-sube-k182">Roof Mezze 360</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="10" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=10" id="suz-sube-k183">Roof Seafood Oysters &amp; Lobster Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="28" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=28" id="suz-sube-k184">Roofstar Bosphorus Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="226" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=226" id="suz-sube-k185">Rumeli Hisarı İskele Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="279" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=279" id="suz-sube-k186">Rüya İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="257" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=257" id="suz-sube-k187">Sait</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="15" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=15" id="suz-sube-k188">Sakhalin İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="57" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=57" id="suz-sube-k189">Salt Kitchen &amp; Lounge</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="219" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=219" id="suz-sube-k190">Sapa İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="68" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=68" id="suz-sube-k191">Sauvignon Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="75" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=75" id="suz-sube-k192">Scappi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="69" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=69" id="suz-sube-k193">Seasons by Mutlu Şevket Yılmaz</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="262" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=262" id="suz-sube-k194">Sedef Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="93" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=93" id="suz-sube-k195">Seki Restaurant &amp; Lounge</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="255" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=255" id="suz-sube-k196">sento by NUUP</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="275" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=275" id="suz-sube-k197">Seraf Vadi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="70" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=70" id="suz-sube-k198">Seraser Fine Dining Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="120" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=120" id="suz-sube-k199">Seten Restoran Kapadokya</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="192" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=192" id="suz-sube-k200">Seyhan Et</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="280" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=280" id="suz-sube-k201">Shang Palace</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="82" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=82" id="suz-sube-k202">Side Ocakbaşı Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="58" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=58" id="suz-sube-k203">SiESTA RESTAURANT GÜMÜŞLÜK BALIK RESTORANI</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="282" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=282" id="suz-sube-k204">Sini Ethnic Omakase</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="84" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=84" id="suz-sube-k205">Sky Safran Restaurant Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="61" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=61" id="suz-sube-k206">Sofi's Marina Brasserie</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="77" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=77" id="suz-sube-k207">Sota Alaçatı</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="269" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=269" id="suz-sube-k208">Spago</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="53" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=53" id="suz-sube-k209">SPAGO by Wolfgang Puck</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="209" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=209" id="suz-sube-k210">St. Regis Brasserie</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="56" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=56" id="suz-sube-k211">Sultan Bahçe Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="12" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=12" id="suz-sube-k212">Sultanahmet 360 Panorama Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="37" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=37" id="suz-sube-k213">Sultanahmet Ottoman Fish Terrace House</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="26" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=26" id="suz-sube-k214">Summit Bar and Terrace</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="4" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=4" id="suz-sube-k215">Sunset Grill&amp;Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="16" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=16" id="suz-sube-k216">Sur Balık Sarayburnu</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="206" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=206" id="suz-sube-k217">Şans Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="243" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=243" id="suz-sube-k218">Taarsa</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="92" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=92" id="suz-sube-k219">Tandır House Restaurant Cappadocia</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="91" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=91" id="suz-sube-k220">Tasula Restorant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="217" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=217" id="suz-sube-k221">Teho Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="208" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=208" id="suz-sube-k222">Telezzüz</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="173" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=173" id="suz-sube-k223">Terakki Alaçatı</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="281" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=281" id="suz-sube-k224">Tere İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="214" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=214" id="suz-sube-k225">Terrazza Italia</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="144" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=144" id="suz-sube-k226">Teruar Urla</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="239" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=239" id="suz-sube-k227">TEST-Mekan Editor Kadıköy</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="238" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=238" id="suz-sube-k228">TEST-Mekan Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="31" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=31" id="suz-sube-k229">The Boil Seafood and Steak House</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="200" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=200" id="suz-sube-k230">The Club Restaurant &amp; Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="17" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=17" id="suz-sube-k231">The Globe Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="49" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=49" id="suz-sube-k232">The Plum Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="207" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=207" id="suz-sube-k233">The Rabbit Hole Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="224" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=224" id="suz-sube-k234">The Red Balloon Restoran &amp; Bar</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="235" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=235" id="suz-sube-k235">The Townhouse</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="245" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=245" id="suz-sube-k236">Tola Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="203" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=203" id="suz-sube-k237">Topaz İstanbul</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="40" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=40" id="suz-sube-k238">Tria Terrace Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="78" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=78" id="suz-sube-k239">Trilye Restoran</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="187" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=187" id="suz-sube-k240">Tuğra Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="45" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=45" id="suz-sube-k241">TUMA Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="5" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=5" id="suz-sube-k242">TURK FATIH TUTAK</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="164" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=164" id="suz-sube-k243">Tuti Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="274" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=274" id="suz-sube-k244">TUZZ Karaköy</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="186" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=186" id="suz-sube-k245">Ulus 29</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="246" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=246" id="suz-sube-k246">Vertice</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="154" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=154" id="suz-sube-k247">Vino Locale</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="38" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=38" id="suz-sube-k248">Yakamoz Teras Restorant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="72" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=72" id="suz-sube-k249">Yelken Restaurant &amp; Meyhane</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="252" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=252" id="suz-sube-k250">Yelve Urla</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="146" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=146" id="suz-sube-k251">Yengeç Restaurant Urla</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="270" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=270" id="suz-sube-k252">Yeni Lokanta</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="198" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=198" id="suz-sube-k253">Zaruri</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="64" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=64" id="suz-sube-k254">Zasya</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="6" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=6" id="suz-sube-k255">Zeferan Restaurant</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="36" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=36" id="suz-sube-k256">Zeugma Terrace Steak House</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="347" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=347" id="suz-sube-k9">Agora Pansiyon ve Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="212" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=212" id="suz-sube-k10">Aheste</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="231" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=231" id="suz-sube-k11">Aida Vino E Cucina</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="223" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=223" id="suz-sube-k12">Aila Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="271" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=271" id="suz-sube-k13">Akira Back İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="151" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=151" id="suz-sube-k14">Ala Aksam Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="213" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=213" id="suz-sube-k15">Alaf Kuruçeşme</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="152" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=152" id="suz-sube-k16">Alaz Restoran</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="197" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=197" id="suz-sube-k17">alma table</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="62" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=62" id="suz-sube-k18">Almera Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="337" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=337" id="suz-sube-k19">An Urla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="147" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=147" id="suz-sube-k20">Angus Dry Aged</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="220" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=220" id="suz-sube-k21">Angus Dry Aged Steak House</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="59" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=59" id="suz-sube-k22">ANNALIVIA RESTAURANT GUMBET</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="199" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=199" id="suz-sube-k23">Antalya Balıkevi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="270" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=270" id="suz-sube-k24">Apartıman Yeniköy</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="180" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=180" id="suz-sube-k25">AQUA</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="205" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=205" id="suz-sube-k26">Araf İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="182" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=182" id="suz-sube-k27">Araka</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="20" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=20" id="suz-sube-k28">Ararat Terrace Restaurant &amp; Rooftop</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="299" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=299" id="suz-sube-k29">Arda Bağ Evi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="317" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=317" id="suz-sube-k30">Areni Cappadocia Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="177" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=177" id="suz-sube-k31">Arkestra</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="348" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=348" id="suz-sube-k32">Armada Teras</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="162" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=162" id="suz-sube-k33">Aruni Restaurant &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="333" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=333" id="suz-sube-k34">Asil Antalya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="260" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=260" id="suz-sube-k35">Asma Yaprağı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="292" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=292" id="suz-sube-k36">Asmalı Cavit</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="157" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=157" id="suz-sube-k37">Asmani Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="189" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=189" id="suz-sube-k38">AŞEKA Karaköy</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="171" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=171" id="suz-sube-k39">Atilla Heilbronn: Fine Dining</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="8" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=8" id="suz-sube-k40">Atölye Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="327" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=327" id="suz-sube-k41">Ava Antalya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="185" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=185" id="suz-sube-k42">Avlu Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="88" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=88" id="suz-sube-k43">Ayar Meyhanesi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="195" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=195" id="suz-sube-k44">AYNA</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="225" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=225" id="suz-sube-k45">Azur Yeniköy</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="318" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=318" id="suz-sube-k46">Bagatelle Bodrum</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="322" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=322" id="suz-sube-k47">Balıkçı Abdullah</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="181" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=181" id="suz-sube-k48">Balıkçı Kahraman</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="215" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=215" id="suz-sube-k49">Banyan Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="297" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=297" id="suz-sube-k50">Barbarossa</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="232" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=232" id="suz-sube-k51">Bebek Balıkçı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="125" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=125" id="suz-sube-k52">BESO Rooftop Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="240" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=240" id="suz-sube-k53">Beşiktaş (TEST)</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="188" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=188" id="suz-sube-k54">Beyti-Florya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="343" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=343" id="suz-sube-k55">Birinci Kordon Balık Restoran</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="97" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=97" id="suz-sube-k56">Bistro Marina Neyzar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="178" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=178" id="suz-sube-k57">BİZ İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="71" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=71" id="suz-sube-k58">Bohem Port</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="218" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=218" id="suz-sube-k59">Borsa Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="108" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=108" id="suz-sube-k60">BOSY Chef's</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="163" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=163" id="suz-sube-k61">Bottarga Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="190" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=190" id="suz-sube-k62">Calipso Fish</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="345" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=345" id="suz-sube-k63">Calypso Balık</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="67" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=67" id="suz-sube-k64">Captain Pirate Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="153" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=153" id="suz-sube-k65">Careme Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="312" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=312" id="suz-sube-k66">Casa Lavanda</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="265" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=265" id="suz-sube-k67">Cava Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="314" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=314" id="suz-sube-k68">Cecconi's Istanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="211" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=211" id="suz-sube-k69">Chalet Swissôtel The Bosphorus</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="168" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=168" id="suz-sube-k70">Chayote Chef Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="344" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=344" id="suz-sube-k71">Comensa</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="43" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=43" id="suz-sube-k72">Cratus Premium Restaurant &amp; Lounge</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="81" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=81" id="suz-sube-k73">Curly's Demeter Restaurant &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="319" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=319" id="suz-sube-k74">Çarıklı Et Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="193" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=193" id="suz-sube-k75">Çark Balık Çeşme</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="302" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=302" id="suz-sube-k76">Da Mario Etiler</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="133" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=133" id="suz-sube-k77">Da Vittorio Ristorante Italiano</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="216" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=216" id="suz-sube-k78">Del Mare</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="96" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=96" id="suz-sube-k79">Denizden Restoran</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="18" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=18" id="suz-sube-k80">Deraliye Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="98" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=98" id="suz-sube-k81">Dinc restaurant and cafe</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="300" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=300" id="suz-sube-k82">Divan Brasserie Çankaya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="291" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=291" id="suz-sube-k83">Dragon Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="54" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=54" id="suz-sube-k84">Dukkan No 10</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="338" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=338" id="suz-sube-k85">Eflatun Alaçatı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="325" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=325" id="suz-sube-k86">Ehlikeyf Meyhanesi Kaş</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="63" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=63" id="suz-sube-k87">El Vino Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="29" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=29" id="suz-sube-k88">Eleos Restaurant Beyoğlu</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="161" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=161" id="suz-sube-k89">ESCA Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="13" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=13" id="suz-sube-k90">Eva Bosphorus Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="272" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=272" id="suz-sube-k91">Fauna</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="76" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=76" id="suz-sube-k92">Fava Alaçatı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="262" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=262" id="suz-sube-k93">Ferhunde Meyhane Yalıkavak</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="295" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=295" id="suz-sube-k94">Feriye Lokantası</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="248" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=248" id="suz-sube-k95">Firik by Acıoğlu</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="285" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=285" id="suz-sube-k96">FRANKIE</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="24" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=24" id="suz-sube-k97">Galeyan Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="179" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=179" id="suz-sube-k98">GALLADA by Fatih Tutak</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="170" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=170" id="suz-sube-k99">Gia Urla Restoran</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="251" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=251" id="suz-sube-k100">Giritli Balık Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="227" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=227" id="suz-sube-k101">Giritli Restoran</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="14" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=14" id="suz-sube-k102">Gönen Rooftop Ocakbaşı Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="169" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=169" id="suz-sube-k103">Göz Balık Lara</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="39" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=39" id="suz-sube-k104">GRACE Rooftop Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="284" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=284" id="suz-sube-k105">Güzelburç Antakya Fişekhane</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="44" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=44" id="suz-sube-k106">Happena Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="255" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=255" id="suz-sube-k107">Hasat Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="210" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=210" id="suz-sube-k108">Herise İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="301" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=301" id="suz-sube-k109">Hışvahan</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="309" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=309" id="suz-sube-k110">Hiç Lokanta</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="307" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=307" id="suz-sube-k111">Hiddenbay Teos Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="175" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=175" id="suz-sube-k112">Horasan Balık</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="253" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=253" id="suz-sube-k113">Hotel Caeli &amp; Caeli Winery</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="172" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=172" id="suz-sube-k114">HUS Şarapçılık</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="306" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=306" id="suz-sube-k115">IL CORTILE Ristorante &amp; Pizzeria</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="315" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=315" id="suz-sube-k116">Inari Omakase Kuruçeşme</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="89" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=89" id="suz-sube-k117">Izaka Terrace</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="323" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=323" id="suz-sube-k118">İskele Balık Pişiricisi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="310" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=310" id="suz-sube-k119">İsokyo</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="135" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=135" id="suz-sube-k120">Kaburgacı Dayım</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="83" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=83" id="suz-sube-k121">Kaleiçi Steak Gastro Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="167" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=167" id="suz-sube-k122">Karnas Vineyards</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="346" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=346" id="suz-sube-k123">Kaspia by Vakko</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="222" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=222" id="suz-sube-k124">Kassandra Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="55" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=55" id="suz-sube-k125">Keçibodrum</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="85" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=85" id="suz-sube-k126">Keyf-i Dem Kaş</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="52" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=52" id="suz-sube-k127">KITCHEN by Osman Sezener</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="183" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=183" id="suz-sube-k128">Kıyı Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="246" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=246" id="suz-sube-k129">Kiremithane</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="159" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=159" id="suz-sube-k130">Kitap Evi Hotel Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="321" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=321" id="suz-sube-k131">Koço Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="273" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=273" id="suz-sube-k132">Kontuar Pera</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="127" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=127" id="suz-sube-k133">Konya Kebap Evi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="50" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=50" id="suz-sube-k134">Köşebaşı Kapadokya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="201" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=201" id="suz-sube-k135">Kurul Bitez</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="257" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=257" id="suz-sube-k136">L’Arancia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="60" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=60" id="suz-sube-k137">La Pasion Bodrum</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="41" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=41" id="suz-sube-k138">La Reina Restaurant &amp; Lounge Cappadocia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="229" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=229" id="suz-sube-k139">Lacivert Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="245" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=245" id="suz-sube-k140">Lagos Balık Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="95" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=95" id="suz-sube-k141">Landscape Bistro</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="73" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=73" id="suz-sube-k142">LAST - Gastro Cocktail</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="335" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=335" id="suz-sube-k143">Le Fumoir</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="237" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=237" id="suz-sube-k144">Levan</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="150" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=150" id="suz-sube-k145">Lil'a by Museum Hotel</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="46" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=46" id="suz-sube-k146">Lilith Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="279" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=279" id="suz-sube-k147">Liman</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="99" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=99" id="suz-sube-k148">Liman Restaurant Lounge Club</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="94" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=94" id="suz-sube-k149">Linam Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="166" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=166" id="suz-sube-k150">Loft Elia Bodrum</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="23" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=23" id="suz-sube-k151">Lokanta 1741</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="274" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=274" id="suz-sube-k152">Lokanta by Divan İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="293" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=293" id="suz-sube-k153">Lokanta Göktürk</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="9" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=9" id="suz-sube-k154">Lotiz Lounge &amp; Hookah</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="79" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=79" id="suz-sube-k155">Louise Cafe Brasserie &amp; Loft</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="313" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=313" id="suz-sube-k156">Lucca</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="254" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=254" id="suz-sube-k157">Ma'ida Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="155" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=155" id="suz-sube-k158">Maçakızı Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="341" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=341" id="suz-sube-k159">Madhu’s</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="11" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=11" id="suz-sube-k160">Marbella Terrace Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="340" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=340" id="suz-sube-k161">Markus Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="233" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=233" id="suz-sube-k162">Maromi İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="303" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=303" id="suz-sube-k163">Masa Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="19" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=19" id="suz-sube-k164">Matbah Ottoman Palace Cuisine</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="259" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=259" id="suz-sube-k165">Mayadan Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="267" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=267" id="suz-sube-k166">Mel's Cappadocia Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="33" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=33" id="suz-sube-k167">Mesopotamian Terrace Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="51" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=51" id="suz-sube-k168">Mezra Yalıkavak</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="2" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=2" id="suz-sube-k169">Mikla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="316" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=316" id="suz-sube-k170">Millocal Restaurant Kapadokya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="176" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=176" id="suz-sube-k171">Miori</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="275" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=275" id="suz-sube-k172">Misina Balık Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="160" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=160" id="suz-sube-k173">Moniq Restaurant &amp; Cocktail Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="234" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=234" id="suz-sube-k174">Monteverdi Ristorante</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="148" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=148" id="suz-sube-k175">Morena Bodrum</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="221" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=221" id="suz-sube-k176">Mori Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="114" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=114" id="suz-sube-k177">Mori Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="296" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=296" id="suz-sube-k178">Morini</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="184" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=184" id="suz-sube-k179">Mürver</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="281" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=281" id="suz-sube-k180">Müsaade Teras</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="130" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=130" id="suz-sube-k181">Müzeyyen Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="124" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=124" id="suz-sube-k182">Mykorini Antalya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="252" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=252" id="suz-sube-k183">Nadas Kazdağları</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="47" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=47" id="suz-sube-k184">Nahita Cappadocia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="243" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=243" id="suz-sube-k185">Nakia Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="236" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=236" id="suz-sube-k186">Narımor Urla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="196" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=196" id="suz-sube-k187">Naya Dreamland</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="280" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=280" id="suz-sube-k188">Nazende Cadde</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="158" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=158" id="suz-sube-k189">NEMO Restaurant &amp; Lounge</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="3" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=3" id="suz-sube-k190">Neolokal</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="137" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=137" id="suz-sube-k191">Neyzen Antakya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="1" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=1" id="suz-sube-k192">Nicole</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="80" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=80" id="suz-sube-k193">No4 Restaurant Bar Lounge</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="276" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=276" id="suz-sube-k194">Nobu Istanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="34" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=34" id="suz-sube-k195">Nova Roma Terrace &amp; Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="298" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=298" id="suz-sube-k196">Novikov Istanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="305" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=305" id="suz-sube-k197">Nusr-Et Steakhouse Etiler</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="339" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=339" id="suz-sube-k198">Nusr-Et Steakhouse Kapalıçarşı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="330" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=330" id="suz-sube-k199">Nuz Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="110" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=110" id="suz-sube-k200">Nükteli</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="21" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=21" id="suz-sube-k201">Ocak</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="22" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=22" id="suz-sube-k202">Octo Istanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="149" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=149" id="suz-sube-k203">OD Urla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="204" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=204" id="suz-sube-k204">Okra İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="7" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=7" id="suz-sube-k205">Old Istanbul Rooftop</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="304" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=304" id="suz-sube-k206">Olden 1772</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="294" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=294" id="suz-sube-k207">Olea &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="27" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=27" id="suz-sube-k208">Olive Anatolian Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="202" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=202" id="suz-sube-k209">ONNO Grill &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="145" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=145" id="suz-sube-k210">Orfoz Restaurant Bodrum</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="35" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=35" id="suz-sube-k211">Ottoman Restaurant Terrace Fish &amp; Meat</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="74" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=74" id="suz-sube-k212">Pagos Rooftop</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="286" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=286" id="suz-sube-k213">Palude Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="191" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=191" id="suz-sube-k214">Park Fora Fish &amp; Seafood Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="264" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=264" id="suz-sube-k215">Peperin</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="329" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=329" id="suz-sube-k216">Pera Thai</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="244" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=244" id="suz-sube-k217">Peras Pera Nikkei</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="90" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=90" id="suz-sube-k218">Peymane</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="65" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=65" id="suz-sube-k219">Piazzetta Italiana Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="30" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=30" id="suz-sube-k220">Pino Gare Roof Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="324" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=324" id="suz-sube-k221">Pio Gastro Bar &amp; Bistro</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="48" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=48" id="suz-sube-k222">Prokopi Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="66" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=66" id="suz-sube-k223">Q Beach Restaurant &amp; Lounge</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="25" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=25" id="suz-sube-k224">Resto Galata Terrace</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="42" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=42" id="suz-sube-k225">Revithia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="174" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=174" id="suz-sube-k226">Ritüel</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="194" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=194" id="suz-sube-k227">Roku Sushi Omakase</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="32" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=32" id="suz-sube-k228">Roof Mezze 360</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="342" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=342" id="suz-sube-k229">Roof Mezzepotamia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="10" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=10" id="suz-sube-k230">Roof Seafood Oysters &amp; Lobster Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="28" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=28" id="suz-sube-k231">Roofstar Bosphorus Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="311" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=311" id="suz-sube-k232">Ruby</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="226" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=226" id="suz-sube-k233">Rumeli Hisarı İskele Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="287" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=287" id="suz-sube-k234">Rüya İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="308" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=308" id="suz-sube-k235">SADE Beş Denizler Mutfağı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="263" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=263" id="suz-sube-k236">Sait</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="15" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=15" id="suz-sube-k237">Sakhalin İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="57" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=57" id="suz-sube-k238">Salt Kitchen &amp; Lounge</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="219" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=219" id="suz-sube-k239">Sapa İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="68" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=68" id="suz-sube-k240">Sauvignon Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="75" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=75" id="suz-sube-k241">Scappi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="332" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=332" id="suz-sube-k242">Sea &amp; Blue Terrace Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="69" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=69" id="suz-sube-k243">Seasons by Mutlu Şevket Yılmaz</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="268" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=268" id="suz-sube-k244">Sedef Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="93" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=93" id="suz-sube-k245">Seki Restaurant &amp; Lounge</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="261" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=261" id="suz-sube-k246">sento by NUUP</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="336" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=336" id="suz-sube-k247">Seraf Mahmutbey</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="283" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=283" id="suz-sube-k248">Seraf Vadi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="70" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=70" id="suz-sube-k249">Seraser Fine Dining Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="334" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=334" id="suz-sube-k250">Serica Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="120" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=120" id="suz-sube-k251">Seten Restoran Kapadokya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="192" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=192" id="suz-sube-k252">Seyhan Et</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="288" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=288" id="suz-sube-k253">Shang Palace</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="82" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=82" id="suz-sube-k254">Side Ocakbaşı Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="326" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=326" id="suz-sube-k255">Side Orfoz Restaurant &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="58" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=58" id="suz-sube-k256">SiESTA RESTAURANT GÜMÜŞLÜK BALIK RESTORANI</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="290" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=290" id="suz-sube-k257">Sini Ethnic Omakase</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="84" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=84" id="suz-sube-k258">Sky Safran Restaurant Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="61" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=61" id="suz-sube-k259">Sofi's Marina Brasserie</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="77" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=77" id="suz-sube-k260">Sota Alaçatı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="277" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=277" id="suz-sube-k261">Spago</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="53" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=53" id="suz-sube-k262">SPAGO by Wolfgang Puck</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="209" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=209" id="suz-sube-k263">St. Regis Brasserie</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="320" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=320" id="suz-sube-k264">Strada Suadiye</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="56" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=56" id="suz-sube-k265">Sultan Bahçe Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="12" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=12" id="suz-sube-k266">Sultanahmet 360 Panorama Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="37" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=37" id="suz-sube-k267">Sultanahmet Ottoman Fish Terrace House</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="26" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=26" id="suz-sube-k268">Summit Bar and Terrace</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="4" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=4" id="suz-sube-k269">Sunset Grill&amp;Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="16" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=16" id="suz-sube-k270">Sur Balık Sarayburnu</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="206" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=206" id="suz-sube-k271">Şans Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="247" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=247" id="suz-sube-k272">Taarsa</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="92" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=92" id="suz-sube-k273">Tandır House Restaurant Cappadocia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="91" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=91" id="suz-sube-k274">Tasula Restorant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="217" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=217" id="suz-sube-k275">Teho Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="208" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=208" id="suz-sube-k276">Telezzüz</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="173" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=173" id="suz-sube-k277">Terakki Alaçatı</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="289" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=289" id="suz-sube-k278">Tere İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="214" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=214" id="suz-sube-k279">Terrazza Italia</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="144" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=144" id="suz-sube-k280">Teruar Urla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="241" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=241" id="suz-sube-k281">TEST Mekan Canli 1121</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="242" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=242" id="suz-sube-k282">TEST Mekan Canli 1121 B</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="239" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=239" id="suz-sube-k283">TEST-Mekan Editor Kadıköy</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="238" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=238" id="suz-sube-k284">TEST-Mekan Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="331" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=331" id="suz-sube-k285">The Barn</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="31" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=31" id="suz-sube-k286">The Boil Seafood and Steak House</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="200" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=200" id="suz-sube-k287">The Club Restaurant &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="17" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=17" id="suz-sube-k288">The Globe Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="49" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=49" id="suz-sube-k289">The Plum Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="207" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=207" id="suz-sube-k290">The Rabbit Hole Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="224" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=224" id="suz-sube-k291">The Red Balloon Restoran &amp; Bar</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="235" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=235" id="suz-sube-k292">The Townhouse</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="249" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=249" id="suz-sube-k293">Tola Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="203" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=203" id="suz-sube-k294">Topaz İstanbul</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="40" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=40" id="suz-sube-k295">Tria Terrace Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="78" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=78" id="suz-sube-k296">Trilye Restoran</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="187" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=187" id="suz-sube-k297">Tuğra Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="45" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=45" id="suz-sube-k298">TUMA Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="5" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=5" id="suz-sube-k299">TURK FATIH TUTAK</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="164" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=164" id="suz-sube-k300">Tuti Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="282" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=282" id="suz-sube-k301">TUZZ Karaköy</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="186" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=186" id="suz-sube-k302">Ulus 29</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="269" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=269" id="suz-sube-k303">Uskumru Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="328" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=328" id="suz-sube-k304">Vanilla Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="250" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=250" id="suz-sube-k305">Vertice</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="154" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=154" id="suz-sube-k306">Vino Locale</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="38" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=38" id="suz-sube-k307">Yakamoz Teras Restorant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="256" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=256" id="suz-sube-k308">Yalova Restaurant Çanakkale</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="72" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=72" id="suz-sube-k309">Yelken Restaurant &amp; Meyhane</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="258" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=258" id="suz-sube-k310">Yelve Urla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="146" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=146" id="suz-sube-k311">Yengeç Restaurant Urla</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="278" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=278" id="suz-sube-k312">Yeni Lokanta</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="198" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=198" id="suz-sube-k313">Zaruri</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="64" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=64" id="suz-sube-k314">Zasya</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="6" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=6" id="suz-sube-k315">Zeferan Restaurant</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="36" data-liste-git="/yonetim/rezervasyonlar?suz%5Bsube%5D=36" id="suz-sube-k316">Zeugma Terrace Steak House</button>
                   <p class="acilir-bos" hidden="" data-aranabilir-ek="">Sonuç bulunamadı.</p></div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
                         
-        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-h5yyc" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-h5yyc" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
+        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-wpoxi" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-wpoxi" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
                     <div class="coklu-secim kolon-secim">
             <button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hkKolon" data-eylem="kolonlar">
               <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Kolonlar</span>
@@ -757,7 +590,7 @@
               </div>
             </div>
           <input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
-                    <span class="suzgec-sayac"><strong>3</strong> talep</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/rezervasyonlar" hidden="">Temizle</button></div>
+                    <span class="suzgec-sayac"><strong>14</strong> talep</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/rezervasyonlar" hidden="">Temizle</button></div>
       </div>
 
       <div class="kart-govde bosluksuz">
@@ -771,6 +604,136 @@
               <tr><th class="sec" scope="col" data-kolon="0"><label><input type="checkbox" aria-label="Tüm satırları seç"></label></th> <th scope="col" data-kolon="1" data-kolon-varsayilan="acik" data-kolon-tut="">Talep</th> <th scope="col" data-kolon="2" data-kolon-varsayilan="acik">Misafir</th> <th scope="col" data-kolon="3" data-kolon-varsayilan="acik">Mekân</th> <th scope="col" data-kolon="4" data-kolon-varsayilan="acik">Şube</th> <th class="sag num" scope="col" data-kolon="5" data-kolon-varsayilan="acik">Kişi</th> <th class="sirali" scope="col" aria-sort="descending" data-kolon="6" data-kolon-varsayilan="acik" data-sira="tarih" data-siralanabilir="1" data-taban-sira="descending"><button type="button" data-ipucu="Sırala · artan ile azalan (varsayılan) arasında">Tarih ve saat</button></th> <th scope="col" data-kolon="7" data-kolon-varsayilan="acik">Durum</th> <th scope="col" data-kolon="8">İşlem</th></tr>
             </thead>
             <tbody id="hkGovde" data-bilgi-govde="">
+                                          <tr data-id="9">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="9" aria-label="B127949834 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">B127949834</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">30.11.2026 · 20.30</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="9/" aria-label="B127949834 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="B127949834 —" data-ipucu="Düzenle · B127949834 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="8">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="8" aria-label="5E6CB7A851 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">5E6CB7A851</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">30.11.2026 · 19.00</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="8/" aria-label="5E6CB7A851 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="5E6CB7A851 —" data-ipucu="Düzenle · 5E6CB7A851 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="15">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="15" aria-label="9D1855647C satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">9D1855647C</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">25.11.2026 · 18.00</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="15/" aria-label="9D1855647C — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="9D1855647C —" data-ipucu="Düzenle · 9D1855647C —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="6">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="6" aria-label="57623F7E07 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">57623F7E07</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">3</td>
+                                                <td data-kolon="6">25.11.2026 · 13.00</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="6/" aria-label="57623F7E07 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="57623F7E07 —" data-ipucu="Düzenle · 57623F7E07 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="4">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="4" aria-label="5C2A7C23CA satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">5C2A7C23CA</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">23.11.2026 · 20.00</td>
+                                                <td data-kolon="7"><span class="rozet durdu"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Reddedildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="4/" aria-label="5C2A7C23CA — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="5C2A7C23CA —" data-ipucu="Düzenle · 5C2A7C23CA —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="5">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="5" aria-label="EF3AAA19ED satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">EF3AAA19ED</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">23.11.2026 · 19.00</td>
+                                                <td data-kolon="7"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Onaylandı</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="5/" aria-label="EF3AAA19ED — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="EF3AAA19ED —" data-ipucu="Düzenle · EF3AAA19ED —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="14">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="14" aria-label="A830620203 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">A830620203</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST Mekan Canli 1121</td>
+                                                <td data-kolon="4">TEST Mekan Canli 1121</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">23.11.2026 · 18.00</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="14/" aria-label="A830620203 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="A830620203 —" data-ipucu="Düzenle · A830620203 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="12">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="12" aria-label="531952DE5A satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">531952DE5A</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST — Dada Gourmet Mobil</td>
+                                                <td data-kolon="4">Beşiktaş (TEST)</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">21.11.2026 · 21.00</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="12/" aria-label="531952DE5A — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="531952DE5A —" data-ipucu="Düzenle · 531952DE5A —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="11">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="11" aria-label="697BB21253 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">697BB21253</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST — Dada Gourmet Mobil</td>
+                                                <td data-kolon="4">Beşiktaş (TEST)</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">21.11.2026 · 20.30</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="11/" aria-label="697BB21253 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="697BB21253 —" data-ipucu="Düzenle · 697BB21253 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
+                                          <tr data-id="10">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="10" aria-label="60DEC2E840 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+<div class="bilgi-ad"><b class="">60DEC2E840</b><small>talep 21.11.2026</small></div></div></td>
+                                                <td data-kolon="2">Gizli Kişi</td>
+                                                <td data-kolon="3">TEST — Dada Gourmet Mobil</td>
+                                                <td data-kolon="4">Beşiktaş (TEST)</td>
+                                                <td class="sag num" data-kolon="5">2</td>
+                                                <td data-kolon="6">21.11.2026 · 20.00</td>
+                                                <td data-kolon="7"><span class="rozet pasif"><i class="fa-solid fa-circle-pause" aria-hidden="true"></i> İptal edildi</span></td>
+                                <td data-kolon="8"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="10/" aria-label="60DEC2E840 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="60DEC2E840 —" data-ipucu="Düzenle · 60DEC2E840 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
                                           <tr data-id="3">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="3" aria-label="4DB5AD07B1 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
 <div class="bilgi-ad"><b class="">4DB5AD07B1</b><small>talep 15.11.2026</small></div></div></td>
@@ -797,29 +760,17 @@
                                     
                                     <a class="ikon-dugme" href="2/" aria-label="99C34FE591 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="99C34FE591 —" data-ipucu="Düzenle · 99C34FE591 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="1">
-                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="1" aria-label="B3EEDA8883 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
-<div class="bilgi-ad"><b class="">B3EEDA8883</b><small>talep 15.11.2026</small></div></div></td>
-                                                <td data-kolon="2">Gizli Kişi</td>
-                                                <td data-kolon="3">TEST-Mekan Gizli Kişi (ad değişikliği)</td>
-                                                <td data-kolon="4">TEST-Mekan Gizli Kişi</td>
-                                                <td class="sag num" data-kolon="5">2</td>
-                                                <td data-kolon="6">15.11.2026 · 19.30</td>
-                                                <td data-kolon="7"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Onaylandı</span></td>
-                                <td data-kolon="8"><div class="satir-eylem">
-                                    
-                                    <a class="ikon-dugme" href="1/" aria-label="B3EEDA8883 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="B3EEDA8883 —" data-ipucu="Düzenle · B3EEDA8883 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
-              </tr>
                           </tbody>
           <tbody hidden="" aria-busy="true" data-durum="yukleniyor"><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet kisa"></span></td><td data-kolon="6"><span class="iskelet kisa"></span></td><td data-kolon="7"><span class="iskelet kisa"></span></td><td data-kolon="8"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet kisa"></span></td><td data-kolon="6"><span class="iskelet kisa"></span></td><td data-kolon="7"><span class="iskelet kisa"></span></td><td data-kolon="8"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet kisa"></span></td><td data-kolon="6"><span class="iskelet kisa"></span></td><td data-kolon="7"><span class="iskelet kisa"></span></td><td data-kolon="8"><span class="iskelet orta"></span></td></tr></tbody></table>
         </div><div class="alan-ozet" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span><b>İşlem yapılamadı</b> — </span></div><div class="bos-durum kart-ici servis-hatasi" data-durum="servis" hidden=""><span class="bos-ikon"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i></span><h3>Liste yüklenemedi</h3><p>Bağlantı kurulamadı. Yeniden dene.</p><a class="dugme birincil" href="./"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Yeniden dene</a></div><div class="bos-durum kart-ici" data-durum="bos" hidden=""><span class="bos-ikon"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i></span><h3>Bu süzgeçle sonuç yok</h3><p>Süzgeci genişlet ya da aramayı değiştir.</p><a class="dugme hayalet" href="./">Süzgeci temizle</a></div><div class="bos-durum kart-ici" data-durum="bos-ilk" hidden=""><span class="bos-ikon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span><h3>Rezervasyon talebi yok</h3> </div>
       </div>
 
 <div class="sayfalama kart-ayagi">
-        <div class="sayfalama-bilgi"><b>1–3</b> / 3 talep · sayfa 1 / 1</div>
+        <div class="sayfalama-bilgi"><b>1–12</b> / 14 talep · sayfa 1 / 2</div>
         <div class="dugmeler"><button class="sayfa-dugme sade" type="button" disabled="" aria-label="Önceki sayfa" data-sayfa="1" data-ipucu-eylem="Git" data-ipucu-nesne="önceki sayfa" data-ipucu="Git · önceki sayfa"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                     <button class="sayfa-dugme aktif" type="button" aria-current="page" data-sayfa="1">1</button>
-                    <button class="sayfa-dugme sade" type="button" disabled="" aria-label="Sonraki sayfa" data-sayfa="1" data-ipucu-eylem="Git" data-ipucu-nesne="sonraki sayfa" data-ipucu="Git · sonraki sayfa"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div>
+                    <button class="sayfa-dugme sade" type="button" data-sayfa="2">2</button>
+                    <button class="sayfa-dugme sade" type="button" aria-label="Sonraki sayfa" data-sayfa="2" data-ipucu-eylem="Git" data-ipucu-nesne="sonraki sayfa" data-ipucu="Git · sonraki sayfa"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div>
       </div>
     </div>
 </div>

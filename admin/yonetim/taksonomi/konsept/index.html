@@ -3,7 +3,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     
-    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;cvOelYEgRfVGrFhHuIhxSlalhzqe53V88OgjLn8L&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
     <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
     <title>Taksonomi · Dada Gourmet Yönetim</title>
     <meta name="description" content="Dada Gourmet yönetim paneli">
@@ -23,233 +23,6 @@
 <script src="../../../f5/yonetim-kalici-silme.js?v=55742c7aba0b" defer=""></script>
     <script src="../../../f5/yonetim-bilgi-liste.js?v=ca830524da40" defer=""></script>
     <script src="../../../f5/yonetim-ortak-liste.js?v=fe245c3abcad" defer=""></script>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
 </head>
 <body class="yetkili" data-marka="gourmet" data-panel="yonetim" style="--kit-cubuk-h: 69px;">
     <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
@@ -282,13 +55,13 @@
 
     <div class="panel-menu-bolum">Marka modülleri</div>
     <div class="menu-grup" data-menu-grup="mekan">
-      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
     <a class="panel-menu-link" href="../../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
     <a class="panel-menu-link" href="../../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
     <a class="panel-menu-link" href="../../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
     <a class="panel-menu-link" href="../../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
-    <a class="panel-menu-link" href="../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
       </div>
     </div>
@@ -296,11 +69,11 @@
     <a class="panel-menu-link" href="../../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
     <a class="panel-menu-link" href="../../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
     <div class="menu-grup" data-menu-grup="topluluk">
-      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">9</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
-    <a class="panel-menu-link" href="../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
-    <a class="panel-menu-link" href="../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
-    <a class="panel-menu-link" href="../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">5</span></a>
+    <a class="panel-menu-link" href="../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">2</span></a>
       </div>
     </div>
 
@@ -316,19 +89,19 @@
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="destek">
-      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">3</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
-    <a class="panel-menu-link" href="../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
     <a class="panel-menu-link" href="../../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
     <a class="panel-menu-link" href="../../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="icerik-denetimi">
-      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
-    <a class="panel-menu-link" href="../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
-    <a class="panel-menu-link" href="../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+    <a class="panel-menu-link" href="../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları<span class="sayac">2</span></a>
       </div>
     </div>
     <a class="panel-menu-link" href="../../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
@@ -432,19 +205,19 @@
     </div>
   </div>
   <div class="panel-ust-sag">
-    <a class="panel-ust-dugme" href="../../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
-      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    <a class="panel-ust-dugme" href="../../bildirimler/" aria-label="Bildirimler, 32 okunmamış">
+      <i class="fa-solid fa-bell"></i><span class="benek zil-sayi" aria-hidden="true">32</span>
     </a>
     <a class="panel-ust-dugme" href="../../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
     <div class="acilir-kap">
       <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
-        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span class="kisi-avatar" aria-hidden="true">TY</span>
         <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
         <div class="acilir-bas">Gizli Kişi</div>
-        <a class="acilir-kalem" role="menuitem" href="../../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../../uyeler/12/"><i class="fa-solid fa-user"></i>Profilim</a>
         <a class="acilir-kalem" role="menuitem" href="../../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
         <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
       </div>
@@ -470,13 +243,13 @@
 
 <div class="kart-izgara c3">
   <div class="kart kpi"><span class="ikon"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></span><div class="govde"><span class="etiket">Terim</span><span class="sayi">19</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> 19 tanesi aktif</span></div></div>
-  <div class="kart kpi"><span class="ikon"><i class="fa-solid fa-circle-minus" aria-hidden="true"></i></span><div class="govde"><span class="etiket">Hiç kullanılmayan</span><span class="sayi">1</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Göl Kenarı</span></div></div>
+  <div class="kart kpi"><span class="ikon"><i class="fa-solid fa-circle-minus" aria-hidden="true"></i></span><div class="govde"><span class="etiket">Hiç kullanılmayan</span><span class="sayi">0</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Hepsi kullanılıyor</span></div></div>
   <div class="kart kpi"><span class="ikon"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></span><div class="govde"><span class="etiket">Pasif</span><span class="sayi">0</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Hepsi aktif</span></div></div>
 </div>
 
     <div class="kart panel" id="hkListe" data-bilgi-liste="" data-sekme-karti="">
             <div class="form-bolum"><div class="form-sekmeler" role="tablist" aria-label="Taksonomi yapıları">
-    <a role="tab" aria-selected="false" class="form-sekme" href="../kategori/" tabindex="-1">Kategori<span class="sekme-sayi">22</span></a>
+    <a role="tab" aria-selected="false" class="form-sekme" href="../kategori/" tabindex="-1">Kategori<span class="sekme-sayi">25</span></a>
     <a role="tab" aria-selected="true" class="form-sekme aktif" href="./" aria-current="page" tabindex="0">Konsept<span class="sekme-sayi">19</span></a>
     <a role="tab" aria-selected="false" class="form-sekme" href="../mutfak/" tabindex="-1">Mutfak<span class="sekme-sayi">70</span></a>
     <a role="tab" aria-selected="false" class="form-sekme" href="../hizmet/" tabindex="-1">Hizmet<span class="sekme-sayi">42</span></a>
@@ -494,7 +267,7 @@
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="pasif" data-liste-git="/yonetim/taksonomi/konsept?suz%5Bdurum%5D=pasif">Pasif</button>
                   </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
                         
-        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-2r2id" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-2r2id" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
+        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-mi74o" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-mi74o" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
                     <div class="coklu-secim kolon-secim">
             <button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hkKolon" data-eylem="kolonlar">
               <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Kolonlar</span>
@@ -526,42 +299,42 @@
                                           <tr data-id="4">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="4" aria-label="Butik satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Butik</b></div></div></td>
-                                                <td class="sag" data-kolon="2">20 mekân</td>
+                                                <td class="sag" data-kolon="2">25 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Butik — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Butik — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Butik — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="4">                  
-                                    <a class="ikon-dugme" href="4/duzenle/" aria-label="Butik — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Butik —" data-ipucu="Düzenle · Butik —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 20 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 20 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Butik — sil" aria-describedby="hkSilYok4" data-ipucu-eylem="Sil" data-ipucu-nesne="Butik —" data-ipucu="Sil · Butik —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok4">Silinemez: 20 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="4/duzenle/" aria-label="Butik — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Butik —" data-ipucu="Düzenle · Butik —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 25 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 25 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Butik — sil" aria-describedby="hkSilYok4" data-ipucu-eylem="Sil" data-ipucu-nesne="Butik —" data-ipucu="Sil · Butik —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok4">Silinemez: 25 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="29">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="29" aria-label="Tarihi satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Tarihi</b></div></div></td>
-                                                <td class="sag" data-kolon="2">19 mekân</td>
+                                                <td class="sag" data-kolon="2">30 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Tarihi — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Tarihi — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Tarihi — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="29">                  
-                                    <a class="ikon-dugme" href="29/duzenle/" aria-label="Tarihi — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Tarihi —" data-ipucu="Düzenle · Tarihi —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 19 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 19 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Tarihi — sil" aria-describedby="hkSilYok29" data-ipucu-eylem="Sil" data-ipucu-nesne="Tarihi —" data-ipucu="Sil · Tarihi —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok29">Silinemez: 19 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="29/duzenle/" aria-label="Tarihi — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Tarihi —" data-ipucu="Düzenle · Tarihi —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 30 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 30 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Tarihi — sil" aria-describedby="hkSilYok29" data-ipucu-eylem="Sil" data-ipucu-nesne="Tarihi —" data-ipucu="Sil · Tarihi —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok29">Silinemez: 30 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="30">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="30" aria-label="Modern satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Modern</b></div></div></td>
-                                                <td class="sag" data-kolon="2">69 mekân</td>
+                                                <td class="sag" data-kolon="2">87 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Modern — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Modern — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Modern — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="30">                  
-                                    <a class="ikon-dugme" href="30/duzenle/" aria-label="Modern — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Modern —" data-ipucu="Düzenle · Modern —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 69 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 69 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Modern — sil" aria-describedby="hkSilYok30" data-ipucu-eylem="Sil" data-ipucu-nesne="Modern —" data-ipucu="Sil · Modern —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok30">Silinemez: 69 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="30/duzenle/" aria-label="Modern — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Modern —" data-ipucu="Düzenle · Modern —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 87 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 87 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Modern — sil" aria-describedby="hkSilYok30" data-ipucu-eylem="Sil" data-ipucu-nesne="Modern —" data-ipucu="Sil · Modern —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok30">Silinemez: 87 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="31">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="31" aria-label="Geleneksel satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Geleneksel</b></div></div></td>
-                                                <td class="sag" data-kolon="2">24 mekân</td>
+                                                <td class="sag" data-kolon="2">35 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Geleneksel — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Geleneksel — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Geleneksel — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="31">                  
-                                    <a class="ikon-dugme" href="31/duzenle/" aria-label="Geleneksel — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Geleneksel —" data-ipucu="Düzenle · Geleneksel —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 24 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 24 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Geleneksel — sil" aria-describedby="hkSilYok31" data-ipucu-eylem="Sil" data-ipucu-nesne="Geleneksel —" data-ipucu="Sil · Geleneksel —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok31">Silinemez: 24 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="31/duzenle/" aria-label="Geleneksel — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Geleneksel —" data-ipucu="Düzenle · Geleneksel —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 35 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 35 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Geleneksel — sil" aria-describedby="hkSilYok31" data-ipucu-eylem="Sil" data-ipucu-nesne="Geleneksel —" data-ipucu="Sil · Geleneksel —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok31">Silinemez: 35 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="32">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="32" aria-label="Minimalist satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
@@ -576,72 +349,72 @@
                                           <tr data-id="33">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="33" aria-label="Lüks satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Lüks</b></div></div></td>
-                                                <td class="sag" data-kolon="2">117 mekân</td>
+                                                <td class="sag" data-kolon="2">132 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Lüks — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Lüks — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Lüks — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="33">                  
-                                    <a class="ikon-dugme" href="33/duzenle/" aria-label="Lüks — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Lüks —" data-ipucu="Düzenle · Lüks —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 117 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 117 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Lüks — sil" aria-describedby="hkSilYok33" data-ipucu-eylem="Sil" data-ipucu-nesne="Lüks —" data-ipucu="Sil · Lüks —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok33">Silinemez: 117 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="33/duzenle/" aria-label="Lüks — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Lüks —" data-ipucu="Düzenle · Lüks —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 132 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 132 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Lüks — sil" aria-describedby="hkSilYok33" data-ipucu-eylem="Sil" data-ipucu-nesne="Lüks —" data-ipucu="Sil · Lüks —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok33">Silinemez: 132 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="34">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="34" aria-label="Doğa İçinde satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Doğa İçinde</b></div></div></td>
-                                                <td class="sag" data-kolon="2">15 mekân</td>
+                                                <td class="sag" data-kolon="2">20 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Doğa İçinde — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Doğa İçinde — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Doğa İçinde — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="34">                  
-                                    <a class="ikon-dugme" href="34/duzenle/" aria-label="Doğa İçinde — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Doğa İçinde —" data-ipucu="Düzenle · Doğa İçinde —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 15 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 15 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Doğa İçinde — sil" aria-describedby="hkSilYok34" data-ipucu-eylem="Sil" data-ipucu-nesne="Doğa İçinde —" data-ipucu="Sil · Doğa İçinde —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok34">Silinemez: 15 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="34/duzenle/" aria-label="Doğa İçinde — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Doğa İçinde —" data-ipucu="Düzenle · Doğa İçinde —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 20 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 20 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Doğa İçinde — sil" aria-describedby="hkSilYok34" data-ipucu-eylem="Sil" data-ipucu-nesne="Doğa İçinde —" data-ipucu="Sil · Doğa İçinde —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok34">Silinemez: 20 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="2">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="2" aria-label="Bahçeli satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Bahçeli</b></div></div></td>
-                                                <td class="sag" data-kolon="2">23 mekân</td>
+                                                <td class="sag" data-kolon="2">41 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Bahçeli — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Bahçeli — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Bahçeli — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="2">                  
-                                    <a class="ikon-dugme" href="2/duzenle/" aria-label="Bahçeli — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Bahçeli —" data-ipucu="Düzenle · Bahçeli —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 23 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 23 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Bahçeli — sil" aria-describedby="hkSilYok2" data-ipucu-eylem="Sil" data-ipucu-nesne="Bahçeli —" data-ipucu="Sil · Bahçeli —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok2">Silinemez: 23 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="2/duzenle/" aria-label="Bahçeli — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Bahçeli —" data-ipucu="Düzenle · Bahçeli —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 41 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 41 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Bahçeli — sil" aria-describedby="hkSilYok2" data-ipucu-eylem="Sil" data-ipucu-nesne="Bahçeli —" data-ipucu="Sil · Bahçeli —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok2">Silinemez: 41 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="35">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="35" aria-label="Teraslı satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Teraslı</b></div></div></td>
-                                                <td class="sag" data-kolon="2">68 mekân</td>
+                                                <td class="sag" data-kolon="2">89 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Teraslı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Teraslı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Teraslı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="35">                  
-                                    <a class="ikon-dugme" href="35/duzenle/" aria-label="Teraslı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Teraslı —" data-ipucu="Düzenle · Teraslı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 68 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 68 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Teraslı — sil" aria-describedby="hkSilYok35" data-ipucu-eylem="Sil" data-ipucu-nesne="Teraslı —" data-ipucu="Sil · Teraslı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok35">Silinemez: 68 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="35/duzenle/" aria-label="Teraslı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Teraslı —" data-ipucu="Düzenle · Teraslı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 89 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 89 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Teraslı — sil" aria-describedby="hkSilYok35" data-ipucu-eylem="Sil" data-ipucu-nesne="Teraslı —" data-ipucu="Sil · Teraslı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok35">Silinemez: 89 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="36">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="36" aria-label="Manzaralı satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Manzaralı</b></div></div></td>
-                                                <td class="sag" data-kolon="2">99 mekân</td>
+                                                <td class="sag" data-kolon="2">120 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Manzaralı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Manzaralı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Manzaralı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="36">                  
-                                    <a class="ikon-dugme" href="36/duzenle/" aria-label="Manzaralı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Manzaralı —" data-ipucu="Düzenle · Manzaralı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 99 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 99 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Manzaralı — sil" aria-describedby="hkSilYok36" data-ipucu-eylem="Sil" data-ipucu-nesne="Manzaralı —" data-ipucu="Sil · Manzaralı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok36">Silinemez: 99 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="36/duzenle/" aria-label="Manzaralı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Manzaralı —" data-ipucu="Düzenle · Manzaralı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 120 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 120 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Manzaralı — sil" aria-describedby="hkSilYok36" data-ipucu-eylem="Sil" data-ipucu-nesne="Manzaralı —" data-ipucu="Sil · Manzaralı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok36">Silinemez: 120 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="37">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="37" aria-label="Deniz Kenarı satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Deniz Kenarı</b></div></div></td>
-                                                <td class="sag" data-kolon="2">37 mekân</td>
+                                                <td class="sag" data-kolon="2">51 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Deniz Kenarı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Deniz Kenarı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Deniz Kenarı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="37">                  
-                                    <a class="ikon-dugme" href="37/duzenle/" aria-label="Deniz Kenarı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Deniz Kenarı —" data-ipucu="Düzenle · Deniz Kenarı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 37 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 37 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Deniz Kenarı — sil" aria-describedby="hkSilYok37" data-ipucu-eylem="Sil" data-ipucu-nesne="Deniz Kenarı —" data-ipucu="Sil · Deniz Kenarı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok37">Silinemez: 37 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="37/duzenle/" aria-label="Deniz Kenarı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Deniz Kenarı —" data-ipucu="Düzenle · Deniz Kenarı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 51 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 51 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Deniz Kenarı — sil" aria-describedby="hkSilYok37" data-ipucu-eylem="Sil" data-ipucu-nesne="Deniz Kenarı —" data-ipucu="Sil · Deniz Kenarı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok37">Silinemez: 51 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="38">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="38" aria-label="Göl Kenarı satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Göl Kenarı</b></div></div></td>
-                                                <td class="sag" data-kolon="2">0 mekân</td>
+                                                <td class="sag" data-kolon="2">1 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Göl Kenarı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Göl Kenarı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Göl Kenarı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="38">                  
-                                    <a class="ikon-dugme" href="38/duzenle/" aria-label="Göl Kenarı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Göl Kenarı —" data-ipucu="Düzenle · Göl Kenarı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <button class="ikon-dugme yikici" type="submit" form="listeSatir" formaction="/yonetim/taksonomi/konsept/38/sil" data-kalici-sil="/yonetim/taksonomi/konsept/silme-ozeti" data-kalici-sil-id="38" data-kalici-sil-adres="/yonetim/taksonomi/konsept/38/sil" data-kalici-sil-geri="/yonetim/taksonomi/konsept" aria-label="Göl Kenarı — sil" data-ipucu-eylem="Sil" data-ipucu-nesne="Göl Kenarı —" data-ipucu="Sil · Göl Kenarı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-                                  </div> </td>
+                                    <a class="ikon-dugme" href="38/duzenle/" aria-label="Göl Kenarı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Göl Kenarı —" data-ipucu="Düzenle · Göl Kenarı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 1 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 1 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Göl Kenarı — sil" aria-describedby="hkSilYok38" data-ipucu-eylem="Sil" data-ipucu-nesne="Göl Kenarı —" data-ipucu="Sil · Göl Kenarı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok38">Silinemez: 1 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="39">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="39" aria-label="Dağ / Yayla satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
@@ -656,62 +429,62 @@
                                           <tr data-id="7">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="7" aria-label="Çiftlik / Köy satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Çiftlik / Köy</b></div></div></td>
-                                                <td class="sag" data-kolon="2">1 mekân</td>
+                                                <td class="sag" data-kolon="2">7 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Çiftlik / Köy — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Çiftlik / Köy — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Çiftlik / Köy — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="7">                  
-                                    <a class="ikon-dugme" href="7/duzenle/" aria-label="Çiftlik / Köy — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Çiftlik / Köy —" data-ipucu="Düzenle · Çiftlik / Köy —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 1 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 1 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Çiftlik / Köy — sil" aria-describedby="hkSilYok7" data-ipucu-eylem="Sil" data-ipucu-nesne="Çiftlik / Köy —" data-ipucu="Sil · Çiftlik / Köy —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok7">Silinemez: 1 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="7/duzenle/" aria-label="Çiftlik / Köy — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Çiftlik / Köy —" data-ipucu="Düzenle · Çiftlik / Köy —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 7 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 7 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Çiftlik / Köy — sil" aria-describedby="hkSilYok7" data-ipucu-eylem="Sil" data-ipucu-nesne="Çiftlik / Köy —" data-ipucu="Sil · Çiftlik / Köy —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok7">Silinemez: 7 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="40">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="40" aria-label="Taş Konak satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Taş Konak</b></div></div></td>
-                                                <td class="sag" data-kolon="2">10 mekân</td>
+                                                <td class="sag" data-kolon="2">11 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Taş Konak — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Taş Konak — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Taş Konak — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="40">                  
-                                    <a class="ikon-dugme" href="40/duzenle/" aria-label="Taş Konak — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Taş Konak —" data-ipucu="Düzenle · Taş Konak —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 10 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 10 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Taş Konak — sil" aria-describedby="hkSilYok40" data-ipucu-eylem="Sil" data-ipucu-nesne="Taş Konak —" data-ipucu="Sil · Taş Konak —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok40">Silinemez: 10 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="40/duzenle/" aria-label="Taş Konak — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Taş Konak —" data-ipucu="Düzenle · Taş Konak —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 11 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 11 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Taş Konak — sil" aria-describedby="hkSilYok40" data-ipucu-eylem="Sil" data-ipucu-nesne="Taş Konak —" data-ipucu="Sil · Taş Konak —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok40">Silinemez: 11 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="41">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="41" aria-label="Endüstriyel satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Endüstriyel</b></div></div></td>
-                                                <td class="sag" data-kolon="2">1 mekân</td>
+                                                <td class="sag" data-kolon="2">3 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Endüstriyel — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Endüstriyel — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Endüstriyel — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="41">                  
-                                    <a class="ikon-dugme" href="41/duzenle/" aria-label="Endüstriyel — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Endüstriyel —" data-ipucu="Düzenle · Endüstriyel —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 1 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 1 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Endüstriyel — sil" aria-describedby="hkSilYok41" data-ipucu-eylem="Sil" data-ipucu-nesne="Endüstriyel —" data-ipucu="Sil · Endüstriyel —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok41">Silinemez: 1 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="41/duzenle/" aria-label="Endüstriyel — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Endüstriyel —" data-ipucu="Düzenle · Endüstriyel —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 3 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 3 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Endüstriyel — sil" aria-describedby="hkSilYok41" data-ipucu-eylem="Sil" data-ipucu-nesne="Endüstriyel —" data-ipucu="Sil · Endüstriyel —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok41">Silinemez: 3 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="42">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="42" aria-label="Sanat ve Kültür satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Sanat ve Kültür</b></div></div></td>
-                                                <td class="sag" data-kolon="2">2 mekân</td>
+                                                <td class="sag" data-kolon="2">3 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Sanat ve Kültür — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Sanat ve Kültür — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Sanat ve Kültür — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="42">                  
-                                    <a class="ikon-dugme" href="42/duzenle/" aria-label="Sanat ve Kültür — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Sanat ve Kültür —" data-ipucu="Düzenle · Sanat ve Kültür —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 2 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 2 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Sanat ve Kültür — sil" aria-describedby="hkSilYok42" data-ipucu-eylem="Sil" data-ipucu-nesne="Sanat ve Kültür —" data-ipucu="Sil · Sanat ve Kültür —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok42">Silinemez: 2 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="42/duzenle/" aria-label="Sanat ve Kültür — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Sanat ve Kültür —" data-ipucu="Düzenle · Sanat ve Kültür —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 3 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 3 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Sanat ve Kültür — sil" aria-describedby="hkSilYok42" data-ipucu-eylem="Sil" data-ipucu-nesne="Sanat ve Kültür —" data-ipucu="Sil · Sanat ve Kültür —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok42">Silinemez: 3 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="28">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="28" aria-label="Yerel Lezzet Noktası satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Yerel Lezzet Noktası</b></div></div></td>
-                                                <td class="sag" data-kolon="2">11 mekân</td>
+                                                <td class="sag" data-kolon="2">14 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Yerel Lezzet Noktası — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Yerel Lezzet Noktası — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Yerel Lezzet Noktası — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="28">                  
-                                    <a class="ikon-dugme" href="28/duzenle/" aria-label="Yerel Lezzet Noktası — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Yerel Lezzet Noktası —" data-ipucu="Düzenle · Yerel Lezzet Noktası —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 11 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 11 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Yerel Lezzet Noktası — sil" aria-describedby="hkSilYok28" data-ipucu-eylem="Sil" data-ipucu-nesne="Yerel Lezzet Noktası —" data-ipucu="Sil · Yerel Lezzet Noktası —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok28">Silinemez: 11 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="28/duzenle/" aria-label="Yerel Lezzet Noktası — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Yerel Lezzet Noktası —" data-ipucu="Düzenle · Yerel Lezzet Noktası —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 14 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 14 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Yerel Lezzet Noktası — sil" aria-describedby="hkSilYok28" data-ipucu-eylem="Sil" data-ipucu-nesne="Yerel Lezzet Noktası —" data-ipucu="Sil · Yerel Lezzet Noktası —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok28">Silinemez: 14 mekânda kullanılıyor</span></td>
               </tr>
                                           <tr data-id="21">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="21" aria-label="Şef Restoranı satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-tag"></i></div>
 <div class="bilgi-ad"><b class="">Şef Restoranı</b></div></div></td>
-                                                <td class="sag" data-kolon="2">62 mekân</td>
+                                                <td class="sag" data-kolon="2">66 mekân</td>
                                                 <td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktif</span></td>
                                 <td data-kolon="4"><div class="satir-eylem">
                   <button class="ikon-dugme tekrar-tutamak" type="button" draggable="true" aria-label="Şef Restoranı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu="Şef Restoranı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır" data-ipucu-eylem="Şef Restoranı — bir aşağı taşı; sürüklenebilir, ok tuşlarıyla da sıralanır"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button><input type="hidden" form="listeSira" name="sira[]" value="21">                  
-                                    <a class="ikon-dugme" href="21/duzenle/" aria-label="Şef Restoranı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Şef Restoranı —" data-ipucu="Düzenle · Şef Restoranı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 62 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 62 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Şef Restoranı — sil" aria-describedby="hkSilYok21" data-ipucu-eylem="Sil" data-ipucu-nesne="Şef Restoranı —" data-ipucu="Sil · Şef Restoranı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok21">Silinemez: 62 mekânda kullanılıyor</span></td>
+                                    <a class="ikon-dugme" href="21/duzenle/" aria-label="Şef Restoranı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Şef Restoranı —" data-ipucu="Düzenle · Şef Restoranı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Silinemez: 66 mekânda kullanılıyor" data-ipucu-eylem="Silinemez: 66 mekânda kullanılıyor"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Şef Restoranı — sil" aria-describedby="hkSilYok21" data-ipucu-eylem="Sil" data-ipucu-nesne="Şef Restoranı —" data-ipucu="Sil · Şef Restoranı —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
+                                  </div> <span class="yalniz-okuyucu" id="hkSilYok21">Silinemez: 66 mekânda kullanılıyor</span></td>
               </tr>
                           </tbody>
           <tbody hidden="" aria-busy="true" data-durum="yukleniyor"><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet orta"></span></td></tr></tbody></table>

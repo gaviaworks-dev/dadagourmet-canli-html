@@ -3,7 +3,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     
-    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;cvOelYEgRfVGrFhHuIhxSlalhzqe53V88OgjLn8L&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
     <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
     <title>Yeni rota · Dada Gourmet Yönetim</title>
     <meta name="description" content="Dada Gourmet yönetim paneli">
@@ -19,233 +19,6 @@
 <script src="../../../../f5/yonetim-bildirim.js?v=1816d39efe30" defer=""></script>
         <link rel="stylesheet" href="../../../../f5/yonetim-sayfa-form.css?v=a7fbaa92df50">
     <script src="../../../../f5/form-hata-kurtarma.js?v=efb721ec1cb0" defer=""></script>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
 </head>
 <body class="yetkili" data-marka="gourmet" data-panel="yonetim" style="--kit-cubuk-h: 69px;">
     <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
@@ -278,13 +51,13 @@
 
     <div class="panel-menu-bolum">Marka modülleri</div>
     <div class="menu-grup" data-menu-grup="mekan">
-      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
     <a class="panel-menu-link" href="../../../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
     <a class="panel-menu-link" href="../../../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
     <a class="panel-menu-link" href="../../../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
     <a class="panel-menu-link" href="../../../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
-    <a class="panel-menu-link" href="../../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../../../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../../../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
       </div>
     </div>
@@ -292,11 +65,11 @@
     <a class="panel-menu-link aktif" aria-current="page" href="../../" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
     <a class="panel-menu-link" href="../../../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
     <div class="menu-grup" data-menu-grup="topluluk">
-      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">9</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
-    <a class="panel-menu-link" href="../../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
-    <a class="panel-menu-link" href="../../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
-    <a class="panel-menu-link" href="../../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">5</span></a>
+    <a class="panel-menu-link" href="../../../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../../../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">2</span></a>
       </div>
     </div>
 
@@ -312,19 +85,19 @@
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="destek">
-      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">3</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
-    <a class="panel-menu-link" href="../../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../../../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../../../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
     <a class="panel-menu-link" href="../../../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
     <a class="panel-menu-link" href="../../../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="icerik-denetimi">
-      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
-    <a class="panel-menu-link" href="../../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
-    <a class="panel-menu-link" href="../../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+    <a class="panel-menu-link" href="../../../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../../../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları<span class="sayac">2</span></a>
       </div>
     </div>
     <a class="panel-menu-link" href="../../../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
@@ -428,19 +201,19 @@
     </div>
   </div>
   <div class="panel-ust-sag">
-    <a class="panel-ust-dugme" href="../../../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
-      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    <a class="panel-ust-dugme" href="../../../bildirimler/" aria-label="Bildirimler, 32 okunmamış">
+      <i class="fa-solid fa-bell"></i><span class="benek zil-sayi" aria-hidden="true">32</span>
     </a>
     <a class="panel-ust-dugme" href="../../../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
     <div class="acilir-kap">
       <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
-        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span class="kisi-avatar" aria-hidden="true">TY</span>
         <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
         <div class="acilir-bas">Gizli Kişi</div>
-        <a class="acilir-kalem" role="menuitem" href="../../../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../../../uyeler/12/"><i class="fa-solid fa-user"></i>Profilim</a>
         <a class="acilir-kalem" role="menuitem" href="../../../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
         <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
       </div>
@@ -2674,97 +2447,124 @@
                                     <option value="59">ANNALIVIA RESTAURANT GUMBET</option>
                                     <option value="180">AQUA</option>
                                     <option value="195">AYNA</option>
-                                    <option value="260">Ace Restaurant Cappadocia</option>
+                                    <option value="266">Ace Restaurant Cappadocia</option>
                                     <option value="165">Ada Restaurant Şövalye Adası</option>
                                     <option value="86">Adella Seafood Restaurant</option>
+                                    <option value="347">Agora Pansiyon ve Restaurant</option>
                                     <option value="212">Aheste</option>
                                     <option value="231">Aida Vino E Cucina</option>
                                     <option value="223">Aila Restaurant</option>
-                                    <option value="264">Akira Back İstanbul</option>
+                                    <option value="271">Akira Back İstanbul</option>
                                     <option value="151">Ala Aksam Restaurant</option>
                                     <option value="213">Alaf Kuruçeşme</option>
                                     <option value="152">Alaz Restoran</option>
                                     <option value="62">Almera Restaurant</option>
+                                    <option value="337">An Urla</option>
                                     <option value="147">Angus Dry Aged</option>
                                     <option value="220">Angus Dry Aged Steak House</option>
                                     <option value="199">Antalya Balıkevi</option>
-                                    <option value="263">Apartıman Yeniköy</option>
+                                    <option value="270">Apartıman Yeniköy</option>
                                     <option value="205">Araf İstanbul</option>
                                     <option value="182">Araka</option>
                                     <option value="20">Ararat Terrace Restaurant &amp; Rooftop</option>
+                                    <option value="299">Arda Bağ Evi</option>
+                                    <option value="317">Areni Cappadocia Restaurant</option>
                                     <option value="177">Arkestra</option>
+                                    <option value="348">Armada Teras</option>
                                     <option value="162">Aruni Restaurant &amp; Bar</option>
-                                    <option value="254">Asma Yaprağı</option>
-                                    <option value="284">Asmalı Cavit</option>
+                                    <option value="333">Asil Antalya</option>
+                                    <option value="260">Asma Yaprağı</option>
+                                    <option value="292">Asmalı Cavit</option>
                                     <option value="157">Asmani Restaurant</option>
                                     <option value="171">Atilla Heilbronn: Fine Dining</option>
                                     <option value="8">Atölye Restaurant</option>
+                                    <option value="327">Ava Antalya</option>
                                     <option value="185">Avlu Restaurant</option>
                                     <option value="88">Ayar Meyhanesi</option>
                                     <option value="225">Azur Yeniköy</option>
                                     <option value="189">AŞEKA Karaköy</option>
                                     <option value="125">BESO Rooftop Restaurant</option>
                                     <option value="108">BOSY Chef's</option>
+                                    <option value="318">Bagatelle Bodrum</option>
+                                    <option value="322">Balıkçı Abdullah</option>
                                     <option value="181">Balıkçı Kahraman</option>
                                     <option value="215">Banyan Restaurant</option>
+                                    <option value="297">Barbarossa</option>
                                     <option value="232">Bebek Balıkçı</option>
                                     <option value="188">Beyti-Florya</option>
+                                    <option value="343">Birinci Kordon Balık Restoran</option>
                                     <option value="97">Bistro Marina Neyzar</option>
                                     <option value="71">Bohem Port</option>
                                     <option value="218">Borsa Restaurant</option>
                                     <option value="163">Bottarga Restaurant</option>
                                     <option value="178">BİZ İstanbul</option>
                                     <option value="190">Calipso Fish</option>
+                                    <option value="345">Calypso Balık</option>
                                     <option value="67">Captain Pirate Restaurant</option>
                                     <option value="153">Careme Restaurant</option>
-                                    <option value="259">Cava Restaurant</option>
+                                    <option value="312">Casa Lavanda</option>
+                                    <option value="265">Cava Restaurant</option>
+                                    <option value="314">Cecconi's Istanbul</option>
                                     <option value="211">Chalet Swissôtel The Bosphorus</option>
                                     <option value="168">Chayote Chef Restaurant</option>
+                                    <option value="344">Comensa</option>
                                     <option value="43">Cratus Premium Restaurant &amp; Lounge</option>
                                     <option value="81">Curly's Demeter Restaurant &amp; Bar</option>
+                                    <option value="302">Da Mario Etiler</option>
                                     <option value="133">Da Vittorio Ristorante Italiano</option>
                                     <option value="216">Del Mare</option>
                                     <option value="96">Denizden Restoran</option>
                                     <option value="18">Deraliye Restaurant</option>
                                     <option value="98">Dinc restaurant and cafe</option>
-                                    <option value="283">Dragon Restaurant</option>
+                                    <option value="300">Divan Brasserie Çankaya</option>
+                                    <option value="291">Dragon Restaurant</option>
                                     <option value="54">Dukkan No 10</option>
                                     <option value="161">ESCA Restaurant</option>
+                                    <option value="338">Eflatun Alaçatı</option>
+                                    <option value="325">Ehlikeyf Meyhanesi Kaş</option>
                                     <option value="63">El Vino Restaurant</option>
                                     <option value="29">Eleos Restaurant Beyoğlu</option>
                                     <option value="13">Eva Bosphorus Restaurant</option>
-                                    <option value="277">FRANKIE</option>
-                                    <option value="265">Fauna</option>
+                                    <option value="285">FRANKIE</option>
+                                    <option value="272">Fauna</option>
                                     <option value="76">Fava Alaçatı</option>
-                                    <option value="256">Ferhunde Meyhane Yalıkavak</option>
-                                    <option value="287">Feriye Lokantası</option>
-                                    <option value="244">Firik by Acıoğlu</option>
+                                    <option value="262">Ferhunde Meyhane Yalıkavak</option>
+                                    <option value="295">Feriye Lokantası</option>
+                                    <option value="248">Firik by Acıoğlu</option>
                                     <option value="179">GALLADA by Fatih Tutak</option>
                                     <option value="39">GRACE Rooftop Restaurant</option>
                                     <option value="24">Galeyan Restaurant</option>
                                     <option value="170">Gia Urla Restoran</option>
+                                    <option value="251">Giritli Balık Restaurant</option>
                                     <option value="227">Giritli Restoran</option>
                                     <option value="14">Gönen Rooftop Ocakbaşı Restaurant</option>
                                     <option value="169">Göz Balık Lara</option>
-                                    <option value="276">Güzelburç Antakya Fişekhane</option>
+                                    <option value="284">Güzelburç Antakya Fişekhane</option>
                                     <option value="172">HUS Şarapçılık</option>
                                     <option value="44">Happena Restaurant</option>
-                                    <option value="250">Hasat Restaurant</option>
+                                    <option value="255">Hasat Restaurant</option>
                                     <option value="210">Herise İstanbul</option>
+                                    <option value="307">Hiddenbay Teos Restaurant</option>
+                                    <option value="309">Hiç Lokanta</option>
                                     <option value="175">Horasan Balık</option>
-                                    <option value="248">Hotel Caeli &amp; Caeli Winery</option>
+                                    <option value="253">Hotel Caeli &amp; Caeli Winery</option>
+                                    <option value="301">Hışvahan</option>
+                                    <option value="306">IL CORTILE Ristorante &amp; Pizzeria</option>
+                                    <option value="315">Inari Omakase Kuruçeşme</option>
                                     <option value="89">Izaka Terrace</option>
                                     <option value="52">KITCHEN by Osman Sezener</option>
                                     <option value="135">Kaburgacı Dayım</option>
                                     <option value="83">Kaleiçi Steak Gastro Bar</option>
                                     <option value="167">Karnas Vineyards</option>
+                                    <option value="346">Kaspia by Vakko</option>
                                     <option value="222">Kassandra Restaurant</option>
                                     <option value="85">Keyf-i Dem Kaş</option>
                                     <option value="55">Keçibodrum</option>
-                                    <option value="242">Kiremithane</option>
+                                    <option value="246">Kiremithane</option>
                                     <option value="159">Kitap Evi Hotel Restaurant</option>
-                                    <option value="266">Kontuar Pera</option>
+                                    <option value="273">Kontuar Pera</option>
                                     <option value="127">Konya Kebap Evi</option>
+                                    <option value="321">Koço Restaurant</option>
                                     <option value="201">Kurul Bitez</option>
                                     <option value="50">Köşebaşı Kapadokya</option>
                                     <option value="183">Kıyı Restaurant</option>
@@ -2772,54 +2572,66 @@
                                     <option value="60">La Pasion Bodrum</option>
                                     <option value="41">La Reina Restaurant &amp; Lounge Cappadocia</option>
                                     <option value="229">Lacivert Restaurant</option>
+                                    <option value="245">Lagos Balık Restaurant</option>
                                     <option value="95">Landscape Bistro</option>
+                                    <option value="335">Le Fumoir</option>
                                     <option value="237">Levan</option>
                                     <option value="150">Lil'a by Museum Hotel</option>
                                     <option value="46">Lilith Restaurant</option>
-                                    <option value="271">Liman</option>
+                                    <option value="279">Liman</option>
                                     <option value="99">Liman Restaurant Lounge Club</option>
                                     <option value="94">Linam Restaurant</option>
                                     <option value="166">Loft Elia Bodrum</option>
                                     <option value="23">Lokanta 1741</option>
-                                    <option value="285">Lokanta Göktürk</option>
-                                    <option value="267">Lokanta by Divan İstanbul</option>
+                                    <option value="293">Lokanta Göktürk</option>
+                                    <option value="274">Lokanta by Divan İstanbul</option>
                                     <option value="9">Lotiz Lounge &amp; Hookah</option>
                                     <option value="79">Louise Cafe Brasserie &amp; Loft</option>
-                                    <option value="251">L’Arancia</option>
-                                    <option value="249">Ma'ida Restaurant</option>
+                                    <option value="313">Lucca</option>
+                                    <option value="257">L’Arancia</option>
+                                    <option value="254">Ma'ida Restaurant</option>
+                                    <option value="341">Madhu’s</option>
                                     <option value="11">Marbella Terrace Restaurant</option>
+                                    <option value="340">Markus Restaurant</option>
                                     <option value="233">Maromi İstanbul</option>
+                                    <option value="303">Masa Restaurant</option>
                                     <option value="19">Matbah Ottoman Palace Cuisine</option>
-                                    <option value="253">Mayadan Restaurant</option>
+                                    <option value="259">Mayadan Restaurant</option>
                                     <option value="155">Maçakızı Restaurant</option>
-                                    <option value="261">Mel's Cappadocia Restaurant</option>
+                                    <option value="267">Mel's Cappadocia Restaurant</option>
                                     <option value="33">Mesopotamian Terrace Restaurant</option>
                                     <option value="51">Mezra Yalıkavak</option>
                                     <option value="2">Mikla</option>
+                                    <option value="316">Millocal Restaurant Kapadokya</option>
                                     <option value="176">Miori</option>
+                                    <option value="275">Misina Balık Restaurant</option>
                                     <option value="160">Moniq Restaurant &amp; Cocktail Bar</option>
                                     <option value="234">Monteverdi Ristorante</option>
                                     <option value="148">Morena Bodrum</option>
                                     <option value="114">Mori Restaurant</option>
                                     <option value="221">Mori Restaurant</option>
-                                    <option value="288">Morini</option>
+                                    <option value="296">Morini</option>
                                     <option value="124">Mykorini Antalya</option>
                                     <option value="184">Mürver</option>
-                                    <option value="273">Müsaade Teras</option>
+                                    <option value="281">Müsaade Teras</option>
                                     <option value="130">Müzeyyen Restaurant</option>
                                     <option value="158">NEMO Restaurant &amp; Lounge</option>
-                                    <option value="247">Nadas Kazdağları</option>
+                                    <option value="252">Nadas Kazdağları</option>
                                     <option value="47">Nahita Cappadocia</option>
-                                    <option value="240">Nakia Restaurant</option>
+                                    <option value="243">Nakia Restaurant</option>
                                     <option value="236">Narımor Urla</option>
                                     <option value="196">Naya Dreamland</option>
-                                    <option value="272">Nazende Cadde</option>
+                                    <option value="280">Nazende Cadde</option>
                                     <option value="3">Neolokal</option>
                                     <option value="137">Neyzen Antakya</option>
                                     <option value="1">Nicole</option>
                                     <option value="80">No4 Restaurant Bar Lounge</option>
-                                    <option value="268">Nobu Istanbul</option>
+                                    <option value="276">Nobu Istanbul</option>
                                     <option value="34">Nova Roma Terrace &amp; Restaurant</option>
+                                    <option value="298">Novikov Istanbul</option>
+                                    <option value="305">Nusr-Et Steakhouse Etiler</option>
+                                    <option value="339">Nusr-Et Steakhouse Kapalıçarşı</option>
+                                    <option value="330">Nuz Restaurant</option>
                                     <option value="110">Nükteli</option>
                                     <option value="149">OD Urla</option>
                                     <option value="202">ONNO Grill &amp; Bar</option>
@@ -2827,18 +2639,21 @@
                                     <option value="22">Octo Istanbul</option>
                                     <option value="204">Okra İstanbul</option>
                                     <option value="7">Old Istanbul Rooftop</option>
-                                    <option value="286">Olea &amp; Bar</option>
+                                    <option value="304">Olden 1772</option>
+                                    <option value="294">Olea &amp; Bar</option>
                                     <option value="27">Olive Anatolian Restaurant</option>
                                     <option value="145">Orfoz Restaurant Bodrum</option>
                                     <option value="35">Ottoman Restaurant Terrace Fish &amp; Meat</option>
                                     <option value="74">Pagos Rooftop</option>
-                                    <option value="278">Palude Restaurant</option>
+                                    <option value="286">Palude Restaurant</option>
                                     <option value="191">Park Fora Fish &amp; Seafood Restaurant</option>
-                                    <option value="258">Peperin</option>
-                                    <option value="241">Peras Pera Nikkei</option>
+                                    <option value="264">Peperin</option>
+                                    <option value="329">Pera Thai</option>
+                                    <option value="244">Peras Pera Nikkei</option>
                                     <option value="90">Peymane</option>
                                     <option value="65">Piazzetta Italiana Restaurant</option>
                                     <option value="30">Pino Gare Roof Restaurant</option>
+                                    <option value="324">Pio Gastro Bar &amp; Bistro</option>
                                     <option value="48">Prokopi Restaurant</option>
                                     <option value="66">Q Beach Restaurant &amp; Lounge</option>
                                     <option value="25">Resto Galata Terrace</option>
@@ -2846,53 +2661,64 @@
                                     <option value="174">Ritüel</option>
                                     <option value="194">Roku Sushi Omakase</option>
                                     <option value="32">Roof Mezze 360</option>
+                                    <option value="342">Roof Mezzepotamia</option>
                                     <option value="10">Roof Seafood Oysters &amp; Lobster Restaurant</option>
                                     <option value="28">Roofstar Bosphorus Restaurant</option>
+                                    <option value="311">Ruby</option>
                                     <option value="226">Rumeli Hisarı İskele Restaurant</option>
-                                    <option value="279">Rüya İstanbul</option>
+                                    <option value="287">Rüya İstanbul</option>
+                                    <option value="308">SADE Beş Denizler Mutfağı</option>
                                     <option value="53">SPAGO by Wolfgang Puck</option>
-                                    <option value="257">Sait</option>
+                                    <option value="263">Sait</option>
                                     <option value="15">Sakhalin İstanbul</option>
                                     <option value="57">Salt Kitchen &amp; Lounge</option>
                                     <option value="219">Sapa İstanbul</option>
                                     <option value="68">Sauvignon Restaurant</option>
                                     <option value="75">Scappi</option>
+                                    <option value="332">Sea &amp; Blue Terrace Restaurant</option>
                                     <option value="69">Seasons by Mutlu Şevket Yılmaz</option>
-                                    <option value="262">Sedef Restaurant</option>
+                                    <option value="268">Sedef Restaurant</option>
                                     <option value="93">Seki Restaurant &amp; Lounge</option>
-                                    <option value="275">Seraf Vadi</option>
+                                    <option value="336">Seraf Mahmutbey</option>
+                                    <option value="283">Seraf Vadi</option>
                                     <option value="70">Seraser Fine Dining Restaurant</option>
+                                    <option value="334">Serica Restaurant</option>
                                     <option value="120">Seten Restoran Kapadokya</option>
                                     <option value="192">Seyhan Et</option>
-                                    <option value="280">Shang Palace</option>
+                                    <option value="288">Shang Palace</option>
                                     <option value="58">SiESTA RESTAURANT GÜMÜŞLÜK BALIK RESTORANI</option>
                                     <option value="82">Side Ocakbaşı Restaurant</option>
-                                    <option value="282">Sini Ethnic Omakase</option>
+                                    <option value="326">Side Orfoz Restaurant &amp; Bar</option>
+                                    <option value="290">Sini Ethnic Omakase</option>
                                     <option value="84">Sky Safran Restaurant Bar</option>
                                     <option value="61">Sofi's Marina Brasserie</option>
                                     <option value="77">Sota Alaçatı</option>
-                                    <option value="269">Spago</option>
+                                    <option value="277">Spago</option>
                                     <option value="209">St. Regis Brasserie</option>
+                                    <option value="320">Strada Suadiye</option>
                                     <option value="56">Sultan Bahçe Restaurant</option>
                                     <option value="12">Sultanahmet 360 Panorama Restaurant</option>
                                     <option value="37">Sultanahmet Ottoman Fish Terrace House</option>
                                     <option value="26">Summit Bar and Terrace</option>
                                     <option value="4">Sunset Grill&amp;Bar</option>
                                     <option value="16">Sur Balık Sarayburnu</option>
+                                    <option value="241">TEST Mekan Canli 1121</option>
+                                    <option value="242">TEST Mekan Canli 1121 B</option>
                                     <option value="239">TEST-Mekan Editor</option>
                                     <option value="238">TEST-Mekan Gizli Kişi (ad değişikliği)</option>
                                     <option value="45">TUMA Restaurant</option>
                                     <option value="5">TURK FATIH TUTAK</option>
-                                    <option value="274">TUZZ Karaköy</option>
-                                    <option value="243">Taarsa</option>
+                                    <option value="282">TUZZ Karaköy</option>
+                                    <option value="247">Taarsa</option>
                                     <option value="92">Tandır House Restaurant Cappadocia</option>
                                     <option value="91">Tasula Restorant</option>
                                     <option value="217">Teho Restaurant</option>
                                     <option value="208">Telezzüz</option>
                                     <option value="173">Terakki Alaçatı</option>
-                                    <option value="281">Tere İstanbul</option>
+                                    <option value="289">Tere İstanbul</option>
                                     <option value="214">Terrazza Italia</option>
                                     <option value="144">Teruar Urla</option>
+                                    <option value="331">The Barn</option>
                                     <option value="31">The Boil Seafood and Steak House</option>
                                     <option value="200">The Club Restaurant &amp; Bar</option>
                                     <option value="17">The Globe Restaurant</option>
@@ -2900,27 +2726,33 @@
                                     <option value="207">The Rabbit Hole Restaurant</option>
                                     <option value="224">The Red Balloon Restoran &amp; Bar</option>
                                     <option value="235">The Townhouse</option>
-                                    <option value="245">Tola Restaurant</option>
+                                    <option value="249">Tola Restaurant</option>
                                     <option value="203">Topaz İstanbul</option>
                                     <option value="40">Tria Terrace Restaurant</option>
                                     <option value="78">Trilye Restoran</option>
                                     <option value="164">Tuti Restaurant</option>
                                     <option value="187">Tuğra Restaurant</option>
                                     <option value="186">Ulus 29</option>
-                                    <option value="246">Vertice</option>
+                                    <option value="269">Uskumru Restaurant</option>
+                                    <option value="328">Vanilla Restaurant</option>
+                                    <option value="250">Vertice</option>
                                     <option value="154">Vino Locale</option>
                                     <option value="38">Yakamoz Teras Restorant</option>
+                                    <option value="256">Yalova Restaurant Çanakkale</option>
                                     <option value="72">Yelken Restaurant &amp; Meyhane</option>
-                                    <option value="252">Yelve Urla</option>
+                                    <option value="258">Yelve Urla</option>
                                     <option value="146">Yengeç Restaurant Urla</option>
-                                    <option value="270">Yeni Lokanta</option>
+                                    <option value="278">Yeni Lokanta</option>
                                     <option value="198">Zaruri</option>
                                     <option value="64">Zasya</option>
                                     <option value="6">Zeferan Restaurant</option>
                                     <option value="36">Zeugma Terrace Steak House</option>
                                     <option value="197">alma table</option>
-                                    <option value="255">sento by NUUP</option>
+                                    <option value="261">sento by NUUP</option>
                                     <option value="193">Çark Balık Çeşme</option>
+                                    <option value="319">Çarıklı Et Restaurant</option>
+                                    <option value="323">İskele Balık Pişiricisi</option>
+                                    <option value="310">İsokyo</option>
                                     <option value="206">Şans Restaurant</option>
                                   </select><div class="acilir-yuzey" id="ars-er-durak-0" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-er-durak-0-liste" aria-label="Mekân — seçeneklerde ara"><div id="ars-er-durak-0-liste" role="listbox" aria-label="Mekân"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
                               </div>
@@ -2945,97 +2777,124 @@
                                     <option value="59">ANNALIVIA RESTAURANT GUMBET</option>
                                     <option value="180">AQUA</option>
                                     <option value="195">AYNA</option>
-                                    <option value="260">Ace Restaurant Cappadocia</option>
+                                    <option value="266">Ace Restaurant Cappadocia</option>
                                     <option value="165">Ada Restaurant Şövalye Adası</option>
                                     <option value="86">Adella Seafood Restaurant</option>
+                                    <option value="347">Agora Pansiyon ve Restaurant</option>
                                     <option value="212">Aheste</option>
                                     <option value="231">Aida Vino E Cucina</option>
                                     <option value="223">Aila Restaurant</option>
-                                    <option value="264">Akira Back İstanbul</option>
+                                    <option value="271">Akira Back İstanbul</option>
                                     <option value="151">Ala Aksam Restaurant</option>
                                     <option value="213">Alaf Kuruçeşme</option>
                                     <option value="152">Alaz Restoran</option>
                                     <option value="62">Almera Restaurant</option>
+                                    <option value="337">An Urla</option>
                                     <option value="147">Angus Dry Aged</option>
                                     <option value="220">Angus Dry Aged Steak House</option>
                                     <option value="199">Antalya Balıkevi</option>
-                                    <option value="263">Apartıman Yeniköy</option>
+                                    <option value="270">Apartıman Yeniköy</option>
                                     <option value="205">Araf İstanbul</option>
                                     <option value="182">Araka</option>
                                     <option value="20">Ararat Terrace Restaurant &amp; Rooftop</option>
+                                    <option value="299">Arda Bağ Evi</option>
+                                    <option value="317">Areni Cappadocia Restaurant</option>
                                     <option value="177">Arkestra</option>
+                                    <option value="348">Armada Teras</option>
                                     <option value="162">Aruni Restaurant &amp; Bar</option>
-                                    <option value="254">Asma Yaprağı</option>
-                                    <option value="284">Asmalı Cavit</option>
+                                    <option value="333">Asil Antalya</option>
+                                    <option value="260">Asma Yaprağı</option>
+                                    <option value="292">Asmalı Cavit</option>
                                     <option value="157">Asmani Restaurant</option>
                                     <option value="171">Atilla Heilbronn: Fine Dining</option>
                                     <option value="8">Atölye Restaurant</option>
+                                    <option value="327">Ava Antalya</option>
                                     <option value="185">Avlu Restaurant</option>
                                     <option value="88">Ayar Meyhanesi</option>
                                     <option value="225">Azur Yeniköy</option>
                                     <option value="189">AŞEKA Karaköy</option>
                                     <option value="125">BESO Rooftop Restaurant</option>
                                     <option value="108">BOSY Chef's</option>
+                                    <option value="318">Bagatelle Bodrum</option>
+                                    <option value="322">Balıkçı Abdullah</option>
                                     <option value="181">Balıkçı Kahraman</option>
                                     <option value="215">Banyan Restaurant</option>
+                                    <option value="297">Barbarossa</option>
                                     <option value="232">Bebek Balıkçı</option>
                                     <option value="188">Beyti-Florya</option>
+                                    <option value="343">Birinci Kordon Balık Restoran</option>
                                     <option value="97">Bistro Marina Neyzar</option>
                                     <option value="71">Bohem Port</option>
                                     <option value="218">Borsa Restaurant</option>
                                     <option value="163">Bottarga Restaurant</option>
                                     <option value="178">BİZ İstanbul</option>
                                     <option value="190">Calipso Fish</option>
+                                    <option value="345">Calypso Balık</option>
                                     <option value="67">Captain Pirate Restaurant</option>
                                     <option value="153">Careme Restaurant</option>
-                                    <option value="259">Cava Restaurant</option>
+                                    <option value="312">Casa Lavanda</option>
+                                    <option value="265">Cava Restaurant</option>
+                                    <option value="314">Cecconi's Istanbul</option>
                                     <option value="211">Chalet Swissôtel The Bosphorus</option>
                                     <option value="168">Chayote Chef Restaurant</option>
+                                    <option value="344">Comensa</option>
                                     <option value="43">Cratus Premium Restaurant &amp; Lounge</option>
                                     <option value="81">Curly's Demeter Restaurant &amp; Bar</option>
+                                    <option value="302">Da Mario Etiler</option>
                                     <option value="133">Da Vittorio Ristorante Italiano</option>
                                     <option value="216">Del Mare</option>
                                     <option value="96">Denizden Restoran</option>
                                     <option value="18">Deraliye Restaurant</option>
                                     <option value="98">Dinc restaurant and cafe</option>
-                                    <option value="283">Dragon Restaurant</option>
+                                    <option value="300">Divan Brasserie Çankaya</option>
+                                    <option value="291">Dragon Restaurant</option>
                                     <option value="54">Dukkan No 10</option>
                                     <option value="161">ESCA Restaurant</option>
+                                    <option value="338">Eflatun Alaçatı</option>
+                                    <option value="325">Ehlikeyf Meyhanesi Kaş</option>
                                     <option value="63">El Vino Restaurant</option>
                                     <option value="29">Eleos Restaurant Beyoğlu</option>
                                     <option value="13">Eva Bosphorus Restaurant</option>
-                                    <option value="277">FRANKIE</option>
-                                    <option value="265">Fauna</option>
+                                    <option value="285">FRANKIE</option>
+                                    <option value="272">Fauna</option>
                                     <option value="76">Fava Alaçatı</option>
-                                    <option value="256">Ferhunde Meyhane Yalıkavak</option>
-                                    <option value="287">Feriye Lokantası</option>
-                                    <option value="244">Firik by Acıoğlu</option>
+                                    <option value="262">Ferhunde Meyhane Yalıkavak</option>
+                                    <option value="295">Feriye Lokantası</option>
+                                    <option value="248">Firik by Acıoğlu</option>
                                     <option value="179">GALLADA by Fatih Tutak</option>
                                     <option value="39">GRACE Rooftop Restaurant</option>
                                     <option value="24">Galeyan Restaurant</option>
                                     <option value="170">Gia Urla Restoran</option>
+                                    <option value="251">Giritli Balık Restaurant</option>
                                     <option value="227">Giritli Restoran</option>
                                     <option value="14">Gönen Rooftop Ocakbaşı Restaurant</option>
                                     <option value="169">Göz Balık Lara</option>
-                                    <option value="276">Güzelburç Antakya Fişekhane</option>
+                                    <option value="284">Güzelburç Antakya Fişekhane</option>
                                     <option value="172">HUS Şarapçılık</option>
                                     <option value="44">Happena Restaurant</option>
-                                    <option value="250">Hasat Restaurant</option>
+                                    <option value="255">Hasat Restaurant</option>
                                     <option value="210">Herise İstanbul</option>
+                                    <option value="307">Hiddenbay Teos Restaurant</option>
+                                    <option value="309">Hiç Lokanta</option>
                                     <option value="175">Horasan Balık</option>
-                                    <option value="248">Hotel Caeli &amp; Caeli Winery</option>
+                                    <option value="253">Hotel Caeli &amp; Caeli Winery</option>
+                                    <option value="301">Hışvahan</option>
+                                    <option value="306">IL CORTILE Ristorante &amp; Pizzeria</option>
+                                    <option value="315">Inari Omakase Kuruçeşme</option>
                                     <option value="89">Izaka Terrace</option>
                                     <option value="52">KITCHEN by Osman Sezener</option>
                                     <option value="135">Kaburgacı Dayım</option>
                                     <option value="83">Kaleiçi Steak Gastro Bar</option>
                                     <option value="167">Karnas Vineyards</option>
+                                    <option value="346">Kaspia by Vakko</option>
                                     <option value="222">Kassandra Restaurant</option>
                                     <option value="85">Keyf-i Dem Kaş</option>
                                     <option value="55">Keçibodrum</option>
-                                    <option value="242">Kiremithane</option>
+                                    <option value="246">Kiremithane</option>
                                     <option value="159">Kitap Evi Hotel Restaurant</option>
-                                    <option value="266">Kontuar Pera</option>
+                                    <option value="273">Kontuar Pera</option>
                                     <option value="127">Konya Kebap Evi</option>
+                                    <option value="321">Koço Restaurant</option>
                                     <option value="201">Kurul Bitez</option>
                                     <option value="50">Köşebaşı Kapadokya</option>
                                     <option value="183">Kıyı Restaurant</option>
@@ -3043,54 +2902,66 @@
                                     <option value="60">La Pasion Bodrum</option>
                                     <option value="41">La Reina Restaurant &amp; Lounge Cappadocia</option>
                                     <option value="229">Lacivert Restaurant</option>
+                                    <option value="245">Lagos Balık Restaurant</option>
                                     <option value="95">Landscape Bistro</option>
+                                    <option value="335">Le Fumoir</option>
                                     <option value="237">Levan</option>
                                     <option value="150">Lil'a by Museum Hotel</option>
                                     <option value="46">Lilith Restaurant</option>
-                                    <option value="271">Liman</option>
+                                    <option value="279">Liman</option>
                                     <option value="99">Liman Restaurant Lounge Club</option>
                                     <option value="94">Linam Restaurant</option>
                                     <option value="166">Loft Elia Bodrum</option>
                                     <option value="23">Lokanta 1741</option>
-                                    <option value="285">Lokanta Göktürk</option>
-                                    <option value="267">Lokanta by Divan İstanbul</option>
+                                    <option value="293">Lokanta Göktürk</option>
+                                    <option value="274">Lokanta by Divan İstanbul</option>
                                     <option value="9">Lotiz Lounge &amp; Hookah</option>
                                     <option value="79">Louise Cafe Brasserie &amp; Loft</option>
-                                    <option value="251">L’Arancia</option>
-                                    <option value="249">Ma'ida Restaurant</option>
+                                    <option value="313">Lucca</option>
+                                    <option value="257">L’Arancia</option>
+                                    <option value="254">Ma'ida Restaurant</option>
+                                    <option value="341">Madhu’s</option>
                                     <option value="11">Marbella Terrace Restaurant</option>
+                                    <option value="340">Markus Restaurant</option>
                                     <option value="233">Maromi İstanbul</option>
+                                    <option value="303">Masa Restaurant</option>
                                     <option value="19">Matbah Ottoman Palace Cuisine</option>
-                                    <option value="253">Mayadan Restaurant</option>
+                                    <option value="259">Mayadan Restaurant</option>
                                     <option value="155">Maçakızı Restaurant</option>
-                                    <option value="261">Mel's Cappadocia Restaurant</option>
+                                    <option value="267">Mel's Cappadocia Restaurant</option>
                                     <option value="33">Mesopotamian Terrace Restaurant</option>
                                     <option value="51">Mezra Yalıkavak</option>
                                     <option value="2">Mikla</option>
+                                    <option value="316">Millocal Restaurant Kapadokya</option>
                                     <option value="176">Miori</option>
+                                    <option value="275">Misina Balık Restaurant</option>
                                     <option value="160">Moniq Restaurant &amp; Cocktail Bar</option>
                                     <option value="234">Monteverdi Ristorante</option>
                                     <option value="148">Morena Bodrum</option>
                                     <option value="114">Mori Restaurant</option>
                                     <option value="221">Mori Restaurant</option>
-                                    <option value="288">Morini</option>
+                                    <option value="296">Morini</option>
                                     <option value="124">Mykorini Antalya</option>
                                     <option value="184">Mürver</option>
-                                    <option value="273">Müsaade Teras</option>
+                                    <option value="281">Müsaade Teras</option>
                                     <option value="130">Müzeyyen Restaurant</option>
                                     <option value="158">NEMO Restaurant &amp; Lounge</option>
-                                    <option value="247">Nadas Kazdağları</option>
+                                    <option value="252">Nadas Kazdağları</option>
                                     <option value="47">Nahita Cappadocia</option>
-                                    <option value="240">Nakia Restaurant</option>
+                                    <option value="243">Nakia Restaurant</option>
                                     <option value="236">Narımor Urla</option>
                                     <option value="196">Naya Dreamland</option>
-                                    <option value="272">Nazende Cadde</option>
+                                    <option value="280">Nazende Cadde</option>
                                     <option value="3">Neolokal</option>
                                     <option value="137">Neyzen Antakya</option>
                                     <option value="1">Nicole</option>
                                     <option value="80">No4 Restaurant Bar Lounge</option>
-                                    <option value="268">Nobu Istanbul</option>
+                                    <option value="276">Nobu Istanbul</option>
                                     <option value="34">Nova Roma Terrace &amp; Restaurant</option>
+                                    <option value="298">Novikov Istanbul</option>
+                                    <option value="305">Nusr-Et Steakhouse Etiler</option>
+                                    <option value="339">Nusr-Et Steakhouse Kapalıçarşı</option>
+                                    <option value="330">Nuz Restaurant</option>
                                     <option value="110">Nükteli</option>
                                     <option value="149">OD Urla</option>
                                     <option value="202">ONNO Grill &amp; Bar</option>
@@ -3098,18 +2969,21 @@
                                     <option value="22">Octo Istanbul</option>
                                     <option value="204">Okra İstanbul</option>
                                     <option value="7">Old Istanbul Rooftop</option>
-                                    <option value="286">Olea &amp; Bar</option>
+                                    <option value="304">Olden 1772</option>
+                                    <option value="294">Olea &amp; Bar</option>
                                     <option value="27">Olive Anatolian Restaurant</option>
                                     <option value="145">Orfoz Restaurant Bodrum</option>
                                     <option value="35">Ottoman Restaurant Terrace Fish &amp; Meat</option>
                                     <option value="74">Pagos Rooftop</option>
-                                    <option value="278">Palude Restaurant</option>
+                                    <option value="286">Palude Restaurant</option>
                                     <option value="191">Park Fora Fish &amp; Seafood Restaurant</option>
-                                    <option value="258">Peperin</option>
-                                    <option value="241">Peras Pera Nikkei</option>
+                                    <option value="264">Peperin</option>
+                                    <option value="329">Pera Thai</option>
+                                    <option value="244">Peras Pera Nikkei</option>
                                     <option value="90">Peymane</option>
                                     <option value="65">Piazzetta Italiana Restaurant</option>
                                     <option value="30">Pino Gare Roof Restaurant</option>
+                                    <option value="324">Pio Gastro Bar &amp; Bistro</option>
                                     <option value="48">Prokopi Restaurant</option>
                                     <option value="66">Q Beach Restaurant &amp; Lounge</option>
                                     <option value="25">Resto Galata Terrace</option>
@@ -3117,53 +2991,64 @@
                                     <option value="174">Ritüel</option>
                                     <option value="194">Roku Sushi Omakase</option>
                                     <option value="32">Roof Mezze 360</option>
+                                    <option value="342">Roof Mezzepotamia</option>
                                     <option value="10">Roof Seafood Oysters &amp; Lobster Restaurant</option>
                                     <option value="28">Roofstar Bosphorus Restaurant</option>
+                                    <option value="311">Ruby</option>
                                     <option value="226">Rumeli Hisarı İskele Restaurant</option>
-                                    <option value="279">Rüya İstanbul</option>
+                                    <option value="287">Rüya İstanbul</option>
+                                    <option value="308">SADE Beş Denizler Mutfağı</option>
                                     <option value="53">SPAGO by Wolfgang Puck</option>
-                                    <option value="257">Sait</option>
+                                    <option value="263">Sait</option>
                                     <option value="15">Sakhalin İstanbul</option>
                                     <option value="57">Salt Kitchen &amp; Lounge</option>
                                     <option value="219">Sapa İstanbul</option>
                                     <option value="68">Sauvignon Restaurant</option>
                                     <option value="75">Scappi</option>
+                                    <option value="332">Sea &amp; Blue Terrace Restaurant</option>
                                     <option value="69">Seasons by Mutlu Şevket Yılmaz</option>
-                                    <option value="262">Sedef Restaurant</option>
+                                    <option value="268">Sedef Restaurant</option>
                                     <option value="93">Seki Restaurant &amp; Lounge</option>
-                                    <option value="275">Seraf Vadi</option>
+                                    <option value="336">Seraf Mahmutbey</option>
+                                    <option value="283">Seraf Vadi</option>
                                     <option value="70">Seraser Fine Dining Restaurant</option>
+                                    <option value="334">Serica Restaurant</option>
                                     <option value="120">Seten Restoran Kapadokya</option>
                                     <option value="192">Seyhan Et</option>
-                                    <option value="280">Shang Palace</option>
+                                    <option value="288">Shang Palace</option>
                                     <option value="58">SiESTA RESTAURANT GÜMÜŞLÜK BALIK RESTORANI</option>
                                     <option value="82">Side Ocakbaşı Restaurant</option>
-                                    <option value="282">Sini Ethnic Omakase</option>
+                                    <option value="326">Side Orfoz Restaurant &amp; Bar</option>
+                                    <option value="290">Sini Ethnic Omakase</option>
                                     <option value="84">Sky Safran Restaurant Bar</option>
                                     <option value="61">Sofi's Marina Brasserie</option>
                                     <option value="77">Sota Alaçatı</option>
-                                    <option value="269">Spago</option>
+                                    <option value="277">Spago</option>
                                     <option value="209">St. Regis Brasserie</option>
+                                    <option value="320">Strada Suadiye</option>
                                     <option value="56">Sultan Bahçe Restaurant</option>
                                     <option value="12">Sultanahmet 360 Panorama Restaurant</option>
                                     <option value="37">Sultanahmet Ottoman Fish Terrace House</option>
                                     <option value="26">Summit Bar and Terrace</option>
                                     <option value="4">Sunset Grill&amp;Bar</option>
                                     <option value="16">Sur Balık Sarayburnu</option>
+                                    <option value="241">TEST Mekan Canli 1121</option>
+                                    <option value="242">TEST Mekan Canli 1121 B</option>
                                     <option value="239">TEST-Mekan Editor</option>
                                     <option value="238">TEST-Mekan Gizli Kişi (ad değişikliği)</option>
                                     <option value="45">TUMA Restaurant</option>
                                     <option value="5">TURK FATIH TUTAK</option>
-                                    <option value="274">TUZZ Karaköy</option>
-                                    <option value="243">Taarsa</option>
+                                    <option value="282">TUZZ Karaköy</option>
+                                    <option value="247">Taarsa</option>
                                     <option value="92">Tandır House Restaurant Cappadocia</option>
                                     <option value="91">Tasula Restorant</option>
                                     <option value="217">Teho Restaurant</option>
                                     <option value="208">Telezzüz</option>
                                     <option value="173">Terakki Alaçatı</option>
-                                    <option value="281">Tere İstanbul</option>
+                                    <option value="289">Tere İstanbul</option>
                                     <option value="214">Terrazza Italia</option>
                                     <option value="144">Teruar Urla</option>
+                                    <option value="331">The Barn</option>
                                     <option value="31">The Boil Seafood and Steak House</option>
                                     <option value="200">The Club Restaurant &amp; Bar</option>
                                     <option value="17">The Globe Restaurant</option>
@@ -3171,27 +3056,33 @@
                                     <option value="207">The Rabbit Hole Restaurant</option>
                                     <option value="224">The Red Balloon Restoran &amp; Bar</option>
                                     <option value="235">The Townhouse</option>
-                                    <option value="245">Tola Restaurant</option>
+                                    <option value="249">Tola Restaurant</option>
                                     <option value="203">Topaz İstanbul</option>
                                     <option value="40">Tria Terrace Restaurant</option>
                                     <option value="78">Trilye Restoran</option>
                                     <option value="164">Tuti Restaurant</option>
                                     <option value="187">Tuğra Restaurant</option>
                                     <option value="186">Ulus 29</option>
-                                    <option value="246">Vertice</option>
+                                    <option value="269">Uskumru Restaurant</option>
+                                    <option value="328">Vanilla Restaurant</option>
+                                    <option value="250">Vertice</option>
                                     <option value="154">Vino Locale</option>
                                     <option value="38">Yakamoz Teras Restorant</option>
+                                    <option value="256">Yalova Restaurant Çanakkale</option>
                                     <option value="72">Yelken Restaurant &amp; Meyhane</option>
-                                    <option value="252">Yelve Urla</option>
+                                    <option value="258">Yelve Urla</option>
                                     <option value="146">Yengeç Restaurant Urla</option>
-                                    <option value="270">Yeni Lokanta</option>
+                                    <option value="278">Yeni Lokanta</option>
                                     <option value="198">Zaruri</option>
                                     <option value="64">Zasya</option>
                                     <option value="6">Zeferan Restaurant</option>
                                     <option value="36">Zeugma Terrace Steak House</option>
                                     <option value="197">alma table</option>
-                                    <option value="255">sento by NUUP</option>
+                                    <option value="261">sento by NUUP</option>
                                     <option value="193">Çark Balık Çeşme</option>
+                                    <option value="319">Çarıklı Et Restaurant</option>
+                                    <option value="323">İskele Balık Pişiricisi</option>
+                                    <option value="310">İsokyo</option>
                                     <option value="206">Şans Restaurant</option>
                                   </select><div class="acilir-yuzey" id="ars-er-durak-1" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-er-durak-1-liste" aria-label="Mekân — seçeneklerde ara"><div id="ars-er-durak-1-liste" role="listbox" aria-label="Mekân"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
                               </div>
@@ -3216,97 +3107,124 @@
                                     <option value="59">ANNALIVIA RESTAURANT GUMBET</option>
                                     <option value="180">AQUA</option>
                                     <option value="195">AYNA</option>
-                                    <option value="260">Ace Restaurant Cappadocia</option>
+                                    <option value="266">Ace Restaurant Cappadocia</option>
                                     <option value="165">Ada Restaurant Şövalye Adası</option>
                                     <option value="86">Adella Seafood Restaurant</option>
+                                    <option value="347">Agora Pansiyon ve Restaurant</option>
                                     <option value="212">Aheste</option>
                                     <option value="231">Aida Vino E Cucina</option>
                                     <option value="223">Aila Restaurant</option>
-                                    <option value="264">Akira Back İstanbul</option>
+                                    <option value="271">Akira Back İstanbul</option>
                                     <option value="151">Ala Aksam Restaurant</option>
                                     <option value="213">Alaf Kuruçeşme</option>
                                     <option value="152">Alaz Restoran</option>
                                     <option value="62">Almera Restaurant</option>
+                                    <option value="337">An Urla</option>
                                     <option value="147">Angus Dry Aged</option>
                                     <option value="220">Angus Dry Aged Steak House</option>
                                     <option value="199">Antalya Balıkevi</option>
-                                    <option value="263">Apartıman Yeniköy</option>
+                                    <option value="270">Apartıman Yeniköy</option>
                                     <option value="205">Araf İstanbul</option>
                                     <option value="182">Araka</option>
                                     <option value="20">Ararat Terrace Restaurant &amp; Rooftop</option>
+                                    <option value="299">Arda Bağ Evi</option>
+                                    <option value="317">Areni Cappadocia Restaurant</option>
                                     <option value="177">Arkestra</option>
+                                    <option value="348">Armada Teras</option>
                                     <option value="162">Aruni Restaurant &amp; Bar</option>
-                                    <option value="254">Asma Yaprağı</option>
-                                    <option value="284">Asmalı Cavit</option>
+                                    <option value="333">Asil Antalya</option>
+                                    <option value="260">Asma Yaprağı</option>
+                                    <option value="292">Asmalı Cavit</option>
                                     <option value="157">Asmani Restaurant</option>
                                     <option value="171">Atilla Heilbronn: Fine Dining</option>
                                     <option value="8">Atölye Restaurant</option>
+                                    <option value="327">Ava Antalya</option>
                                     <option value="185">Avlu Restaurant</option>
                                     <option value="88">Ayar Meyhanesi</option>
                                     <option value="225">Azur Yeniköy</option>
                                     <option value="189">AŞEKA Karaköy</option>
                                     <option value="125">BESO Rooftop Restaurant</option>
                                     <option value="108">BOSY Chef's</option>
+                                    <option value="318">Bagatelle Bodrum</option>
+                                    <option value="322">Balıkçı Abdullah</option>
                                     <option value="181">Balıkçı Kahraman</option>
                                     <option value="215">Banyan Restaurant</option>
+                                    <option value="297">Barbarossa</option>
                                     <option value="232">Bebek Balıkçı</option>
                                     <option value="188">Beyti-Florya</option>
+                                    <option value="343">Birinci Kordon Balık Restoran</option>
                                     <option value="97">Bistro Marina Neyzar</option>
                                     <option value="71">Bohem Port</option>
                                     <option value="218">Borsa Restaurant</option>
                                     <option value="163">Bottarga Restaurant</option>
                                     <option value="178">BİZ İstanbul</option>
                                     <option value="190">Calipso Fish</option>
+                                    <option value="345">Calypso Balık</option>
                                     <option value="67">Captain Pirate Restaurant</option>
                                     <option value="153">Careme Restaurant</option>
-                                    <option value="259">Cava Restaurant</option>
+                                    <option value="312">Casa Lavanda</option>
+                                    <option value="265">Cava Restaurant</option>
+                                    <option value="314">Cecconi's Istanbul</option>
                                     <option value="211">Chalet Swissôtel The Bosphorus</option>
                                     <option value="168">Chayote Chef Restaurant</option>
+                                    <option value="344">Comensa</option>
                                     <option value="43">Cratus Premium Restaurant &amp; Lounge</option>
                                     <option value="81">Curly's Demeter Restaurant &amp; Bar</option>
+                                    <option value="302">Da Mario Etiler</option>
                                     <option value="133">Da Vittorio Ristorante Italiano</option>
                                     <option value="216">Del Mare</option>
                                     <option value="96">Denizden Restoran</option>
                                     <option value="18">Deraliye Restaurant</option>
                                     <option value="98">Dinc restaurant and cafe</option>
-                                    <option value="283">Dragon Restaurant</option>
+                                    <option value="300">Divan Brasserie Çankaya</option>
+                                    <option value="291">Dragon Restaurant</option>
                                     <option value="54">Dukkan No 10</option>
                                     <option value="161">ESCA Restaurant</option>
+                                    <option value="338">Eflatun Alaçatı</option>
+                                    <option value="325">Ehlikeyf Meyhanesi Kaş</option>
                                     <option value="63">El Vino Restaurant</option>
                                     <option value="29">Eleos Restaurant Beyoğlu</option>
                                     <option value="13">Eva Bosphorus Restaurant</option>
-                                    <option value="277">FRANKIE</option>
-                                    <option value="265">Fauna</option>
+                                    <option value="285">FRANKIE</option>
+                                    <option value="272">Fauna</option>
                                     <option value="76">Fava Alaçatı</option>
-                                    <option value="256">Ferhunde Meyhane Yalıkavak</option>
-                                    <option value="287">Feriye Lokantası</option>
-                                    <option value="244">Firik by Acıoğlu</option>
+                                    <option value="262">Ferhunde Meyhane Yalıkavak</option>
+                                    <option value="295">Feriye Lokantası</option>
+                                    <option value="248">Firik by Acıoğlu</option>
                                     <option value="179">GALLADA by Fatih Tutak</option>
                                     <option value="39">GRACE Rooftop Restaurant</option>
                                     <option value="24">Galeyan Restaurant</option>
                                     <option value="170">Gia Urla Restoran</option>
+                                    <option value="251">Giritli Balık Restaurant</option>
                                     <option value="227">Giritli Restoran</option>
                                     <option value="14">Gönen Rooftop Ocakbaşı Restaurant</option>
                                     <option value="169">Göz Balık Lara</option>
-                                    <option value="276">Güzelburç Antakya Fişekhane</option>
+                                    <option value="284">Güzelburç Antakya Fişekhane</option>
                                     <option value="172">HUS Şarapçılık</option>
                                     <option value="44">Happena Restaurant</option>
-                                    <option value="250">Hasat Restaurant</option>
+                                    <option value="255">Hasat Restaurant</option>
                                     <option value="210">Herise İstanbul</option>
+                                    <option value="307">Hiddenbay Teos Restaurant</option>
+                                    <option value="309">Hiç Lokanta</option>
                                     <option value="175">Horasan Balık</option>
-                                    <option value="248">Hotel Caeli &amp; Caeli Winery</option>
+                                    <option value="253">Hotel Caeli &amp; Caeli Winery</option>
+                                    <option value="301">Hışvahan</option>
+                                    <option value="306">IL CORTILE Ristorante &amp; Pizzeria</option>
+                                    <option value="315">Inari Omakase Kuruçeşme</option>
                                     <option value="89">Izaka Terrace</option>
                                     <option value="52">KITCHEN by Osman Sezener</option>
                                     <option value="135">Kaburgacı Dayım</option>
                                     <option value="83">Kaleiçi Steak Gastro Bar</option>
                                     <option value="167">Karnas Vineyards</option>
+                                    <option value="346">Kaspia by Vakko</option>
                                     <option value="222">Kassandra Restaurant</option>
                                     <option value="85">Keyf-i Dem Kaş</option>
                                     <option value="55">Keçibodrum</option>
-                                    <option value="242">Kiremithane</option>
+                                    <option value="246">Kiremithane</option>
                                     <option value="159">Kitap Evi Hotel Restaurant</option>
-                                    <option value="266">Kontuar Pera</option>
+                                    <option value="273">Kontuar Pera</option>
                                     <option value="127">Konya Kebap Evi</option>
+                                    <option value="321">Koço Restaurant</option>
                                     <option value="201">Kurul Bitez</option>
                                     <option value="50">Köşebaşı Kapadokya</option>
                                     <option value="183">Kıyı Restaurant</option>
@@ -3314,54 +3232,66 @@
                                     <option value="60">La Pasion Bodrum</option>
                                     <option value="41">La Reina Restaurant &amp; Lounge Cappadocia</option>
                                     <option value="229">Lacivert Restaurant</option>
+                                    <option value="245">Lagos Balık Restaurant</option>
                                     <option value="95">Landscape Bistro</option>
+                                    <option value="335">Le Fumoir</option>
                                     <option value="237">Levan</option>
                                     <option value="150">Lil'a by Museum Hotel</option>
                                     <option value="46">Lilith Restaurant</option>
-                                    <option value="271">Liman</option>
+                                    <option value="279">Liman</option>
                                     <option value="99">Liman Restaurant Lounge Club</option>
                                     <option value="94">Linam Restaurant</option>
                                     <option value="166">Loft Elia Bodrum</option>
                                     <option value="23">Lokanta 1741</option>
-                                    <option value="285">Lokanta Göktürk</option>
-                                    <option value="267">Lokanta by Divan İstanbul</option>
+                                    <option value="293">Lokanta Göktürk</option>
+                                    <option value="274">Lokanta by Divan İstanbul</option>
                                     <option value="9">Lotiz Lounge &amp; Hookah</option>
                                     <option value="79">Louise Cafe Brasserie &amp; Loft</option>
-                                    <option value="251">L’Arancia</option>
-                                    <option value="249">Ma'ida Restaurant</option>
+                                    <option value="313">Lucca</option>
+                                    <option value="257">L’Arancia</option>
+                                    <option value="254">Ma'ida Restaurant</option>
+                                    <option value="341">Madhu’s</option>
                                     <option value="11">Marbella Terrace Restaurant</option>
+                                    <option value="340">Markus Restaurant</option>
                                     <option value="233">Maromi İstanbul</option>
+                                    <option value="303">Masa Restaurant</option>
                                     <option value="19">Matbah Ottoman Palace Cuisine</option>
-                                    <option value="253">Mayadan Restaurant</option>
+                                    <option value="259">Mayadan Restaurant</option>
                                     <option value="155">Maçakızı Restaurant</option>
-                                    <option value="261">Mel's Cappadocia Restaurant</option>
+                                    <option value="267">Mel's Cappadocia Restaurant</option>
                                     <option value="33">Mesopotamian Terrace Restaurant</option>
                                     <option value="51">Mezra Yalıkavak</option>
                                     <option value="2">Mikla</option>
+                                    <option value="316">Millocal Restaurant Kapadokya</option>
                                     <option value="176">Miori</option>
+                                    <option value="275">Misina Balık Restaurant</option>
                                     <option value="160">Moniq Restaurant &amp; Cocktail Bar</option>
                                     <option value="234">Monteverdi Ristorante</option>
                                     <option value="148">Morena Bodrum</option>
                                     <option value="114">Mori Restaurant</option>
                                     <option value="221">Mori Restaurant</option>
-                                    <option value="288">Morini</option>
+                                    <option value="296">Morini</option>
                                     <option value="124">Mykorini Antalya</option>
                                     <option value="184">Mürver</option>
-                                    <option value="273">Müsaade Teras</option>
+                                    <option value="281">Müsaade Teras</option>
                                     <option value="130">Müzeyyen Restaurant</option>
                                     <option value="158">NEMO Restaurant &amp; Lounge</option>
-                                    <option value="247">Nadas Kazdağları</option>
+                                    <option value="252">Nadas Kazdağları</option>
                                     <option value="47">Nahita Cappadocia</option>
-                                    <option value="240">Nakia Restaurant</option>
+                                    <option value="243">Nakia Restaurant</option>
                                     <option value="236">Narımor Urla</option>
                                     <option value="196">Naya Dreamland</option>
-                                    <option value="272">Nazende Cadde</option>
+                                    <option value="280">Nazende Cadde</option>
                                     <option value="3">Neolokal</option>
                                     <option value="137">Neyzen Antakya</option>
                                     <option value="1">Nicole</option>
                                     <option value="80">No4 Restaurant Bar Lounge</option>
-                                    <option value="268">Nobu Istanbul</option>
+                                    <option value="276">Nobu Istanbul</option>
                                     <option value="34">Nova Roma Terrace &amp; Restaurant</option>
+                                    <option value="298">Novikov Istanbul</option>
+                                    <option value="305">Nusr-Et Steakhouse Etiler</option>
+                                    <option value="339">Nusr-Et Steakhouse Kapalıçarşı</option>
+                                    <option value="330">Nuz Restaurant</option>
                                     <option value="110">Nükteli</option>
                                     <option value="149">OD Urla</option>
                                     <option value="202">ONNO Grill &amp; Bar</option>
@@ -3369,18 +3299,21 @@
                                     <option value="22">Octo Istanbul</option>
                                     <option value="204">Okra İstanbul</option>
                                     <option value="7">Old Istanbul Rooftop</option>
-                                    <option value="286">Olea &amp; Bar</option>
+                                    <option value="304">Olden 1772</option>
+                                    <option value="294">Olea &amp; Bar</option>
                                     <option value="27">Olive Anatolian Restaurant</option>
                                     <option value="145">Orfoz Restaurant Bodrum</option>
                                     <option value="35">Ottoman Restaurant Terrace Fish &amp; Meat</option>
                                     <option value="74">Pagos Rooftop</option>
-                                    <option value="278">Palude Restaurant</option>
+                                    <option value="286">Palude Restaurant</option>
                                     <option value="191">Park Fora Fish &amp; Seafood Restaurant</option>
-                                    <option value="258">Peperin</option>
-                                    <option value="241">Peras Pera Nikkei</option>
+                                    <option value="264">Peperin</option>
+                                    <option value="329">Pera Thai</option>
+                                    <option value="244">Peras Pera Nikkei</option>
                                     <option value="90">Peymane</option>
                                     <option value="65">Piazzetta Italiana Restaurant</option>
                                     <option value="30">Pino Gare Roof Restaurant</option>
+                                    <option value="324">Pio Gastro Bar &amp; Bistro</option>
                                     <option value="48">Prokopi Restaurant</option>
                                     <option value="66">Q Beach Restaurant &amp; Lounge</option>
                                     <option value="25">Resto Galata Terrace</option>
@@ -3388,53 +3321,64 @@
                                     <option value="174">Ritüel</option>
                                     <option value="194">Roku Sushi Omakase</option>
                                     <option value="32">Roof Mezze 360</option>
+                                    <option value="342">Roof Mezzepotamia</option>
                                     <option value="10">Roof Seafood Oysters &amp; Lobster Restaurant</option>
                                     <option value="28">Roofstar Bosphorus Restaurant</option>
+                                    <option value="311">Ruby</option>
                                     <option value="226">Rumeli Hisarı İskele Restaurant</option>
-                                    <option value="279">Rüya İstanbul</option>
+                                    <option value="287">Rüya İstanbul</option>
+                                    <option value="308">SADE Beş Denizler Mutfağı</option>
                                     <option value="53">SPAGO by Wolfgang Puck</option>
-                                    <option value="257">Sait</option>
+                                    <option value="263">Sait</option>
                                     <option value="15">Sakhalin İstanbul</option>
                                     <option value="57">Salt Kitchen &amp; Lounge</option>
                                     <option value="219">Sapa İstanbul</option>
                                     <option value="68">Sauvignon Restaurant</option>
                                     <option value="75">Scappi</option>
+                                    <option value="332">Sea &amp; Blue Terrace Restaurant</option>
                                     <option value="69">Seasons by Mutlu Şevket Yılmaz</option>
-                                    <option value="262">Sedef Restaurant</option>
+                                    <option value="268">Sedef Restaurant</option>
                                     <option value="93">Seki Restaurant &amp; Lounge</option>
-                                    <option value="275">Seraf Vadi</option>
+                                    <option value="336">Seraf Mahmutbey</option>
+                                    <option value="283">Seraf Vadi</option>
                                     <option value="70">Seraser Fine Dining Restaurant</option>
+                                    <option value="334">Serica Restaurant</option>
                                     <option value="120">Seten Restoran Kapadokya</option>
                                     <option value="192">Seyhan Et</option>
-                                    <option value="280">Shang Palace</option>
+                                    <option value="288">Shang Palace</option>
                                     <option value="58">SiESTA RESTAURANT GÜMÜŞLÜK BALIK RESTORANI</option>
                                     <option value="82">Side Ocakbaşı Restaurant</option>
-                                    <option value="282">Sini Ethnic Omakase</option>
+                                    <option value="326">Side Orfoz Restaurant &amp; Bar</option>
+                                    <option value="290">Sini Ethnic Omakase</option>
                                     <option value="84">Sky Safran Restaurant Bar</option>
                                     <option value="61">Sofi's Marina Brasserie</option>
                                     <option value="77">Sota Alaçatı</option>
-                                    <option value="269">Spago</option>
+                                    <option value="277">Spago</option>
                                     <option value="209">St. Regis Brasserie</option>
+                                    <option value="320">Strada Suadiye</option>
                                     <option value="56">Sultan Bahçe Restaurant</option>
                                     <option value="12">Sultanahmet 360 Panorama Restaurant</option>
                                     <option value="37">Sultanahmet Ottoman Fish Terrace House</option>
                                     <option value="26">Summit Bar and Terrace</option>
                                     <option value="4">Sunset Grill&amp;Bar</option>
                                     <option value="16">Sur Balık Sarayburnu</option>
+                                    <option value="241">TEST Mekan Canli 1121</option>
+                                    <option value="242">TEST Mekan Canli 1121 B</option>
                                     <option value="239">TEST-Mekan Editor</option>
                                     <option value="238">TEST-Mekan Gizli Kişi (ad değişikliği)</option>
                                     <option value="45">TUMA Restaurant</option>
                                     <option value="5">TURK FATIH TUTAK</option>
-                                    <option value="274">TUZZ Karaköy</option>
-                                    <option value="243">Taarsa</option>
+                                    <option value="282">TUZZ Karaköy</option>
+                                    <option value="247">Taarsa</option>
                                     <option value="92">Tandır House Restaurant Cappadocia</option>
                                     <option value="91">Tasula Restorant</option>
                                     <option value="217">Teho Restaurant</option>
                                     <option value="208">Telezzüz</option>
                                     <option value="173">Terakki Alaçatı</option>
-                                    <option value="281">Tere İstanbul</option>
+                                    <option value="289">Tere İstanbul</option>
                                     <option value="214">Terrazza Italia</option>
                                     <option value="144">Teruar Urla</option>
+                                    <option value="331">The Barn</option>
                                     <option value="31">The Boil Seafood and Steak House</option>
                                     <option value="200">The Club Restaurant &amp; Bar</option>
                                     <option value="17">The Globe Restaurant</option>
@@ -3442,27 +3386,33 @@
                                     <option value="207">The Rabbit Hole Restaurant</option>
                                     <option value="224">The Red Balloon Restoran &amp; Bar</option>
                                     <option value="235">The Townhouse</option>
-                                    <option value="245">Tola Restaurant</option>
+                                    <option value="249">Tola Restaurant</option>
                                     <option value="203">Topaz İstanbul</option>
                                     <option value="40">Tria Terrace Restaurant</option>
                                     <option value="78">Trilye Restoran</option>
                                     <option value="164">Tuti Restaurant</option>
                                     <option value="187">Tuğra Restaurant</option>
                                     <option value="186">Ulus 29</option>
-                                    <option value="246">Vertice</option>
+                                    <option value="269">Uskumru Restaurant</option>
+                                    <option value="328">Vanilla Restaurant</option>
+                                    <option value="250">Vertice</option>
                                     <option value="154">Vino Locale</option>
                                     <option value="38">Yakamoz Teras Restorant</option>
+                                    <option value="256">Yalova Restaurant Çanakkale</option>
                                     <option value="72">Yelken Restaurant &amp; Meyhane</option>
-                                    <option value="252">Yelve Urla</option>
+                                    <option value="258">Yelve Urla</option>
                                     <option value="146">Yengeç Restaurant Urla</option>
-                                    <option value="270">Yeni Lokanta</option>
+                                    <option value="278">Yeni Lokanta</option>
                                     <option value="198">Zaruri</option>
                                     <option value="64">Zasya</option>
                                     <option value="6">Zeferan Restaurant</option>
                                     <option value="36">Zeugma Terrace Steak House</option>
                                     <option value="197">alma table</option>
-                                    <option value="255">sento by NUUP</option>
+                                    <option value="261">sento by NUUP</option>
                                     <option value="193">Çark Balık Çeşme</option>
+                                    <option value="319">Çarıklı Et Restaurant</option>
+                                    <option value="323">İskele Balık Pişiricisi</option>
+                                    <option value="310">İsokyo</option>
                                     <option value="206">Şans Restaurant</option>
                                   </select><div class="acilir-yuzey" id="ars-er-durak-2" hidden="" data-aranabilir-yuzey=""><input type="search" class="acilir-arama" placeholder="Ara…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ars-er-durak-2-liste" aria-label="Mekân — seçeneklerde ara"><div id="ars-er-durak-2-liste" role="listbox" aria-label="Mekân"></div><p class="acilir-bos" hidden="">Eşleşen seçenek yok.</p></div>
                               </div>

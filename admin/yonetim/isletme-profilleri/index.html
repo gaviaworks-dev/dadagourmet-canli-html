@@ -3,7 +3,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     
-    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;cvOelYEgRfVGrFhHuIhxSlalhzqe53V88OgjLn8L&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
     <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
     <title>İşletme Profilleri · Dada Gourmet Yönetim</title>
     <meta name="description" content="Dada Gourmet yönetim paneli">
@@ -21,233 +21,6 @@
 <link rel="stylesheet" href="../../f5/yonetim-bilgi-liste.css?v=a12efa7e30f3">
     <script src="../../f5/yonetim-bilgi-liste.js?v=ca830524da40" defer=""></script>
     <script src="../../f5/yonetim-ortak-liste.js?v=fe245c3abcad" defer=""></script>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
 </head>
 <body class="yetkili" data-marka="gourmet" data-panel="yonetim">
     <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
@@ -280,13 +53,13 @@
 
     <div class="panel-menu-bolum">Marka modülleri</div>
     <div class="menu-grup" data-menu-grup="mekan" data-aktif="">
-      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="true"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="true"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar">
     <a class="panel-menu-link" href="../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
     <a class="panel-menu-link" href="../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
     <a class="panel-menu-link" href="../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
     <a class="panel-menu-link aktif" aria-current="page" href="./" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
-    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
       </div>
     </div>
@@ -294,11 +67,11 @@
     <a class="panel-menu-link" href="../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
     <a class="panel-menu-link" href="../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
     <div class="menu-grup" data-menu-grup="topluluk">
-      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">9</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
-    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
-    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
-    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">5</span></a>
+    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">2</span></a>
       </div>
     </div>
 
@@ -314,19 +87,19 @@
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="destek">
-      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">3</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
-    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
     <a class="panel-menu-link" href="../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
     <a class="panel-menu-link" href="../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="icerik-denetimi">
-      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
-    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
-    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları<span class="sayac">2</span></a>
       </div>
     </div>
     <a class="panel-menu-link" href="../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
@@ -430,19 +203,19 @@
     </div>
   </div>
   <div class="panel-ust-sag">
-    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
-      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler, 32 okunmamış">
+      <i class="fa-solid fa-bell"></i><span class="benek zil-sayi" aria-hidden="true">32</span>
     </a>
     <a class="panel-ust-dugme" href="../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
     <div class="acilir-kap">
       <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
-        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span class="kisi-avatar" aria-hidden="true">TY</span>
         <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
         <div class="acilir-bas">Gizli Kişi</div>
-        <a class="acilir-kalem" role="menuitem" href="../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../uyeler/12/"><i class="fa-solid fa-user"></i>Profilim</a>
         <a class="acilir-kalem" role="menuitem" href="../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
         <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
       </div>
@@ -479,7 +252,7 @@
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="arsivlendi" data-liste-git="/yonetim/isletme-profilleri?suz%5Bdurum%5D=arsivlendi">Arşivlendi</button>
                   </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
                         
-        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-pa19g" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-pa19g" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
+        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-fnxug" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-fnxug" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
                     <div class="coklu-secim kolon-secim">
             <button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hkKolon" data-eylem="kolonlar">
               <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Kolonlar</span>
@@ -493,7 +266,7 @@
               </div>
             </div>
           <input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
-                    <span class="suzgec-sayac"><strong>254</strong> işletme</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/isletme-profilleri" hidden="">Temizle</button></div>
+                    <span class="suzgec-sayac"><strong>313</strong> işletme</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/isletme-profilleri" hidden="">Temizle</button></div>
       </div>
 
       <div class="kart-govde bosluksuz">
@@ -503,6 +276,16 @@
               <tr> <th scope="col" data-kolon="1" data-kolon-varsayilan="acik">İşletme</th> <th scope="col" data-kolon="2" data-kolon-varsayilan="acik">Ticari ünvan</th> <th class="sag num sirali" scope="col" aria-sort="descending" data-kolon="3" data-kolon-varsayilan="acik" data-sira="mekan" data-siralanabilir="1" data-taban-sira="descending"><button type="button" data-ipucu="Sırala · artan ile azalan (varsayılan) arasında">Mekân</button></th> <th scope="col" data-kolon="4" data-kolon-varsayilan="acik">Durum</th> <th scope="col" data-kolon="5">İşlem</th></tr>
             </thead>
             <tbody id="hkGovde" data-bilgi-govde="">
+                                          <tr data-id="240">
+                                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
+<div class="bilgi-ad"><b class="">TEST Mekan Canli 1121</b><small>test-mekan-canli-1121-2</small></div></div></td>
+                                                <td data-kolon="2">TEST Canli Sim Gıda (gerçek değil)</td>
+                                                <td class="sag num" data-kolon="3">2</td>
+                                                <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
+                                <td data-kolon="5"><div class="satir-eylem">
+                                    
+                                    <a class="ikon-dugme" href="240/" aria-label="TEST Mekan Canli 1121 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="TEST Mekan Canli 1121 —" data-ipucu="Düzenle · TEST Mekan Canli 1121 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+              </tr>
                                           <tr data-id="238">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
 <div class="bilgi-ad"><b class="">TEST-Mekan Gizli Kişi</b><small>test-mekan-sim-a-1</small></div></div></td>
@@ -513,115 +296,105 @@
                                     
                                     <a class="ikon-dugme" href="238/" aria-label="TEST-Mekan Gizli Kişi — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="TEST-Mekan Gizli Kişi —" data-ipucu="Düzenle · TEST-Mekan Gizli Kişi —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="292">
+                                          <tr data-id="346">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Morini</b><small>morini-istanbul</small></div></div></td>
-                                                <td data-kolon="2">Morini</td>
+<div class="bilgi-ad"><b class="">Armada Teras</b><small>armada-teras</small></div></div></td>
+                                                <td data-kolon="2">Armada Teras</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="292/" aria-label="Morini — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Morini —" data-ipucu="Düzenle · Morini —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="346/" aria-label="Armada Teras — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Armada Teras —" data-ipucu="Düzenle · Armada Teras —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="291">
+                                          <tr data-id="345">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Feriye Lokantası</b><small>feriye-lokantasi</small></div></div></td>
-                                                <td data-kolon="2">Feriye Lokantası</td>
+<div class="bilgi-ad"><b class="">Agora Pansiyon ve Restaurant</b><small>agora-pansiyon</small></div></div></td>
+                                                <td data-kolon="2">Agora Pansiyon ve Restaurant</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="291/" aria-label="Feriye Lokantası — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Feriye Lokantası —" data-ipucu="Düzenle · Feriye Lokantası —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="345/" aria-label="Agora Pansiyon ve Restaurant — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Agora Pansiyon ve Restaurant —" data-ipucu="Düzenle · Agora Pansiyon ve Restaurant —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="290">
+                                          <tr data-id="344">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Olea &amp; Bar</b><small>olea-and-bar</small></div></div></td>
-                                                <td data-kolon="2">Olea &amp; Bar</td>
+<div class="bilgi-ad"><b class="">Kaspia by Vakko</b><small>kaspia-by-vakko</small></div></div></td>
+                                                <td data-kolon="2">Kaspia by Vakko</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="290/" aria-label="Olea &amp; Bar — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Olea &amp; Bar —" data-ipucu="Düzenle · Olea &amp; Bar —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="344/" aria-label="Kaspia by Vakko — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Kaspia by Vakko —" data-ipucu="Düzenle · Kaspia by Vakko —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="289">
+                                          <tr data-id="343">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Lokanta Göktürk</b><small>lokanta-gokturk</small></div></div></td>
-                                                <td data-kolon="2">Lokanta Göktürk</td>
+<div class="bilgi-ad"><b class="">Calypso Balık</b><small>calypso-balik-mudanya</small></div></div></td>
+                                                <td data-kolon="2">Calypso Balık</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="289/" aria-label="Lokanta Göktürk — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Lokanta Göktürk —" data-ipucu="Düzenle · Lokanta Göktürk —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="343/" aria-label="Calypso Balık — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Calypso Balık —" data-ipucu="Düzenle · Calypso Balık —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="288">
+                                          <tr data-id="342">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Asmalı Cavit</b><small>asmali-cavit</small></div></div></td>
-                                                <td data-kolon="2">Asmalı Cavit</td>
+<div class="bilgi-ad"><b class="">Comensa</b><small>comensa-izmir</small></div></div></td>
+                                                <td data-kolon="2">Comensa</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="288/" aria-label="Asmalı Cavit — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Asmalı Cavit —" data-ipucu="Düzenle · Asmalı Cavit —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="342/" aria-label="Comensa — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Comensa —" data-ipucu="Düzenle · Comensa —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="287">
+                                          <tr data-id="341">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Dragon Restaurant</b><small>dragon-restaurant</small></div></div></td>
-                                                <td data-kolon="2">Dragon Restaurant</td>
+<div class="bilgi-ad"><b class="">Birinci Kordon Balık Restoran</b><small>birinci-kordon-balik-restoran-izmir</small></div></div></td>
+                                                <td data-kolon="2">Birinci Kordon Balık Restoran</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="287/" aria-label="Dragon Restaurant — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Dragon Restaurant —" data-ipucu="Düzenle · Dragon Restaurant —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="341/" aria-label="Birinci Kordon Balık Restoran — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Birinci Kordon Balık Restoran —" data-ipucu="Düzenle · Birinci Kordon Balık Restoran —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="286">
+                                          <tr data-id="340">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Sini Ethnic Omakase</b><small>sini-ethnic-omakase</small></div></div></td>
-                                                <td data-kolon="2">Sini Ethnic Omakase</td>
+<div class="bilgi-ad"><b class="">Roof Mezzepotamia</b><small>roof-mezzepotamia</small></div></div></td>
+                                                <td data-kolon="2">Roof Mezzepotamia</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="286/" aria-label="Sini Ethnic Omakase — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Sini Ethnic Omakase —" data-ipucu="Düzenle · Sini Ethnic Omakase —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="340/" aria-label="Roof Mezzepotamia — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Roof Mezzepotamia —" data-ipucu="Düzenle · Roof Mezzepotamia —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="285">
+                                          <tr data-id="339">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Tere İstanbul</b><small>tere-istanbul</small></div></div></td>
-                                                <td data-kolon="2">Tere İstanbul</td>
+<div class="bilgi-ad"><b class="">Madhu’s</b><small>madhus-istanbul</small></div></div></td>
+                                                <td data-kolon="2">Madhu’s</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="285/" aria-label="Tere İstanbul — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Tere İstanbul —" data-ipucu="Düzenle · Tere İstanbul —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="339/" aria-label="Madhu’s — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Madhu’s —" data-ipucu="Düzenle · Madhu’s —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="284">
+                                          <tr data-id="338">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Shang Palace</b><small>shang-palace</small></div></div></td>
-                                                <td data-kolon="2">Shang Palace</td>
+<div class="bilgi-ad"><b class="">Markus Restaurant</b><small>markus-restaurant-maslak</small></div></div></td>
+                                                <td data-kolon="2">Markus Restaurant</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="284/" aria-label="Shang Palace — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Shang Palace —" data-ipucu="Düzenle · Shang Palace —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="338/" aria-label="Markus Restaurant — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Markus Restaurant —" data-ipucu="Düzenle · Markus Restaurant —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
-                                          <tr data-id="283">
+                                          <tr data-id="337">
                                 <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Rüya İstanbul</b><small>ruya-istanbul</small></div></div></td>
-                                                <td data-kolon="2">Rüya İstanbul</td>
+<div class="bilgi-ad"><b class="">Nusr-Et Steakhouse Kapalıçarşı</b><small>nusr-et-steakhouse-kapalicarsi</small></div></div></td>
+                                                <td data-kolon="2">Nusr-Et Steakhouse Kapalıçarşı</td>
                                                 <td class="sag num" data-kolon="3">1</td>
                                                 <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
                                 <td data-kolon="5"><div class="satir-eylem">
                                     
-                                    <a class="ikon-dugme" href="283/" aria-label="Rüya İstanbul — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Rüya İstanbul —" data-ipucu="Düzenle · Rüya İstanbul —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
-              </tr>
-                                          <tr data-id="282">
-                                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
-<div class="bilgi-ad"><b class="">Palude Restaurant</b><small>palude-restaurant</small></div></div></td>
-                                                <td data-kolon="2">Palude Restaurant</td>
-                                                <td class="sag num" data-kolon="3">1</td>
-                                                <td data-kolon="4"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Etkin</span></td>
-                                <td data-kolon="5"><div class="satir-eylem">
-                                    
-                                    <a class="ikon-dugme" href="282/" aria-label="Palude Restaurant — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Palude Restaurant —" data-ipucu="Düzenle · Palude Restaurant —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
+                                    <a class="ikon-dugme" href="337/" aria-label="Nusr-Et Steakhouse Kapalıçarşı — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Nusr-Et Steakhouse Kapalıçarşı —" data-ipucu="Düzenle · Nusr-Et Steakhouse Kapalıçarşı —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                  </div> </td>
               </tr>
                           </tbody>
           <tbody hidden="" aria-busy="true" data-durum="yukleniyor"><tr><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet orta"></span></td></tr><tr><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet orta"></span></td></tr><tr><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet orta"></span></td></tr></tbody></table>
@@ -629,7 +402,7 @@
       </div>
 
 <div class="sayfalama kart-ayagi">
-        <div class="sayfalama-bilgi"><b>1–12</b> / 254 işletme · sayfa 1 / 22</div>
+        <div class="sayfalama-bilgi"><b>1–12</b> / 313 işletme · sayfa 1 / 27</div>
         <div class="dugmeler"><button class="sayfa-dugme sade" type="button" disabled="" aria-label="Önceki sayfa" data-sayfa="1" data-ipucu-eylem="Git" data-ipucu-nesne="önceki sayfa" data-ipucu="Git · önceki sayfa"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                     <button class="sayfa-dugme aktif" type="button" aria-current="page" data-sayfa="1">1</button>
                     <button class="sayfa-dugme sade" type="button" data-sayfa="2">2</button>

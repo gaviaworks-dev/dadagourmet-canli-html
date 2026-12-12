@@ -3,7 +3,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     
-    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;cvOelYEgRfVGrFhHuIhxSlalhzqe53V88OgjLn8L&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
     <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
     <title>Log Kayıtları · Dada Gourmet Yönetim</title>
     <meta name="description" content="Dada Gourmet yönetim paneli">
@@ -19,233 +19,6 @@
 <script src="../../f5/yonetim-bildirim.js?v=1816d39efe30" defer=""></script>
         <link rel="stylesheet" href="../../f5/yonetim-sunucu-liste.css?v=75e73b51f4cc">
     <script src="../../f5/yonetim-sunucu-liste.js?v=e957344caa2d" defer=""></script>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
 </head>
 <body class="yetkili" data-marka="gourmet" data-panel="yonetim">
     <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
@@ -278,13 +51,13 @@
 
     <div class="panel-menu-bolum">Marka modülleri</div>
     <div class="menu-grup" data-menu-grup="mekan">
-      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
     <a class="panel-menu-link" href="../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
     <a class="panel-menu-link" href="../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
     <a class="panel-menu-link" href="../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
     <a class="panel-menu-link" href="../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
-    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
       </div>
     </div>
@@ -292,11 +65,11 @@
     <a class="panel-menu-link" href="../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
     <a class="panel-menu-link" href="../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
     <div class="menu-grup" data-menu-grup="topluluk">
-      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">9</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
-    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
-    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
-    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">5</span></a>
+    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">2</span></a>
       </div>
     </div>
 
@@ -312,19 +85,19 @@
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="destek">
-      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">3</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
-    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
     <a class="panel-menu-link" href="../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
     <a class="panel-menu-link" href="../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="icerik-denetimi">
-      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
-    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
-    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları<span class="sayac">2</span></a>
       </div>
     </div>
     <a class="panel-menu-link" href="../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
@@ -428,19 +201,19 @@
     </div>
   </div>
   <div class="panel-ust-sag">
-    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
-      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler, 32 okunmamış">
+      <i class="fa-solid fa-bell"></i><span class="benek zil-sayi" aria-hidden="true">32</span>
     </a>
     <a class="panel-ust-dugme" href="../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
     <div class="acilir-kap">
       <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
-        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span class="kisi-avatar" aria-hidden="true">TY</span>
         <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
         <div class="acilir-bas">Gizli Kişi</div>
-        <a class="acilir-kalem" role="menuitem" href="../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../uyeler/12/"><i class="fa-solid fa-user"></i>Profilim</a>
         <a class="acilir-kalem" role="menuitem" href="../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
         <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
       </div>
@@ -462,7 +235,7 @@
         <a class="dugme hayalet" id="lgDisaAktar" href="disa-aktar/"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Dışa aktar</a>      <div class="eylem-tasma" hidden=""><button type="button" class="ikon-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="tasma-lg" aria-label="Diğer eylemler" data-ipucu-eylem="Aç" data-ipucu-nesne="Diğer eylemler" data-ipucu="Aç · Diğer eylemler"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button><div class="eylem-tasma-yuzey" id="tasma-lg" hidden=""></div></div></div>
     </div>
 
-    <div class="kart-izgara c4" id="lgKpi"><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-list-check"></i></span><div class="govde"><span class="etiket">İşlem · son 30 gün</span><span class="sayi">1.025</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Silinmez ve değiştirilemez.</span></div></div><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-calendar-day"></i></span><div class="govde"><span class="etiket">Bugünkü işlem</span><span class="sayi">1</span><span class="kpi-degisim kotu"><i class="fa-solid fa-clock" aria-hidden="true"></i> Gün ortasındaki hareket; akşam kapanışına kadar artabilir.</span></div></div><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-user-shield"></i></span><div class="govde"><span class="etiket">İşlem yapan kişi</span><span class="sayi">7</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Toplam 7 yetkili hesap tanımlı.</span></div></div><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-trash"></i></span><div class="govde"><span class="etiket">Silme işlemi</span><span class="sayi">67</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Silme geri alınamaz; bu yüzden ayrı sayılır ve süzgeçte kendi çipi vardır.</span></div></div></div>
+    <div class="kart-izgara c4" id="lgKpi"><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-list-check"></i></span><div class="govde"><span class="etiket">İşlem · son 30 gün</span><span class="sayi">1.778</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Silinmez ve değiştirilemez.</span></div></div><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-calendar-day"></i></span><div class="govde"><span class="etiket">Bugünkü işlem</span><span class="sayi">0</span><span class="kpi-degisim kotu"><i class="fa-solid fa-clock" aria-hidden="true"></i> Gün ortasındaki hareket; akşam kapanışına kadar artabilir.</span></div></div><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-user-shield"></i></span><div class="govde"><span class="etiket">İşlem yapan kişi</span><span class="sayi">15</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Toplam 7 yetkili hesap tanımlı.</span></div></div><div class="kart kpi"><span class="ikon"><i class="fa-solid fa-trash"></i></span><div class="govde"><span class="etiket">Silme işlemi</span><span class="sayi">28</span><span class="kpi-degisim"><i class="fa-solid fa-minus" aria-hidden="true"></i> Silme geri alınamaz; bu yüzden ayrı sayılır ve süzgeçte kendi çipi vardır.</span></div></div></div>
 
     <div class="kart panel" id="lgListe" data-sunucu-liste="">
       <div class="kart-bas">
@@ -481,17 +254,25 @@
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="disa">Dışa aktarım</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="diger">Diğer</button>
                   </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
-                <div class="coklu-secim"><button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="suz-kisi" data-suzgec="suz[kisi]"><span data-rol="etiket">Kişi</span><span class="sayi" data-sayi="0"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="acilir-yuzey suzgec" id="suz-kisi" role="group" aria-label="Kişi" hidden="" data-suzgec-disi=""><div class="acilir-bas">Kişi<button type="button" data-eylem="suzgec-temizle">Temizle</button></div><button class="cip suzgec aktif" type="button" role="option" aria-selected="true" data-cip-tumu="">Tümü</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="7">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="5">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="3">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="16">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="11">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="10">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="14">Gizli Kişi</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="12">Gizli Kişi</button>
-                  </div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
-                <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-qwn2b" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-qwn2b" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag"><span class="suzgec-sayac"><strong>3.379</strong> işlem</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" hidden="">Temizle</button></div>
+                <div class="coklu-secim"><button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="suz-kisi" data-suzgec="suz[kisi]"><span data-rol="etiket">Kişi</span><span class="sayi" data-sayi="0"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="acilir-yuzey suzgec" id="suz-kisi" role="group" aria-label="Kişi" hidden="" data-aranabilir-kuruldu="" data-suzgec-disi=""><div class="acilir-bas">Kişi<button type="button" data-eylem="suzgec-temizle">Temizle</button></div><input type="text" class="acilir-arama" placeholder="Ara…" data-aranabilir-ek="" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suz-kisi" autocomplete="off" spellcheck="false" aria-label="Kişi seçenekleri içinde ara"><button class="cip suzgec aktif" type="button" role="option" aria-selected="true" id="suz-kisi-k1" data-cip-tumu="">Tümü</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="24" id="suz-kisi-k2">App Review</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="7" id="suz-kisi-k3">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="5" id="suz-kisi-k4">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="3" id="suz-kisi-k5">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="16" id="suz-kisi-k6">TEST Uye1 Canli</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="18" id="suz-kisi-k7">TEST Uye1 Mobil</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="20" id="suz-kisi-k8">TEST Kayit2 Mobil</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="22" id="suz-kisi-k9">TEST Uye4 Canli</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="23" id="suz-kisi-k10">TEST Kayit3 Mobil</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="11" id="suz-kisi-k11">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="10" id="suz-kisi-k12">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="14" id="suz-kisi-k13">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="9" id="suz-kisi-k14">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="12" id="suz-kisi-k15">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="8" id="suz-kisi-k16">Gizli Kişi</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="27" id="suz-kisi-k17">Gizli Kişi</button>
+                  <p class="acilir-bos" hidden="" data-aranabilir-ek="">Sonuç bulunamadı.</p></div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
+                <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-ih78d" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-ih78d" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag"><span class="suzgec-sayac"><strong>4.132</strong> işlem</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" hidden="">Temizle</button></div>
       </div>
 
       <div class="kart-govde bosluksuz">
@@ -500,7 +281,7 @@
             <thead>
               <tr><th scope="col" data-kolon="1">Zaman</th><th scope="col" data-kolon="2">Kişi</th><th scope="col" data-kolon="3">İşlem</th><th scope="col" data-kolon="4">İlgili kayıt</th></tr>
             </thead>
-            <tbody id="lgGovde" data-liste-govde="">                        <tr data-id="3917"><td class="tarih" data-kolon="1"><b><a href="3917/">12.12.2026</a></b><small>19:56</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Yönetici</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Panel girişi</small></td><td data-kolon="4"><b>Gizli Kişi</b><small>Hesap</small></td></tr>                        <tr data-id="3916"><td class="tarih" data-kolon="1"><b><a href="3916/">10.12.2026</a></b><small>20:52</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayın ve onay</span><small>Mekân yayından kaldırıldı</small></td><td data-kolon="4"><b>Nakia Restaurant</b><small>Mekân</small></td></tr>                        <tr data-id="3915"><td class="tarih" data-kolon="1"><b><a href="3915/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1419</b><small>Görsel</small></td></tr>                        <tr data-id="3914"><td class="tarih" data-kolon="1"><b><a href="3914/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1419</b><small>Görsel</small></td></tr>                        <tr data-id="3913"><td class="tarih" data-kolon="1"><b><a href="3913/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1418</b><small>Görsel</small></td></tr>                        <tr data-id="3912"><td class="tarih" data-kolon="1"><b><a href="3912/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1418</b><small>Görsel</small></td></tr>                        <tr data-id="3911"><td class="tarih" data-kolon="1"><b><a href="3911/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1417</b><small>Görsel</small></td></tr>                        <tr data-id="3910"><td class="tarih" data-kolon="1"><b><a href="3910/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1417</b><small>Görsel</small></td></tr>                        <tr data-id="3909"><td class="tarih" data-kolon="1"><b><a href="3909/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1416</b><small>Görsel</small></td></tr>                        <tr data-id="3908"><td class="tarih" data-kolon="1"><b><a href="3908/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1416</b><small>Görsel</small></td></tr>                        <tr data-id="3907"><td class="tarih" data-kolon="1"><b><a href="3907/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayın ve onay</span><small>Mekân yayınlandı</small></td><td data-kolon="4"><b>Morini</b><small>Mekân</small></td></tr>                        <tr data-id="3906"><td class="tarih" data-kolon="1"><b><a href="3906/">10.12.2026</a></b><small>19:38</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Mekân oluşturuldu</small></td><td data-kolon="4"><b>Morini</b><small>Mekân</small></td></tr></tbody>
+            <tbody id="lgGovde" data-liste-govde="">                        <tr data-id="5003"><td class="tarih" data-kolon="1"><b><a href="5003/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1572</b><small>Görsel</small></td></tr>                        <tr data-id="5002"><td class="tarih" data-kolon="1"><b><a href="5002/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1572</b><small>Görsel</small></td></tr>                        <tr data-id="5001"><td class="tarih" data-kolon="1"><b><a href="5001/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1571</b><small>Görsel</small></td></tr>                        <tr data-id="5000"><td class="tarih" data-kolon="1"><b><a href="5000/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1571</b><small>Görsel</small></td></tr>                        <tr data-id="4999"><td class="tarih" data-kolon="1"><b><a href="4999/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1570</b><small>Görsel</small></td></tr>                        <tr data-id="4998"><td class="tarih" data-kolon="1"><b><a href="4998/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1570</b><small>Görsel</small></td></tr>                        <tr data-id="4997"><td class="tarih" data-kolon="1"><b><a href="4997/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1569</b><small>Görsel</small></td></tr>                        <tr data-id="4996"><td class="tarih" data-kolon="1"><b><a href="4996/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1569</b><small>Görsel</small></td></tr>                        <tr data-id="4995"><td class="tarih" data-kolon="1"><b><a href="4995/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1568</b><small>Görsel</small></td></tr>                        <tr data-id="4994"><td class="tarih" data-kolon="1"><b><a href="4994/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1568</b><small>Görsel</small></td></tr>                        <tr data-id="4993"><td class="tarih" data-kolon="1"><b><a href="4993/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet pasif"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Diğer</span><small>Görsel ilk parti kaynağı</small></td><td data-kolon="4"><b>Görsel #1567</b><small>Görsel</small></td></tr>                        <tr data-id="4992"><td class="tarih" data-kolon="1"><b><a href="4992/">10.12.2026</a></b><small>21:25</small></td><td data-kolon="2"><b>Gizli Kişi</b><small>Editör</small></td><td data-kolon="3"><span class="rozet basari"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ekleme</span><small>Görsel yüklendi</small></td><td data-kolon="4"><b>Görsel #1567</b><small>Görsel</small></td></tr></tbody>
           <tbody hidden="" aria-busy="true" data-durum="yukleniyor"><tr><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet orta"></span></td><td data-kolon="4"><span class="iskelet tam"></span></td></tr><tr><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet orta"></span></td><td data-kolon="4"><span class="iskelet tam"></span></td></tr><tr><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet orta"></span></td><td data-kolon="4"><span class="iskelet tam"></span></td></tr></tbody>
 </table>
         </div><div class="bos-durum kart-ici yetkisiz" data-durum="yetkisiz" hidden=""><span class="bos-ikon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span><h3>Bu modüle erişimin yok</h3><p>Erişim istemek için yöneticinle görüş.</p></div><div class="bos-durum kart-ici servis-hatasi" data-durum="servis" hidden=""><span class="bos-ikon"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i></span><h3>Liste yüklenemedi</h3><p>Bağlantı kurulamadı. Yeniden dene.</p><a class="dugme birincil" href="./"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Yeniden dene</a></div>
@@ -508,7 +289,7 @@
       </div>
 
       <div class="sayfalama kart-ayagi">
-        <div class="sayfalama-bilgi"><b>1–12</b> / 3.379 işlem · sayfa 1 / 282</div>
+        <div class="sayfalama-bilgi"><b>1–12</b> / 4.132 işlem · sayfa 1 / 345</div>
                 <div class="dugmeler"><button class="sayfa-dugme sade" type="button" disabled="" aria-label="Önceki sayfa" data-sayfa="1" data-ipucu-eylem="Git" data-ipucu-nesne="önceki sayfa" data-ipucu="Git · önceki sayfa"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                     <button class="sayfa-dugme aktif" type="button" aria-current="page" data-sayfa="1">1</button>
                     <button class="sayfa-dugme sade" type="button" data-sayfa="2">2</button>

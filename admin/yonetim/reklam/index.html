@@ -3,7 +3,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     
-    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;eecZDLJBBSJtYUYKTXy0IkpuOxL4rxLG7Nt5yw8C&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
+    <meta name="dada-kimlik" content="{&quot;auth&quot;:true,&quot;roles&quot;:[&quot;kullanici&quot;,&quot;yonetici&quot;],&quot;csrf&quot;:&quot;cvOelYEgRfVGrFhHuIhxSlalhzqe53V88OgjLn8L&quot;,&quot;dil&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Gizli Kişi&quot;,&quot;panel&quot;:&quot;yonetim&quot;}">
     <meta name="dada-panel-dilleri" content="[{&quot;kod&quot;:&quot;tr&quot;,&quot;ad&quot;:&quot;Türkçe&quot;,&quot;varsayilan&quot;:true,&quot;yedek&quot;:true},{&quot;kod&quot;:&quot;en&quot;,&quot;ad&quot;:&quot;İngilizce&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;de&quot;,&quot;ad&quot;:&quot;Almanca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;ru&quot;,&quot;ad&quot;:&quot;Rusça&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false},{&quot;kod&quot;:&quot;es&quot;,&quot;ad&quot;:&quot;İspanyolca&quot;,&quot;varsayilan&quot;:false,&quot;yedek&quot;:false}]">
     <title>Reklam &amp; Sponsorluk · Dada Gourmet Yönetim</title>
     <meta name="description" content="Dada Gourmet yönetim paneli">
@@ -26,233 +26,6 @@
     <link rel="stylesheet" href="../../f5/yonetim-liste-logo.css?v=c6579fbe6eb5">
     <script src="../../f5/yonetim-bilgi-liste.js?v=ca830524da40" defer=""></script>
     <script src="../../f5/yonetim-ortak-liste.js?v=fe245c3abcad" defer=""></script>
-<script id="browser-logger-active">
-(function() {
-    const ENDPOINT = '/_boost/browser-logs';
-    const logQueue = [];
-    let flushTimeout = null;
-    const captureTypes = ["error","warning","info","log","debug","table"];
-
-    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
-
-    // Store original console methods
-    const originalConsole = {
-        log: console.log,
-        debug: console.debug,
-        info: console.info,
-        error: console.error,
-        warn: console.warn,
-        table: console.table
-    };
-
-    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
-    function toSafeValue(value, seen) {
-        if (value === null || typeof value !== 'object') {
-            return value;
-        }
-        if (value instanceof Error) {
-            return { name: value.name, message: value.message, stack: value.stack };
-        }
-        // Date has no own enumerable keys, so the walk below would collapse it to {}.
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (seen.has(value)) {
-            return '[Circular]';
-        }
-        seen.add(value);
-        if (Array.isArray(value)) {
-            return value.map((item) => toSafeValue(item, seen));
-        }
-        const plain = {};
-        for (const key of Object.keys(value)) {
-            if (key === 'toJSON') continue;
-            try {
-                plain[key] = toSafeValue(value[key], seen);
-            } catch (e) {
-                plain[key] = '[Unreadable]';
-            }
-        }
-        return plain;
-    }
-
-    // Helper to safely stringify values
-    function safeStringify(obj) {
-        return JSON.stringify(toSafeValue(obj, new WeakSet()));
-    }
-
-    // Normalize log type for consistency (e.g., 'warn' to 'warning')
-    function normalizeType(type) {
-        return type === 'warn' ? 'warning' : type;
-    }
-
-    // Determine if a log type should be captured based on configured levels
-    function shouldCapture(type) {
-        return captureTypes.includes(normalizeType(type));
-    }
-
-    // Batch and send logs
-    function flushLogs() {
-        if (logQueue.length === 0) return;
-
-        const batch = logQueue.splice(0, logQueue.length);
-
-        fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ logs: batch })
-        }).catch(err => {
-            // Silently fail to avoid infinite loops
-            originalConsole.error('Failed to send logs:', err);
-        });
-    }
-
-    // Debounced flush (100ms)
-    function scheduleFlush() {
-        if (flushTimeout) clearTimeout(flushTimeout);
-        flushTimeout = setTimeout(flushLogs, 100);
-    }
-
-    // Intercept console methods
-    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
-        console[method] = function(...args) {
-            // Call original method
-            originalConsole[method].apply(console, args);
-
-            // Capture log data
-            try {
-                if (!shouldCapture(method)) {
-                    return;
-                }
-
-                logQueue.push({
-                    type: method,
-                    timestamp: new Date().toISOString(),
-                    data: args.map(arg => {
-                        try {
-                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
-                        } catch (e) {
-                            return String(arg);
-                        }
-                    }),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            } catch (e) {
-                // Fail silently
-            }
-        };
-    });
-
-    // Global error handlers for uncaught errors
-    const originalOnError = window.onerror;
-    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
-        try {
-            if (shouldCapture('error')) {
-                logQueue.push({
-                    type: 'uncaught_error',
-                    timestamp: new Date().toISOString(),
-                    data: [{
-                        message: errorMsg,
-                        filename: url,
-                        lineno: lineNumber,
-                        colno: colNumber,
-                        error: error ? {
-                            name: error.name,
-                            message: error.message,
-                            stack: error.stack
-                        } : null
-                    }],
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
-                });
-
-                scheduleFlush();
-            }
-
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Call original handler if it exists
-        if (originalOnError && typeof originalOnError === 'function') {
-            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
-        }
-
-        // Let the error continue to propagate
-        return false;
-    }
-    window.addEventListener('error', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'window_error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    error: event.error ? {
-                        name: event.error.name,
-                        message: event.error.message,
-                        stack: event.error.stack
-                    } : null
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the error continue to propagate
-        return false;
-    });
-    window.addEventListener('unhandledrejection', (event) => {
-        try {
-            if (!shouldCapture('error')) {
-                return false;
-            }
-
-            logQueue.push({
-                type: 'error',
-                timestamp: new Date().toISOString(),
-                data: [{
-                    message: 'Unhandled Promise Rejection',
-                    reason: toSafeValue(event.reason, new WeakSet())
-                }],
-                url: window.location.href,
-                userAgent: navigator.userAgent
-            });
-
-            scheduleFlush();
-        } catch (e) {
-            // Fail silently
-        }
-
-        // Let the rejection continue to propagate
-        return false;
-    });
-
-    // Flush on page unload
-    window.addEventListener('beforeunload', () => {
-        if (logQueue.length > 0) {
-            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
-        }
-    });
-})();
-</script>
 </head>
 <body class="yetkili" data-marka="gourmet" data-panel="yonetim">
     <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
@@ -285,13 +58,13 @@
 
     <div class="panel-menu-bolum">Marka modülleri</div>
     <div class="menu-grup" data-menu-grup="mekan">
-      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-mekan" aria-expanded="false"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="menu-grup-ad">Mekânlar</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-mekan" data-baslik="Mekânlar" hidden="">
     <a class="panel-menu-link" href="../mekanlar/" data-ipucu="Git · Mekânlar" data-ipucu-eylem="Git" data-ipucu-nesne="Mekânlar"><i class="fa-solid fa-location-dot"></i>Mekânlar</a>
     <a class="panel-menu-link" href="../mekan-bul/" data-ipucu="Git · Mekân Bul" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Bul"><i class="fa-solid fa-magnifying-glass-location"></i>Mekân Bul</a>
     <a class="panel-menu-link" href="../subeler/" data-ipucu="Git · Şubeler" data-ipucu-eylem="Git" data-ipucu-nesne="Şubeler"><i class="fa-solid fa-code-branch"></i>Şubeler</a>
     <a class="panel-menu-link" href="../isletme-profilleri/" data-ipucu="Git · İşletme Profilleri" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Profilleri"><i class="fa-solid fa-store"></i>İşletme Profilleri</a>
-    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları</a>
+    <a class="panel-menu-link" href="../isletme-basvurulari/" data-ipucu="Git · İşletme Başvuruları" data-ipucu-eylem="Git" data-ipucu-nesne="İşletme Başvuruları"><i class="fa-solid fa-file-signature"></i>İşletme Başvuruları<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../rezervasyonlar/" data-ipucu="Git · Rezervasyon Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Rezervasyon Talepleri"><i class="fa-solid fa-calendar-check"></i>Rezervasyon Talepleri</a>
       </div>
     </div>
@@ -299,11 +72,11 @@
     <a class="panel-menu-link" href="../dada-route/" data-ipucu="Git · Dada Route" data-ipucu-eylem="Git" data-ipucu-nesne="Dada Route"><i class="fa-solid fa-route"></i>Dada Route</a>
     <a class="panel-menu-link" href="../etkinlikler/" data-ipucu="Git · Etkinlikler" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlikler"><i class="fa-solid fa-calendar-days"></i>Etkinlikler</a>
     <div class="menu-grup" data-menu-grup="topluluk">
-      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-topluluk" aria-expanded="false"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="menu-grup-ad">Topluluk</span><span class="menu-grup-toplam">9</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-topluluk" data-baslik="Topluluk" hidden="">
-    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">3</span></a>
-    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri</a>
-    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../mekan-onerileri/" data-ipucu="Git · Mekân Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Mekân Önerileri"><i class="fa-solid fa-lightbulb"></i>Mekân Önerileri<span class="sayac">5</span></a>
+    <a class="panel-menu-link" href="../etkinlik-onerileri/" data-ipucu="Git · Etkinlik Önerileri" data-ipucu-eylem="Git" data-ipucu-nesne="Etkinlik Önerileri"><i class="fa-solid fa-calendar-plus"></i>Etkinlik Önerileri<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../degerlendirmeler/" data-ipucu="Git · Değerlendirmeler" data-ipucu-eylem="Git" data-ipucu-nesne="Değerlendirmeler"><i class="fa-solid fa-star"></i>Değerlendirmeler<span class="sayac">2</span></a>
       </div>
     </div>
 
@@ -319,19 +92,19 @@
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="destek">
-      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">2</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-destek" aria-expanded="false"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="menu-grup-ad">Destek</span><span class="menu-grup-toplam">3</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-destek" data-baslik="Destek" hidden="">
-    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">1</span></a>
+    <a class="panel-menu-link" href="../destek/" data-ipucu="Git · Destek Talepleri" data-ipucu-eylem="Git" data-ipucu-nesne="Destek Talepleri"><i class="fa-solid fa-life-ring"></i>Destek Talepleri<span class="sayac">2</span></a>
     <a class="panel-menu-link" href="../iletisim/" data-ipucu="Git · Gelen Mesajlar" data-ipucu-eylem="Git" data-ipucu-nesne="Gelen Mesajlar"><i class="fa-solid fa-inbox"></i>Gelen Mesajlar</a>
     <a class="panel-menu-link" href="../reklam-teklifleri/" data-ipucu="Git · Reklam Teklifleri" data-ipucu-eylem="Git" data-ipucu-nesne="Reklam Teklifleri"><i class="fa-solid fa-bullhorn"></i>Reklam Teklifleri<span class="sayac">1</span></a>
     <a class="panel-menu-link" href="../sss/" data-ipucu="Git · Sıkça Sorulan Sorular" data-ipucu-eylem="Git" data-ipucu-nesne="Sıkça Sorulan Sorular"><i class="fa-solid fa-circle-question"></i>Sıkça Sorulan Sorular</a>
       </div>
     </div>
     <div class="menu-grup" data-menu-grup="icerik-denetimi">
-      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
+      <button type="button" class="menu-grup-bas" id="menu-grup-icerik-denetimi" aria-expanded="false"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span class="menu-grup-ad">İçerik Denetimi</span><span class="menu-grup-toplam">4</span><i class="fa-solid fa-chevron-down menu-grup-ok" aria-hidden="true"></i></button>
       <div class="menu-grup-govde" role="group" aria-labelledby="menu-grup-icerik-denetimi" data-baslik="İçerik Denetimi" hidden="">
-    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon</a>
-    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları</a>
+    <a class="panel-menu-link" href="../moderasyon/" data-ipucu="Git · Moderasyon" data-ipucu-eylem="Git" data-ipucu-nesne="Moderasyon"><i class="fa-solid fa-shield-halved"></i>Moderasyon<span class="sayac">2</span></a>
+    <a class="panel-menu-link" href="../icerik-onaylari/" data-ipucu="Git · İçerik Onayları" data-ipucu-eylem="Git" data-ipucu-nesne="İçerik Onayları"><i class="fa-solid fa-circle-check"></i>İçerik Onayları<span class="sayac">2</span></a>
       </div>
     </div>
     <a class="panel-menu-link" href="../rozetler/" data-ipucu="Git · Rozetler &amp; Kademeler" data-ipucu-eylem="Git" data-ipucu-nesne="Rozetler &amp; Kademeler"><i class="fa-solid fa-medal"></i>Rozetler &amp; Kademeler</a>
@@ -435,19 +208,19 @@
     </div>
   </div>
   <div class="panel-ust-sag">
-    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler" data-ipucu-eylem="Git" data-ipucu-nesne="Bildirimler" data-ipucu="Git · Bildirimler">
-      <i class="fa-solid fa-bell"></i><span class="benek" aria-hidden="true" hidden=""></span>
+    <a class="panel-ust-dugme" href="../bildirimler/" aria-label="Bildirimler, 32 okunmamış">
+      <i class="fa-solid fa-bell"></i><span class="benek zil-sayi" aria-hidden="true">32</span>
     </a>
     <a class="panel-ust-dugme" href="../../sss/" target="_blank" rel="noopener" aria-label="Yardım: Çözüm Merkezi (yeni sekme)" data-ipucu="Yeni sekmede aç · Yardım" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Yardım"><i class="fa-solid fa-circle-question"></i></a>
     <div class="acilir-kap">
       <button class="panel-ust-ben" type="button" aria-expanded="false" aria-controls="hesapAcilir">
-        <span class="kisi-avatar" aria-hidden="true">QY</span>
+        <span class="kisi-avatar" aria-hidden="true">TY</span>
         <span><span class="ad">Gizli Kişi</span><span class="rol">Sistem yöneticisi</span></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="acilir-yuzey saga" id="hesapAcilir" role="menu" aria-label="Hesap" hidden="">
         <div class="acilir-bas">Gizli Kişi</div>
-        <a class="acilir-kalem" role="menuitem" href="../uyeler/16/"><i class="fa-solid fa-user"></i>Profilim</a>
+        <a class="acilir-kalem" role="menuitem" href="../uyeler/12/"><i class="fa-solid fa-user"></i>Profilim</a>
         <a class="acilir-kalem" role="menuitem" href="../../hesabim/ayarlar/"><i class="fa-solid fa-sliders"></i>Panel tercihleri</a>
         <button class="acilir-kalem" type="submit" form="panelCikis" role="menuitem"><i class="fa-solid fa-right-from-bracket"></i>Çıkış yap</button>
       </div>
@@ -470,7 +243,7 @@
       <div class="eylem-satiri"><a class="dugme hayalet" href="disa-aktar/"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Dışa aktar</a>                <a class="dugme hayalet" href="alanlar/yeni/"><i class="fa-solid fa-vector-square" aria-hidden="true"></i>Yeni alan</a>        <a class="dugme birincil" href="kampanyalar/yeni/"><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni kampanya</a>      <div class="eylem-tasma" hidden=""><button type="button" class="ikon-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="tasma-liste" aria-label="Diğer eylemler" data-ipucu-eylem="Aç" data-ipucu-nesne="Diğer eylemler" data-ipucu="Aç · Diğer eylemler"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button><div class="eylem-tasma-yuzey" id="tasma-liste" hidden=""></div></div></div>
     </div>
 
-<div class="uyari-kutu tehlike" role="status" id="rkYayinDurumu"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span><b>Reklam sunumu kapalı.</b> Ana şalter kapalı: sitede hiçbir reklam basılmaz, yayındaki kampanyalar yöneticiye de görünmez ve “Sitede önizle” çalışmaz. Ayarlar › Özellik anahtarları › Reklam sunumu (ana şalter). <a href="../ayarlar/?sekme=anahtarlar">Özellik anahtarları</a></span></div>
+<div class="uyari-kutu" role="status" id="rkYayinDurumu"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span><b>Genel yayın (K2) kapalı.</b> Yayındaki kampanyalar misafir ve üyeye görünmez; yalnız yönetici önizlemesinde (Reklam &amp; Sponsorluk izni olan oturum) “Sitede önizle” ile görünür. Misafir ve üyeye açmak: Ayarlar › Özellik anahtarları › Genel reklam yayını (K2). <a href="../ayarlar/?sekme=anahtarlar">Özellik anahtarları</a></span></div>
             
                         <div class="kart-izgara c4">
                 <div class="kart kpi">
@@ -485,8 +258,8 @@
           <span class="ikon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
           <div class="govde">
             <span class="etiket">Kampanya</span>
-            <span class="sayi">0</span>
-            <span class="kpi-degisim "><i class="fa-solid fa-minus" aria-hidden="true"></i>Henüz gerçek kampanya yok</span>
+            <span class="sayi">1</span>
+            <span class="kpi-degisim "><i class="fa-solid fa-minus" aria-hidden="true"></i>0 yayında · 0 planlı · 0 onayda</span>
           </div>
         </div>
                 <div class="kart kpi">
@@ -502,7 +275,7 @@
     <div class="kart panel" id="hkListe" data-bilgi-liste="" data-sekme-karti="">
             <button type="button" class="sayfa-dugme sade ok" data-serit-ok="sol" data-serit-no="1" aria-label="Önceki sekmeler" hidden=""><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button type="button" class="sayfa-dugme sade ok" data-serit-ok="sag" data-serit-no="1" aria-label="Sonraki sekmeler"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><div class="sekmeler" role="tablist" aria-label="Reklam bölümleri" data-serit-tasma="sag" data-serit-no="1" data-serit-oklu="">
     <a class="sekme" role="tab" aria-selected="false" href="alanlar/" tabindex="-1">Reklam alanları<span class="sekme-sayi">43</span></a>
-    <a class="sekme aktif" role="tab" aria-selected="true" href="./" aria-current="page" tabindex="0">Kampanyalar<span class="sekme-sayi">27</span></a>
+    <a class="sekme aktif" role="tab" aria-selected="true" href="./" aria-current="page" tabindex="0">Kampanyalar<span class="sekme-sayi">28</span></a>
     <a class="sekme" role="tab" aria-selected="false" href="verenler/" tabindex="-1">Reklam verenler<span class="sekme-sayi">28</span></a>
     <a class="sekme" role="tab" aria-selected="false" href="../sponsorluk/" tabindex="-1">Sponsorlar &amp; partnerler</a>
     <a class="sekme" role="tab" aria-selected="false" href="komisyon/" tabindex="-1">Komisyon</a>
@@ -550,16 +323,17 @@
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="26" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=26" id="suz-veren-k19">Starbucks</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="13" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=13" id="suz-veren-k20">Tesla</button>
                     <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="14" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=14" id="suz-veren-k21">Tesla Supercharger</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="5" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=5" id="suz-veren-k22">The House Café</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="12" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=12" id="suz-veren-k23">Togg</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="18" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=18" id="suz-veren-k24">TotalEnergies</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="15" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=15" id="suz-veren-k25">Trugo</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="6" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=6" id="suz-veren-k26">Türk Hava Yolları</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="28" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=28" id="suz-veren-k27">Visa</button>
-                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="16" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=16" id="suz-veren-k28">ZES</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="29" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=29" id="suz-veren-k22">TEST Marka Canli 1121</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="5" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=5" id="suz-veren-k23">The House Café</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="12" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=12" id="suz-veren-k24">Togg</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="18" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=18" id="suz-veren-k25">TotalEnergies</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="15" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=15" id="suz-veren-k26">Trugo</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="6" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=6" id="suz-veren-k27">Türk Hava Yolları</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="28" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=28" id="suz-veren-k28">Visa</button>
+                    <button class="cip suzgec" type="button" role="option" aria-selected="false" data-deger="16" data-liste-git="/yonetim/reklam?suz%5Bveren%5D=16" id="suz-veren-k29">ZES</button>
                   <p class="acilir-bos" hidden="" data-aranabilir-ek="">Sonuç bulunamadı.</p></div><input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
                         
-        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-84z6s" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-84z6s" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
+        <div class="suzgec-tasma" hidden=""><button type="button" class="suzgec-dugme" aria-haspopup="true" aria-expanded="false" aria-controls="suztasma-1xoma" aria-label="Daha fazla süzgeç" data-ipucu-eylem="Aç" data-ipucu-nesne="Daha fazla süzgeç" data-ipucu="Aç · Daha fazla süzgeç"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span class="sayi" data-sayi=""></span></button><div class="acilir-yuzey suzgec-tasma-yuzey" id="suztasma-1xoma" role="group" aria-label="Daha fazla süzgeç" hidden=""></div></div><div class="sag">
                     <div class="coklu-secim kolon-secim">
             <button class="suzgec-dugme" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hkKolon" data-eylem="kolonlar">
               <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Kolonlar</span>
@@ -575,7 +349,7 @@
               </div>
             </div>
           <input type="hidden" data-cs="" name="coklu[]"><div class="cipler"></div></div>
-                    <span class="suzgec-sayac"><strong>27</strong> kampanya</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/reklam" hidden="">Temizle</button></div>
+                    <span class="suzgec-sayac"><strong>28</strong> kampanya</span><button class="suzgec-temizle" type="button" data-eylem="suzgec-temizle" data-liste-git="/yonetim/reklam" hidden="">Temizle</button></div>
       </div>
 
       <div class="kart-govde bosluksuz">
@@ -593,6 +367,20 @@
               <tr><th class="sec" scope="col" data-kolon="0"><label><input type="checkbox" aria-label="Tüm satırları seç"></label></th> <th class="sirali" scope="col" aria-sort="none" data-kolon="1" data-kolon-varsayilan="acik" data-sira="ad" data-kolon-tut="" data-siralanabilir="1" data-taban-sira="none"><button type="button" data-ipucu="Sırala · artan, azalan, varsayılan">Kampanya</button></th> <th class="sirali" scope="col" aria-sort="none" data-kolon="2" data-kolon-varsayilan="acik" data-sira="firma" data-siralanabilir="1" data-taban-sira="none"><button type="button" data-ipucu="Sırala · artan, azalan, varsayılan">Firma</button></th> <th scope="col" data-kolon="3" data-kolon-varsayilan="acik">Yerleşim</th> <th class="sirali" scope="col" aria-sort="descending" data-kolon="4" data-kolon-varsayilan="acik" data-sira="baslangic" data-siralanabilir="1" data-taban-sira="descending"><button type="button" data-ipucu="Sırala · artan ile azalan (varsayılan) arasında">Tarih aralığı</button></th> <th class="sag num sirali" scope="col" aria-sort="none" data-kolon="5" data-kolon-varsayilan="acik" data-sira="gosterim" data-siralanabilir="1" data-taban-sira="none"><button type="button" data-ipucu="Sırala · artan, azalan, varsayılan">Gösterim</button></th> <th scope="col" data-kolon="6" data-kolon-varsayilan="acik">Durum</th> <th scope="col" data-kolon="7">İşlem</th></tr>
             </thead>
             <tbody id="hkGovde" data-bilgi-govde="">
+                                          <tr data-id="28">
+                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="28" aria-label="TEST Kreatif Canli 1121 satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
+<div class="bilgi-ad"><b class="">TEST Kreatif Canli 1121</b><small>KAMP-2026-028</small></div></div></td>
+                                                <td data-kolon="2">TEST Marka Canli 1121</td>
+                                                <td data-kolon="3">Mekân Listesi Üst Şerit</td>
+                                                <td data-kolon="4">01.11.2026 – 30.04.2027</td>
+                                                <td class="sag num" data-kolon="5">Gösterim yok</td>
+                                                <td data-kolon="6"><span class="rozet uyari"><i class="fa-solid fa-pause" aria-hidden="true"></i> Durduruldu</span></td>
+                                <td data-kolon="7"><div class="satir-eylem">
+                                    <button class="ikon-dugme" type="button" aria-label="TEST Kreatif Canli 1121 — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/28" data-ipucu-eylem="Önizle" data-ipucu-nesne="TEST Kreatif Canli 1121 —" data-ipucu="Önizle · TEST Kreatif Canli 1121 —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/ML-T1/" target="_blank" rel="noopener" aria-label="TEST Kreatif Canli 1121 — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+
+                                    <a class="ikon-dugme" href="kampanyalar/28/duzenle/" aria-label="TEST Kreatif Canli 1121 — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="TEST Kreatif Canli 1121 —" data-ipucu="Düzenle · TEST Kreatif Canli 1121 —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <button class="ikon-dugme yikici" type="submit" form="listeSatir" formaction="/yonetim/reklam/kampanyalar/28/sil" data-kalici-sil="/yonetim/reklam/silme-ozeti" data-kalici-sil-id="28" data-kalici-sil-adres="/yonetim/reklam/kampanyalar/28/sil" data-kalici-sil-geri="/yonetim/reklam" aria-label="TEST Kreatif Canli 1121 — sil" data-ipucu-eylem="Sil" data-ipucu-nesne="TEST Kreatif Canli 1121 —" data-ipucu="Sil · TEST Kreatif Canli 1121 —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+                                  </div> </td>
+              </tr>
                                           <tr data-id="27">
                 <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="27" aria-label="Demo marka seti · Visa satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
 <div class="bilgi-ad"><b class="">Demo marka seti · Visa</b><small>DEMO-MARKA-VISA · Demo</small></div></div></td>
@@ -602,7 +390,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Visa — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/27" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Visa —" data-ipucu="Önizle · Demo marka seti · Visa —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../mekanlar/" target="_blank" rel="noopener" aria-label="Demo marka seti · Visa — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Visa — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/27" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Visa —" data-ipucu="Önizle · Demo marka seti · Visa —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/MD-SB1/" target="_blank" rel="noopener" aria-label="Demo marka seti · Visa — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/27/duzenle/" aria-label="Demo marka seti · Visa — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Visa —" data-ipucu="Düzenle · Demo marka seti · Visa —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Visa — sil" aria-describedby="hkSilYok27" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Visa —" data-ipucu="Sil · Demo marka seti · Visa —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok27">Silinemez: yayında; önce durdur</span></td>
@@ -616,7 +404,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Pegasus — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/26" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Pegasus —" data-ipucu="Önizle · Demo marka seti · Pegasus —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../hesabim/" target="_blank" rel="noopener" aria-label="Demo marka seti · Pegasus — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Pegasus — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/26" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Pegasus —" data-ipucu="Önizle · Demo marka seti · Pegasus —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/HS-SB1/" target="_blank" rel="noopener" aria-label="Demo marka seti · Pegasus — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/26/duzenle/" aria-label="Demo marka seti · Pegasus — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Pegasus —" data-ipucu="Düzenle · Demo marka seti · Pegasus —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Pegasus — sil" aria-describedby="hkSilYok26" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Pegasus —" data-ipucu="Sil · Demo marka seti · Pegasus —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok26">Silinemez: yayında; önce durdur</span></td>
@@ -630,7 +418,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Starbucks — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/25" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Starbucks —" data-ipucu="Önizle · Demo marka seti · Starbucks —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../etkinlikler/" target="_blank" rel="noopener" aria-label="Demo marka seti · Starbucks — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Starbucks — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/25" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Starbucks —" data-ipucu="Önizle · Demo marka seti · Starbucks —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/ED-SB1/" target="_blank" rel="noopener" aria-label="Demo marka seti · Starbucks — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/25/duzenle/" aria-label="Demo marka seti · Starbucks — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Starbucks —" data-ipucu="Düzenle · Demo marka seti · Starbucks —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Starbucks — sil" aria-describedby="hkSilYok25" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Starbucks —" data-ipucu="Sil · Demo marka seti · Starbucks —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok25">Silinemez: yayında; önce durdur</span></td>
@@ -657,7 +445,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Mado — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/23" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Mado —" data-ipucu="Önizle · Demo marka seti · Mado —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../gurme-lezzetler/" target="_blank" rel="noopener" aria-label="Demo marka seti · Mado — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Mado — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/23" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Mado —" data-ipucu="Önizle · Demo marka seti · Mado —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/LD-SB1/" target="_blank" rel="noopener" aria-label="Demo marka seti · Mado — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/23/duzenle/" aria-label="Demo marka seti · Mado — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Mado —" data-ipucu="Düzenle · Demo marka seti · Mado —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Mado — sil" aria-describedby="hkSilYok23" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Mado —" data-ipucu="Sil · Demo marka seti · Mado —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok23">Silinemez: yayında; önce durdur</span></td>
@@ -671,7 +459,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Biletix — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/22" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Biletix —" data-ipucu="Önizle · Demo marka seti · Biletix —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../mekanlar/" target="_blank" rel="noopener" aria-label="Demo marka seti · Biletix — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Biletix — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/22" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Biletix —" data-ipucu="Önizle · Demo marka seti · Biletix —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/MD-INT/" target="_blank" rel="noopener" aria-label="Demo marka seti · Biletix — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/22/duzenle/" aria-label="Demo marka seti · Biletix — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Biletix —" data-ipucu="Düzenle · Demo marka seti · Biletix —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Biletix — sil" aria-describedby="hkSilYok22" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Biletix —" data-ipucu="Sil · Demo marka seti · Biletix —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok22">Silinemez: yayında; önce durdur</span></td>
@@ -685,7 +473,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Fastned — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/21" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Fastned —" data-ipucu="Önizle · Demo marka seti · Fastned —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../dada-route/" target="_blank" rel="noopener" aria-label="Demo marka seti · Fastned — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Fastned — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/21" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Fastned —" data-ipucu="Önizle · Demo marka seti · Fastned —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/RT-SARJ/" target="_blank" rel="noopener" aria-label="Demo marka seti · Fastned — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/21/duzenle/" aria-label="Demo marka seti · Fastned — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Fastned —" data-ipucu="Düzenle · Demo marka seti · Fastned —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Fastned — sil" aria-describedby="hkSilYok21" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Fastned —" data-ipucu="Sil · Demo marka seti · Fastned —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok21">Silinemez: yayında; önce durdur</span></td>
@@ -699,7 +487,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Electra — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/20" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Electra —" data-ipucu="Önizle · Demo marka seti · Electra —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../dada-route/" target="_blank" rel="noopener" aria-label="Demo marka seti · Electra — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Electra — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/20" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Electra —" data-ipucu="Önizle · Demo marka seti · Electra —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/RT-SARJ/" target="_blank" rel="noopener" aria-label="Demo marka seti · Electra — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/20/duzenle/" aria-label="Demo marka seti · Electra — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Electra —" data-ipucu="Düzenle · Demo marka seti · Electra —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Electra — sil" aria-describedby="hkSilYok20" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Electra —" data-ipucu="Sil · Demo marka seti · Electra —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok20">Silinemez: yayında; önce durdur</span></td>
@@ -713,7 +501,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Ionity — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/19" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Ionity —" data-ipucu="Önizle · Demo marka seti · Ionity —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../dada-route/" target="_blank" rel="noopener" aria-label="Demo marka seti · Ionity — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Ionity — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/19" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Ionity —" data-ipucu="Önizle · Demo marka seti · Ionity —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/RT-SARJ/" target="_blank" rel="noopener" aria-label="Demo marka seti · Ionity — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/19/duzenle/" aria-label="Demo marka seti · Ionity — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Ionity —" data-ipucu="Düzenle · Demo marka seti · Ionity —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Ionity — sil" aria-describedby="hkSilYok19" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Ionity —" data-ipucu="Sil · Demo marka seti · Ionity —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok19">Silinemez: yayında; önce durdur</span></td>
@@ -727,7 +515,7 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Esso — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/18" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Esso —" data-ipucu="Önizle · Demo marka seti · Esso —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../dada-route/" target="_blank" rel="noopener" aria-label="Demo marka seti · Esso — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Esso — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/18" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Esso —" data-ipucu="Önizle · Demo marka seti · Esso —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/RT-PIN/" target="_blank" rel="noopener" aria-label="Demo marka seti · Esso — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/18/duzenle/" aria-label="Demo marka seti · Esso — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Esso —" data-ipucu="Düzenle · Demo marka seti · Esso —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Esso — sil" aria-describedby="hkSilYok18" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Esso —" data-ipucu="Sil · Demo marka seti · Esso —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok18">Silinemez: yayında; önce durdur</span></td>
@@ -741,24 +529,10 @@
                                                 <td class="sag num" data-kolon="5">Gösterim yok</td>
                                                 <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
                                 <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · TotalEnergies — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/17" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · TotalEnergies —" data-ipucu="Önizle · Demo marka seti · TotalEnergies —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../dada-route/" target="_blank" rel="noopener" aria-label="Demo marka seti · TotalEnergies — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · TotalEnergies — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/17" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · TotalEnergies —" data-ipucu="Önizle · Demo marka seti · TotalEnergies —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../reklam/onizle/RT-PIN/" target="_blank" rel="noopener" aria-label="Demo marka seti · TotalEnergies — sitede önizle" data-ipucu="Önizle · Sitede" data-ipucu-eylem="Önizle" data-ipucu-nesne="Sitede"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 
                                     <a class="ikon-dugme" href="kampanyalar/17/duzenle/" aria-label="Demo marka seti · TotalEnergies — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · TotalEnergies —" data-ipucu="Düzenle · Demo marka seti · TotalEnergies —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · TotalEnergies — sil" aria-describedby="hkSilYok17" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · TotalEnergies —" data-ipucu="Sil · Demo marka seti · TotalEnergies —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
                                   </div> <span class="yalniz-okuyucu" id="hkSilYok17">Silinemez: yayında; önce durdur</span></td>
-              </tr>
-                                          <tr data-id="16">
-                <td class="sec" data-kolon="0"><label><input type="checkbox" form="listeToplu" name="idler[]" value="16" aria-label="Demo marka seti · Eşarj satırını seç"></label></td>                <td data-kolon="1"><div class="bilgi-hucre"><div class="tarif-onizleme" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
-<div class="bilgi-ad"><b class="">Demo marka seti · Eşarj</b><small>DEMO-MARKA-ESARJ · Demo</small></div></div></td>
-                                                <td data-kolon="2">Eşarj</td>
-                                                <td data-kolon="3">—</td>
-                                                <td data-kolon="4">01.11.2026 – 30.04.2027</td>
-                                                <td class="sag num" data-kolon="5">Gösterim yok</td>
-                                                <td data-kolon="6"><span class="rozet basari"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Yayında</span></td>
-                                <td data-kolon="7"><div class="satir-eylem">
-                                    <button class="ikon-dugme" type="button" aria-label="Demo marka seti · Eşarj — önizle" aria-haspopup="dialog" data-rk-onizle="/yonetim/reklam/onizle/kampanya/16" data-ipucu-eylem="Önizle" data-ipucu-nesne="Demo marka seti · Eşarj —" data-ipucu="Önizle · Demo marka seti · Eşarj —"><i class="fa-solid fa-eye" aria-hidden="true"></i></button><a class="ikon-dugme" href="../../dada-route/" target="_blank" rel="noopener" aria-label="Demo marka seti · Eşarj — sitede önizle" data-ipucu="Yeni sekmede aç · Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı." aria-disabled="true" data-ipucu-eylem="Yeni sekmede aç" data-ipucu-nesne="Sitede önizleme kapalı; Ayarlar &gt; Özellik anahtarları'ndan &quot;Reklam sunumu (ana şalter)&quot; ve &quot;Yönetici önizlemesi (K1)&quot; açılmalı."><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-
-                                    <a class="ikon-dugme" href="kampanyalar/16/duzenle/" aria-label="Demo marka seti · Eşarj — düzenle" data-ipucu-eylem="Düzenle" data-ipucu-nesne="Demo marka seti · Eşarj —" data-ipucu="Düzenle · Demo marka seti · Eşarj —"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>                                    <span class="satir-eylem" data-ipucu="Durdur · Silinemez: yayında; önce" data-ipucu-eylem="Durdur" data-ipucu-nesne="Silinemez: yayında; önce"><button class="ikon-dugme yikici" type="button" disabled="" aria-label="Demo marka seti · Eşarj — sil" aria-describedby="hkSilYok16" data-ipucu-eylem="Sil" data-ipucu-nesne="Demo marka seti · Eşarj —" data-ipucu="Sil · Demo marka seti · Eşarj —"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span>
-                                  </div> <span class="yalniz-okuyucu" id="hkSilYok16">Silinemez: yayında; önce durdur</span></td>
               </tr>
                           </tbody>
           <tbody hidden="" aria-busy="true" data-durum="yukleniyor"><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet kisa"></span></td><td data-kolon="6"><span class="iskelet kisa"></span></td><td data-kolon="7"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet kisa"></span></td><td data-kolon="6"><span class="iskelet kisa"></span></td><td data-kolon="7"><span class="iskelet orta"></span></td></tr><tr><td class="sec" data-kolon="0"><span class="iskelet kisa"></span></td><td data-kolon="1"><span class="iskelet orta"></span></td><td data-kolon="2"><span class="iskelet kisa"></span></td><td data-kolon="3"><span class="iskelet kisa"></span></td><td data-kolon="4"><span class="iskelet kisa"></span></td><td data-kolon="5"><span class="iskelet kisa"></span></td><td data-kolon="6"><span class="iskelet kisa"></span></td><td data-kolon="7"><span class="iskelet orta"></span></td></tr></tbody></table>
@@ -766,7 +540,7 @@
       </div>
 
 <div class="sayfalama kart-ayagi">
-        <div class="sayfalama-bilgi"><b>1–12</b> / 27 kampanya · sayfa 1 / 3</div>
+        <div class="sayfalama-bilgi"><b>1–12</b> / 28 kampanya · sayfa 1 / 3</div>
         <div class="dugmeler"><button class="sayfa-dugme sade" type="button" disabled="" aria-label="Önceki sayfa" data-sayfa="1" data-ipucu-eylem="Git" data-ipucu-nesne="önceki sayfa" data-ipucu="Git · önceki sayfa"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                     <button class="sayfa-dugme aktif" type="button" aria-current="page" data-sayfa="1">1</button>
                     <button class="sayfa-dugme sade" type="button" data-sayfa="2">2</button>
